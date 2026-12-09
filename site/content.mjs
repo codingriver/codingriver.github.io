@@ -51,7 +51,6 @@ export function buildSidebar(documents) {
     { label: '栏目', slug: 'index' },
     { label: '全部文章', slug: 'all-articles' },
     { label: '标签', slug: 'tags' },
-    { label: '关于', slug: 'about' },
     { label: '博客维护说明', slug: '博客维护说明' },
   ];
   const groups = new Map();

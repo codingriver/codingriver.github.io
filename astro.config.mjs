@@ -34,7 +34,10 @@ export default defineConfig({
       sidebar: buildSidebar(content.documents),
       customCss: ['./src/styles/blog.css', 'katex/dist/katex.min.css'],
       expressiveCode: { plugins: [pluginLineNumbers()], defaultProps: { showLineNumbers: true } },
-      components: { Footer: './src/components/BlogFooter.astro' },
+      components: {
+        Footer: './src/components/BlogFooter.astro',
+        EditLink: './src/components/FooterLinks.astro',
+      },
     }),
     oldSitePaths(content),
   ],
