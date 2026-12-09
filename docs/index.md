@@ -13,7 +13,7 @@ next: false
 ---
 # 栏目
 
-[全部文章](all-articles.md) · [标签索引](tags/index.md)
+[全部文章](all-articles.md)
 
 <!-- column-index:start -->
 

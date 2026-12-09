@@ -5,7 +5,7 @@
 ## 内容与兼容性
 
 - 正式文章直接放在 `docs/<栏目>/<文章>.md`。索引生成器只扫描栏目直属的 Markdown。新文章填写 `title`、`date`、`categories` 和 `tags`。公开栏目按目录分组，`categories` 记录文章分类。新建栏目时，在 [栏目配置](site/categories.json) 登记显示名称，并建立供 GitHub 阅读的栏目 `index.md`。
-- README 的「完整文章索引」、首页 `column-index:start` 与 `column-index:end` 标记之间的列表，以及整份「全部文章」由脚本生成。首页显示各栏目文章数，并链接到「全部文章」的对应分组。调整这些区域的结构或排序时修改[索引生成器](scripts/generate_readme.py)。栏目 `index.md` 和[精选标签页](docs/tags/index.md) 由人工维护。公开侧栏直接列出正式文章，构建产物留在 `dist/`。
+- README 的「完整文章索引」、首页 `column-index:start` 与 `column-index:end` 标记之间的列表，以及整份「全部文章」由脚本生成。首页显示各栏目文章数，并链接到「全部文章」的对应分组。调整这些区域的结构或排序时修改[索引生成器](scripts/generate_readme.py)。栏目 `index.md` 由人工维护，文章的 `tags` 在文档头记录主题。公开侧栏直接列出正式文章，构建产物留在 `dist/`。
 - 移动已发布文章时保留原目录式 URL 和旧 `.html` 入口，同时更新源码相对链接。兼容层根据当前文件名生成跳转，改名或移动时需显式保留原地址。Giscus 以「文章标题 - 站点标题」匹配讨论，调整任一标题时核对已有评论归属。
 
 ## 选择工作流

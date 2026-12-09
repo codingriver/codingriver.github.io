@@ -10,7 +10,7 @@ export const collections = {
   docs: defineCollection({
     loader: glob({
       base: './docs',
-      pattern: ['index.md', 'tags/index.md', '**/!(index).md', '!**/_*.md'],
+      pattern: ['index.md', '**/!(index).md', '!**/_*.md'],
       generateId: ({ entry }) => docSlug(entry),
     }),
     schema: docsSchema({

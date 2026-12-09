@@ -17,7 +17,7 @@ export function docPath(filename) {
 }
 
 export function sourceCategory(filename) {
-  if (filename !== 'tags/index.md' && filename.endsWith('/index.md')) {
+  if (filename.endsWith('/index.md')) {
     return filename.split('/')[0];
   }
 }

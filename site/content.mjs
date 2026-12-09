@@ -50,12 +50,11 @@ export function buildSidebar(documents) {
   const sidebar = [
     { label: '栏目', slug: 'index' },
     { label: '全部文章', slug: 'all-articles' },
-    { label: '标签', slug: 'tags' },
   ];
   const groups = new Map();
   for (const [filename, data] of documents) {
     const [directory, name] = filename.split('/');
-    if (!name || directory === 'tags' || sourceCategory(filename) || data.draft === true) continue;
+    if (!name || sourceCategory(filename) || data.draft === true) continue;
     const items = groups.get(directory) ?? [];
     items.push({ label: data.title, slug: docSlug(filename) });
     groups.set(directory, items);
@@ -75,6 +74,7 @@ function redirectHtml(destination) {
 
 export function oldSitePaths({ documents, assets }) {
   const redirects = new Map([
+    ['tags/index.html', '/all-articles/'],
     ['all-categories.html', '/all-articles/'],
     ['all-categories/index.html', '/all-articles/'],
     ['博客维护说明/index.html', `${repoUrl}/blob/master/AGENTS.md`],

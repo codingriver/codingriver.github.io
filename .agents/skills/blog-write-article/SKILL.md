@@ -9,7 +9,7 @@ description: 为 codingriver.github.io 撰写或修订 Markdown 文章、整理�
 
 1. **选栏目。** 用户指定栏目时优先采用，其他情况下按主题选最贴合的现有栏目。公开侧栏和「全部文章」按目录收录，栏目显示名取自 `site/categories.json`。例如 `unity-editor` 是目录名，「Unity 编辑器扩展」是栏目显示名，`unity编辑器` 是该栏文章常用的 `categories` 值。新建栏目时，创建 `docs/<栏目>/`，在配置中登记目录名和显示名，并建立供 GitHub 源码阅读的 `docs/<栏目>/index.md`。[栏目配置](../../../site/categories.json) · [栏目页示例](../../../docs/unity-editor/index.md)
 2. **创建文章。** 将 Markdown 文件直接放在 `docs/<栏目>/` 下，例如 `docs/unity-editor/Unity 编辑器批量修改资源.md`。索引生成器只扫描栏目直属的 Markdown。把下方 YAML 模板放在文件开头，再按用户给定的题目、素材和读者写正文。有配图或跨文链接时，按本文的正文与配图约定处理。[索引生成器](../../../scripts/generate_readme.py)
-3. **更新手工索引。** 正式文章或转正的草稿，在同栏 `index.md` 添加相对链接，例如 `- [Unity 编辑器批量修改资源](Unity%20编辑器批量修改资源.md)`。仍在写作的草稿添加 `draft: true`，转为正式文章时删除该字段或改为 `false`。正式文章才进入公开侧栏、「全部文章」和手工栏目索引。适合纳入精选入口时，再更新标签页的对应分组。[标签索引](../../../docs/tags/index.md)
+3. **更新手工索引。** 正式文章或转正的草稿，在同栏 `index.md` 添加相对链接，例如 `- [Unity 编辑器批量修改资源](Unity%20编辑器批量修改资源.md)`。仍在写作的草稿添加 `draft: true`，转为正式文章时删除该字段或改为 `false`。正式文章才进入公开侧栏、「全部文章」和手工栏目索引。
 4. **生成索引。** 在仓库根目录，用装有 PyYAML 的 Python 运行 `python scripts/generate_readme.py --target all`。脚本更新 `docs/all-articles.md`、首页的栏目列表和文章数，以及 README 的「完整文章索引」。打开 `docs/all-articles.md`，在对应栏目下确认标题、日期和链接，栏目内按发布日期从新到旧排列。[全部文章源码](../../../docs/all-articles.md)
 5. **检查两个入口。** 按下方「验证」运行检查。对于正式文章，从 GitHub 源码的栏目 `index.md` 跟随链接打开 Markdown。在本地生产预览中，从首页进入「全部文章」，找到对应栏目并打开文章，再确认公开侧栏也能进入同一篇。用户要求发布时，按部署技能验收 GitHub 源码入口和已上线的公开入口。[公开「全部文章」](https://codingriver.github.io/all-articles/) · [部署技能](../blog-deploy/SKILL.md)
 
@@ -40,7 +40,7 @@ tags:
 
 - 遵循用户的改动范围，保留原始 `date`，用户指定修改日期时按指定值处理。
 - 跨栏目移动时同步更新两个栏目的 `index.md`。删除文章或转回草稿时，移除正式文章和手工索引中指向它的链接。移动或改名还要核对旧地址和评论。[站点维护技能](../blog-maintain-site/SKILL.md)
-- 文章文件名、标题、日期、栏目或收录状态变化时，运行 `python scripts/generate_readme.py --target all` 重新生成索引。精选标签页的链接需要修正时，手动更新对应分组。[标签索引](../../../docs/tags/index.md)
+- 文章文件名、标题、日期、栏目或收录状态变化时，运行 `python scripts/generate_readme.py --target all` 重新生成索引。
 
 ## 验证
 

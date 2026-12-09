@@ -16,7 +16,7 @@ from urllib.request import Request, urlopen
 
 
 ARTICLE_INDEX = '/all-articles/'
-LEGACY_INDEXES = ('/all-categories/', '/all-categories.html')
+LEGACY_INDEXES = ('/all-categories/', '/all-categories.html', '/tags/')
 REVISION = re.compile(r'[0-9a-f]{40}')
 
 
@@ -78,7 +78,7 @@ def check_entries(actual, expected, label):
 def check_pages(home, index):
     require(home.has_article_content, 'Home: missing column directory content')
     require(ARTICLE_INDEX in home.links, 'Home: missing the all-articles link')
-    require('/tags/' in home.links, 'Home: missing the tags link')
+    require('/tags/' not in home.links, 'Home: links to the retired tag index')
     require(index.has_article_content and bool(index.links), 'All articles: missing the article index')
     columns = [urlsplit(link).fragment for link in home.links if link.startswith(ARTICLE_INDEX + '#category-')]
     require(bool(columns), 'Home: missing column links')
@@ -127,11 +127,10 @@ def check_build(args):
         require(target in files, f'Build output missing: {route}')
         return Page((args.dist / target).read_text(encoding='utf-8'))
 
-    home, index, tags = read('/'), read(ARTICLE_INDEX), read('/tags/')
-    for route, page in (('/', home), (ARTICLE_INDEX, index), ('/tags/', tags)):
+    home, index = read('/'), read(ARTICLE_INDEX)
+    for route, page in (('/', home), (ARTICLE_INDEX, index)):
         if args.revision:
             require(page.revision == args.revision, f'{route}: build revision mismatch')
-    require(tags.has_article_content, 'Tags: missing page content')
     check_entries(check_pages(home, index), column_ids, 'Home columns')
     check_entries(index.links, articles, 'All articles')
     for route in articles:
@@ -140,7 +139,7 @@ def check_build(args):
         require(article_route(filename[5:]).lstrip('/') + 'index.html' not in files, f'Draft was published: {filename}')
     for route in LEGACY_INDEXES:
         check_redirect(read(route), route)
-    print(f'Checked {len(articles)} article routes, {len(column_ids)} column links and both legacy index URLs.')
+    print(f'Checked {len(articles)} article routes, {len(column_ids)} column links and {len(LEGACY_INDEXES)} legacy index URLs.')
 
     if args.github_output:
         manifest = {'articles': len(articles), 'columns': len(column_ids),
@@ -160,7 +159,7 @@ def check_live(args):
             with urlopen(request, timeout=10) as response:
                 return Page(response.read().decode('utf-8'))
 
-        pages = ('/', ARTICLE_INDEX, '/tags/', *manifest.get('sample', []))
+        pages = ('/', ARTICLE_INDEX, *manifest.get('sample', []))
         checked = {}
         for route in pages:
             page = read(route)
@@ -175,7 +174,7 @@ def check_live(args):
             require(len(set(links)) == len(links) == manifest['articles'], 'All articles: incorrect article count')
         for route in LEGACY_INDEXES:
             check_redirect(read(route), route)
-        print(f'Live revision {args.revision[:12]} passed: {len(pages)} pages and both legacy index URLs.')
+        print(f'Live revision {args.revision[:12]} passed: {len(pages)} pages and {len(LEGACY_INDEXES)} legacy index URLs.')
 
     for attempt in range(1, 7):
         try:

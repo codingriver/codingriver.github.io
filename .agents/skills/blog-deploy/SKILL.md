@@ -23,8 +23,8 @@ description: 构建、预览或发布 codingriver.github.io 的 Astro Starlight 
 ## 发布与验收
 
 1. 在用户授权范围内提交或推送。需要手动发布 `master` 当前版本时，可以运行 `gh workflow run deploy-pages.yml --ref master`。
-2. 按提交 SHA 查找对应的运行，可用 `gh run list --workflow deploy-pages.yml --commit <SHA>`。用 `gh run watch <运行ID> --exit-status` 等待构建、发布和线上抽查完成。工作流会核对线上版本、首页、文章索引、标签页、旧索引跳转和本次改动的文章样本。失败时通过 `gh run view <运行ID> --log-failed` 找到失败步骤，再按授权范围处理和复验。
+2. 按提交 SHA 查找对应的运行，可用 `gh run list --workflow deploy-pages.yml --commit <SHA>`。用 `gh run watch <运行ID> --exit-status` 等待构建、发布和线上抽查完成。工作流会核对线上版本、首页、文章索引、旧标签及分类索引跳转和本次改动的文章样本。失败时通过 `gh run view <运行ID> --log-failed` 找到失败步骤，再按授权范围处理和复验。
 3. 打开公开首页和这次改动涉及的页面。路径有变更时检查旧地址和跳转目标，包括旧 `.html` 链接。搜索有变更时用实际中文关键词检查结果。[公开博客](https://codingriver.github.io/)
 4. 发布文章时核对 GitHub 上对应版本的 Markdown、README 入口和受影响的栏目 `index.md` 链接，再确认同一文章能从公开博客的对应栏目和「全部文章」找到。交付两个相关页面的链接、部署记录和仍未解决的问题。[GitHub 源码博客](https://github.com/codingriver/codingriver.github.io)
 
-单独复验当前线上版本时，从目标 Pages 运行取得完整 40 位提交 SHA，运行 `python scripts/check_site.py live --url https://codingriver.github.io/ --revision <完整SHA>`。这会检查三个主要页面的版本和两个旧分类入口。需要复验该次发布的预期数量和文章样本时，把构建步骤生成的 JSON 作为 `--manifest` 参数传入。[站点验收脚本](../../../scripts/check_site.py)
+单独复验当前线上版本时，从目标 Pages 运行取得完整 40 位提交 SHA，运行 `python scripts/check_site.py live --url https://codingriver.github.io/ --revision <完整SHA>`。这会检查首页和「全部文章」的版本，并验证旧标签及分类入口跳转到「全部文章」。需要复验该次发布的预期数量和文章样本时，把构建步骤生成的 JSON 作为 `--manifest` 参数传入。[站点验收脚本](../../../scripts/check_site.py)

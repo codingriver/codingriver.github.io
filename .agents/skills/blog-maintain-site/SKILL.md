@@ -7,7 +7,7 @@ description: 维护 codingriver.github.io 的 Astro Starlight 主题和站点行
 
 ## 找到改动入口
 
-- 追溯迁移前的主题、配置或部署方式时，参阅 [MkDocs 博客方案](../../../docs/MkDocs博客方案.md)。旧的 `/all-categories/` 和 `/all-categories.html` 均跳转到现行文章索引 `/all-articles/`。
+- 追溯迁移前的主题、配置或部署方式时，参阅 [MkDocs 博客方案](../../../docs/MkDocs博客方案.md)。旧标签入口 `/tags/` 和分类入口 `/all-categories/`、`/all-categories.html` 均跳转到现行文章索引 `/all-articles/`。
 - **首页与导航。** 首页手写文案和栏目列表标记在 [首页源码](../../../docs/index.md)，栏目列表顺序及计数由[索引生成器](../../../scripts/generate_readme.py)决定。侧栏入口、栏目分组和默认折叠状态在 [site/content.mjs](../../../site/content.mjs)，显示名在[栏目配置](../../../site/categories.json)。桌面侧栏分隔线和首页栏目布局在[主题样式](../../../src/styles/blog.css)。
 - **主题与文章交互。** 从 [Astro 配置](../../../astro.config.mjs) 查 Starlight 的语言、样式、Markdown 插件和组件覆盖。图片放大、长代码折叠和 Mermaid 渲染在[正文客户端脚本](../../../src/components/article-client.ts)。文章日期、贡献者与 Giscus 的匹配值在[页脚组件](../../../src/components/BlogFooter.astro)。
 - **路由与旧链接。** [路径规则](../../../site/paths.mjs)定义文章 URL 和栏目锚点，[内容集合](../../../src/content.config.ts)决定哪些 Markdown 渲染成公开页面，[Markdown 转换](../../../site/markdown.mjs)处理相对链接和标题锚点。旧地址兼容由 [site/content.mjs](../../../site/content.mjs) 在开发和生产构建时提供。移动文章时把原目录式入口和原 `.html` 入口都指向新页面，检查已有片段链接；调整栏目入口时保留指向「全部文章」对应分组的跳转。
