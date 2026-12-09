@@ -1,0 +1,83 @@
+import { relative, posix } from 'node:path';
+import { visit } from 'unist-util-visit';
+import { docsDir } from './content.mjs';
+import { docPath, urlPath } from './paths.mjs';
+
+const legacyLanguages = { 'c#': 'cs', csharp: 'cs', oc: 'objective-c', gitignore: 'text' };
+
+function escapeHtml(value) {
+  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+}
+
+export function blogMarkdown({ documents, assets }) {
+  return (tree, file) => {
+    if (!file.path) return;
+    const source = relative(docsDir, file.path).replaceAll('\\', '/');
+    if (!documents.has(source)) return;
+
+    visit(tree, ['link', 'image', 'definition'], (node) => {
+      if (!node.url || /^(?:[\w+.-]+:|\/\/|#)/.test(node.url)) return;
+      const [, path, suffix] = node.url.match(/^([^?#]*)(.*)$/);
+      let decoded;
+      try {
+        decoded = decodeURIComponent(path);
+      } catch {
+        decoded = path;
+      }
+      const target = decoded.startsWith('/')
+        ? posix.normalize(decoded.slice(1))
+        : posix.join(posix.dirname(source), decoded);
+      if (documents.has(target)) {
+        if (documents.get(target).draft === true && documents.get(source).draft !== true) {
+          throw new Error(`Published document links to a draft: docs/${source} → docs/${target}`);
+        }
+        node.url = `${docPath(target)}${suffix}`;
+      } else if (assets.has(target)) {
+        node.url = `${urlPath(target)}${suffix}`;
+      } else if (node.type === 'image' || /\.md$/i.test(decoded)) {
+        throw new Error(`Broken local ${node.type}: docs/${source} → ${node.url}`);
+      }
+    });
+
+    visit(tree, 'code', (node, index, parent) => {
+      const language = node.lang?.toLowerCase();
+      if (language) node.lang = legacyLanguages[language] ?? language;
+      if (language === 'mermaid' && parent && index !== undefined) {
+        parent.children[index] = { type: 'html', value: `<pre class="blog-mermaid">${escapeHtml(node.value)}</pre>` };
+      }
+    });
+  };
+}
+
+function textContent(node) {
+  return node.type === 'text' ? node.value : (node.children ?? []).map(textContent).join('');
+}
+
+function legacySlug(text) {
+  // Python Markdown's default TOC slugifier normalizes to ASCII before stripping punctuation.
+  return text.normalize('NFKD').replace(/[^\x00-\x7f]/g, '').replace(/[^\w\s-]/g, '')
+    .trim().toLowerCase().replace(/[-\s]+/g, '-');
+}
+
+export function blogHeadingIds() {
+  return (tree, file) => {
+    const ids = new Set();
+    let firstHeading = true;
+    visit(tree, 'element', (node) => {
+      if (!/^h[1-6]$/.test(node.tagName)) return;
+      const text = textContent(node);
+      const base = node.properties.id || legacySlug(text);
+      let id = base;
+      for (let suffix = 1; !id || ids.has(id); suffix++) id = `${base}_${suffix}`;
+      ids.add(id);
+      node.properties.id = id;
+      if (firstHeading && node.tagName === 'h1' && text.trim() === file.data.astro?.frontmatter?.title) {
+        // Starlight already renders the page title. Keep the old fragment addressable.
+        node.tagName = 'span';
+        node.children = [];
+        node.properties.ariaHidden = 'true';
+      }
+      firstHeading = false;
+    });
+  };
+}

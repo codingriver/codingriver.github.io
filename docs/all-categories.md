@@ -150,7 +150,7 @@ comments: false
 - **2021-04-07** - [Sourcetree基本使用教程](other/Sourcetree基本使用教程.md)
 - **2021-04-07** - [Sourcetree安装教程（windows）](other/Sourcetree安装教程（windows）.md)
 - **2021-04-07** - [Windows创建点开头的文件或者点开头的文件夹](other/Windows创建点开头的文件或者点开头的文件夹.md)
-- **2021-04-07** - [mac设置Library 显示](other/mac设置Library 显示.md)
+- **2021-04-07** - [mac设置Library 显示](other/mac设置Library%20显示.md)
 - **2021-04-07** - [win10-iis-http建站](other/win10-iis-http建站.md)
 - **2021-04-07** - [添加网络位置（共享目录）](other/添加网络位置（共享目录）.md)
 - **2021-04-07** - [申请TexturePacker免费注册码(2018年11月份申请的)](other/申请TexturePacker免费注册码(2018年11月份申请的).md)
@@ -164,10 +164,10 @@ comments: false
 - **2020-12-13** - [VS2013+LUA代码高亮配置教程](other/VS2013+LUA代码高亮配置教程.md)
 - **2020-12-13** - [VS2013创建新脚本自动添加版权声明，文件名，作者，创建时间等](other/VS2013创建新脚本自动添加版权声明，文件名，作者，创建时间等.md)
 - **2020-12-13** - [Xlua-线程问题](other/Xlua-线程问题.md)
-- **2020-12-13** - [linux gcc版本如何升级到gcc4.8.2](other/linux gcc版本如何升级到gcc4.8.2.md)
+- **2020-12-13** - [linux gcc版本如何升级到gcc4.8.2](other/linux%20gcc版本如何升级到gcc4.8.2.md)
 - **2020-12-13** - [tar(child)-lbzip2-Cannotexec解决方法](other/tar(child)-lbzip2-Cannotexec解决方法.md)
 - **2020-12-13** - [win7安装Vs2015失败的解决方案(安装vs多个版本的问题)](other/win7安装Vs2015失败的解决方案(安装vs多个版本的问题).md)
-- **2020-12-13** - [用astash 画UML类图](other/用astash 画UML类图.md)
+- **2020-12-13** - [用astash 画UML类图](other/用astash%20画UML类图.md)
 
 ## shader（19）
 
@@ -219,7 +219,7 @@ comments: false
 - **2020-12-13** - [UGUI事件系统](u3d/UGUI事件系统.md)
 - **2020-12-13** - [UGUI使用富文本RichText](u3d/UGUI使用富文本RichText.md)
 - **2020-12-13** - [UGUI运用美术字体](u3d/UGUI运用美术字体.md)
-- **2020-12-13** - [Unity Editor和Player日志文件的存放](u3d/Unity Editor和Player日志文件的存放.md)
+- **2020-12-13** - [Unity Editor和Player日志文件的存放](u3d/Unity%20Editor和Player日志文件的存放.md)
 - **2020-12-13** - [Unity-GameObject-销毁（Destroy）后的几种状态](u3d/Unity-GameObject-销毁（Destroy）后的几种状态.md)
 - **2020-12-13** - [Unity-使用Android-Splash](u3d/Unity-使用Android-Splash.md)
 - **2020-12-13** - [Unity-日志文件的存放](u3d/Unity-日志文件的存放.md)

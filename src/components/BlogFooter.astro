@@ -1,0 +1,54 @@
+---
+import Footer from '@astrojs/starlight/components/Footer.astro';
+import { getArticleHistory } from '../../site/history.mjs';
+import { siteTitle } from '../../site/paths.mjs';
+
+const { entry } = Astro.locals.starlightRoute;
+const history = getArticleHistory(entry.filePath);
+const date = entry.data.date;
+const published = date instanceof Date ? date.toISOString().slice(0, 10) : date ?? history?.created;
+const authors = history ? [...history.authors].join('、') : '';
+const dateTime = new Intl.DateTimeFormat('zh-CN', {
+  dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Shanghai',
+});
+const comments = entry.filePath && entry.data.comments && !entry.data.draft;
+---
+
+{(published || history) && (
+  <ul class="blog-article-meta" data-pagefind-ignore>
+    {published && <li>发布于 <time datetime={published}>{published.slice(0, 10)}</time></li>}
+    {history && <li>更新于 <time datetime={history.updated}>{dateTime.format(new Date(history.updated))}</time></li>}
+    {authors && <li>贡献者 {authors}</li>}
+  </ul>
+)}
+
+{comments && (
+  <section class="giscus" aria-label="评论区" data-pagefind-ignore>
+    <script is:inline
+      src="https://giscus.app/client.js"
+      data-repo="codingriver/codingriver.github.io"
+      data-repo-id="MDEwOlJlcG9zaXRvcnkyODQwMjU0NDk="
+      data-category="General"
+      data-category-id="DIC_kwDOEO3iac4C465A"
+      data-mapping="specific"
+      data-term={`${entry.data.title} - ${siteTitle}`}
+      data-strict="0"
+      data-reactions-enabled="1"
+      data-emit-metadata="0"
+      data-input-position="top"
+      data-theme="preferred_color_scheme"
+      data-lang="zh-CN"
+      crossorigin="anonymous"
+      async
+    ></script>
+  </section>
+)}
+
+<Footer />
+
+<script>
+  import 'glightbox/dist/css/glightbox.min.css';
+  import { enhanceArticle } from './article-client';
+
+  enhanceArticle();
+</script>

@@ -1,4 +1,4 @@
-name: Update README and All Articles
+name: Update README and Article Indexes
 
 on:
   push:
@@ -8,8 +8,10 @@ on:
       - 'README.md'
       - 'docs/all-articles.md'
       - 'docs/all-categories.md'
-      - 'mkdocs.yml'
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   update-docs:
@@ -33,7 +35,7 @@ jobs:
       - name: Check markdown docs
         run: python scripts/check_docs.py --report-json artifacts/check-report.json --summary-md artifacts/check-summary.md || true
 
-      - name: Generate README, all-articles and mkdocs nav
+      - name: Generate README and article indexes
         run: python scripts/generate_readme.py --target all
 
       - name: Append check summary
@@ -46,7 +48,7 @@ jobs:
       - name: Check if files changed
         id: check_changes
         run: |
-          if git diff --quiet README.md docs/all-articles.md docs/all-categories.md mkdocs.yml; then
+          if git diff --quiet README.md docs/all-articles.md docs/all-categories.md; then
             echo "changed=false" >> $GITHUB_OUTPUT
           else
             echo "changed=true" >> $GITHUB_OUTPUT
@@ -57,6 +59,6 @@ jobs:
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
-          git add README.md docs/all-articles.md docs/all-categories.md mkdocs.yml
-          git commit -m "docs: auto-update README, all-articles, all-categories and mkdocs nav [skip ci]"
+          git add README.md docs/all-articles.md docs/all-categories.md
+          git commit -m "docs: auto-update README and article indexes [skip ci]"
           git push

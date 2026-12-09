@@ -5,6 +5,8 @@
 - **高级版在线阅读**：[https://codingriver.github.io/](https://codingriver.github.io/)
 - **基础版仓库入口**：当前仓库首页与 `docs/` 目录
 
+站点使用 Astro Starlight 构建。使用 Node.js 24 和 pnpm 10，运行 `pnpm install --frozen-lockfile` 后，通过 `pnpm dev` 启动本地预览。生产构建使用 `pnpm build`，输出到 `dist/`，由 GitHub Actions 发布到 GitHub Pages。[博客维护说明](docs/博客维护说明.md)
+
 ---
 
 ## 📚 完整文章索引
@@ -102,7 +104,7 @@
 - **2020-12-13** - [UGUI事件系统](docs/u3d/UGUI事件系统.md)
 - **2020-12-13** - [UGUI使用富文本RichText](docs/u3d/UGUI使用富文本RichText.md)
 - **2020-12-13** - [UGUI运用美术字体](docs/u3d/UGUI运用美术字体.md)
-- **2020-12-13** - [Unity Editor和Player日志文件的存放](docs/u3d/Unity Editor和Player日志文件的存放.md)
+- **2020-12-13** - [Unity Editor和Player日志文件的存放](docs/u3d/Unity%20Editor和Player日志文件的存放.md)
 - **2020-12-13** - [Unity-GameObject-销毁（Destroy）后的几种状态](docs/u3d/Unity-GameObject-销毁（Destroy）后的几种状态.md)
 - **2020-12-13** - [Unity-使用Android-Splash](docs/u3d/Unity-使用Android-Splash.md)
 - **2020-12-13** - [Unity-日志文件的存放](docs/u3d/Unity-日志文件的存放.md)
@@ -168,7 +170,7 @@
 - **2021-04-07** - [Sourcetree基本使用教程](docs/other/Sourcetree基本使用教程.md)
 - **2021-04-07** - [Sourcetree安装教程（windows）](docs/other/Sourcetree安装教程（windows）.md)
 - **2021-04-07** - [Windows创建点开头的文件或者点开头的文件夹](docs/other/Windows创建点开头的文件或者点开头的文件夹.md)
-- **2021-04-07** - [mac设置Library 显示](docs/other/mac设置Library 显示.md)
+- **2021-04-07** - [mac设置Library 显示](docs/other/mac设置Library%20显示.md)
 - **2021-04-07** - [win10-iis-http建站](docs/other/win10-iis-http建站.md)
 - **2021-04-07** - [添加网络位置（共享目录）](docs/other/添加网络位置（共享目录）.md)
 - **2021-04-07** - [申请TexturePacker免费注册码(2018年11月份申请的)](docs/other/申请TexturePacker免费注册码(2018年11月份申请的).md)
@@ -182,10 +184,10 @@
 - **2020-12-13** - [VS2013+LUA代码高亮配置教程](docs/other/VS2013+LUA代码高亮配置教程.md)
 - **2020-12-13** - [VS2013创建新脚本自动添加版权声明，文件名，作者，创建时间等](docs/other/VS2013创建新脚本自动添加版权声明，文件名，作者，创建时间等.md)
 - **2020-12-13** - [Xlua-线程问题](docs/other/Xlua-线程问题.md)
-- **2020-12-13** - [linux gcc版本如何升级到gcc4.8.2](docs/other/linux gcc版本如何升级到gcc4.8.2.md)
+- **2020-12-13** - [linux gcc版本如何升级到gcc4.8.2](docs/other/linux%20gcc版本如何升级到gcc4.8.2.md)
 - **2020-12-13** - [tar(child)-lbzip2-Cannotexec解决方法](docs/other/tar(child)-lbzip2-Cannotexec解决方法.md)
 - **2020-12-13** - [win7安装Vs2015失败的解决方案(安装vs多个版本的问题)](docs/other/win7安装Vs2015失败的解决方案(安装vs多个版本的问题).md)
-- **2020-12-13** - [用astash 画UML类图](docs/other/用astash 画UML类图.md)
+- **2020-12-13** - [用astash 画UML类图](docs/other/用astash%20画UML类图.md)
 
 ### 数学与图形学基础
 

@@ -7,7 +7,6 @@
 1. 检查 UTF-8 读取是否成功
 2. 检查 YAML front matter 是否闭合
 3. 检查 YAML front matter 是否可解析，并输出文件/行/列
-4. 检查 mkdocs.yml nav 中引用的文档是否存在
 5. 支持 draft: true 文档跳过检查
 6. 支持输出 JSON 报告和 Markdown Summary
 
@@ -51,7 +50,6 @@ class CheckContext:
         self.issues: list[CheckIssue] = []
         self.checked_files = 0
         self.skipped_draft_files: list[str] = []
-        self.nav_checked = False
 
     @property
     def error_count(self) -> int:
@@ -179,56 +177,6 @@ def is_draft_front_matter(data: dict[str, Any] | None) -> bool:
 
 
 
-def collect_nav_files(node: Any, result: set[str]) -> None:
-    if isinstance(node, list):
-        for item in node:
-            collect_nav_files(item, result)
-        return
-
-    if isinstance(node, dict):
-        for _, value in node.items():
-            collect_nav_files(value, result)
-        return
-
-    if isinstance(node, str) and node.endswith('.md'):
-        result.add(node)
-
-
-class _IgnoreUnknownTags(yaml.SafeLoader):
-    """SafeLoader 扩展：遇到 !!python/name: 等自定义标签时忽略而非报错。"""
-
-
-
-def _ignore_tag_constructor(loader, tag_suffix, node):
-    return loader.construct_scalar(node)
-
-
-_IgnoreUnknownTags.add_multi_constructor('', _ignore_tag_constructor)
-
-
-
-def validate_mkdocs_nav(mkdocs_path: Path, docs_dir: Path) -> int:
-    errors = 0
-    ctx.nav_checked = True
-    try:
-        config = yaml.load(mkdocs_path.read_text(encoding='utf-8'), Loader=_IgnoreUnknownTags) or {}
-    except Exception as e:
-        gha_error(normalize_path(mkdocs_path), f'mkdocs.yml 解析失败: {e}')
-        return 1
-
-    nav_files: set[str] = set()
-    collect_nav_files(config.get('nav', []), nav_files)
-
-    for rel in sorted(nav_files):
-        target = docs_dir / rel
-        if not target.exists():
-            gha_error(normalize_path(mkdocs_path), f'nav 引用了不存在的文档: {rel}')
-            errors += 1
-
-    return errors
-
-
-
 def write_report_json(path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     report = {
@@ -237,7 +185,6 @@ def write_report_json(path: Path) -> None:
         'warning_count': ctx.warning_count,
         'error_files': ctx.error_files,
         'skipped_draft_files': ctx.skipped_draft_files,
-        'nav_checked': ctx.nav_checked,
         'issues': [issue.to_dict() for issue in ctx.issues],
     }
     path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
@@ -317,12 +264,9 @@ def main() -> int:
 
     repo_root = Path(__file__).resolve().parent.parent
     docs_dir = repo_root / 'docs'
-    mkdocs_path = repo_root / 'mkdocs.yml'
 
     total_errors = 0
 
-    if mkdocs_path.exists():
-        total_errors += validate_mkdocs_nav(mkdocs_path, docs_dir)
 
     for md_file in sorted(docs_dir.rglob('*.md')):
         text = load_text(md_file)

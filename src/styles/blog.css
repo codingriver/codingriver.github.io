@@ -1,0 +1,40 @@
+@media (min-width: 50rem) {
+  .sidebar-pane {
+    border-inline-end-color: var(--sl-color-gray-5);
+  }
+}
+
+.blog-article-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  list-style: none;
+  margin: 2.5rem 0 0;
+  padding: 0;
+  color: var(--sl-color-gray-3);
+  font-size: var(--sl-text-sm);
+}
+
+.blog-code-folded .ec-line:nth-child(n + 6) {
+  display: none;
+}
+
+.blog-code-toggle {
+  display: block;
+  margin-inline: auto;
+  padding: 0.25rem 0.8rem;
+  border: 1px solid var(--sl-color-hairline-shade);
+  border-radius: 0.3rem;
+  background: var(--sl-color-bg-sidebar);
+  color: var(--sl-color-text-accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.blog-lightbox img {
+  cursor: zoom-in;
+}
+
+.giscus {
+  margin-top: 2rem;
+}

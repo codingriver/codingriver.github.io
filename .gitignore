@@ -40,11 +40,12 @@ Assets/StreamingAssets/crashlytics-build.properties
 
 resources/_gen/
 .vscode/
-public/
 node_modules/
 /resources
 /.history
 ignore.log
 .hugo_build.lock
 .DS_Store
-site/
+dist/
+.astro/
+__pycache__/

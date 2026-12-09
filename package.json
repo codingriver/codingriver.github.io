@@ -1,0 +1,28 @@
+{
+  "name": "codingriver-blog",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.30.3",
+  "engines": { "node": ">=22.23.4" },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.3.0",
+    "@astrojs/starlight": "0.43.2",
+    "@expressive-code/plugin-line-numbers": "0.44.4",
+    "astro": "7.4.14",
+    "glightbox": "3.3.1",
+    "katex": "0.16.45",
+    "mermaid": "12.4.1",
+    "rehype-katex": "7.0.1",
+    "remark-math": "6.0.0",
+    "unist-util-visit": "5.1.0",
+    "yaml": "2.9.1"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["esbuild", "sharp"]
+  }
+}

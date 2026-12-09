@@ -24,7 +24,7 @@ comments: false
 - [UGUI使用富文本RichText](UGUI使用富文本RichText.md)
 - [UGUI优化-使用镜像图片](UGUI优化-使用镜像图片.md)
 - [UGUI运用美术字体](UGUI运用美术字体.md)
-- [Unity Editor和Player日志文件的存放](Unity Editor和Player日志文件的存放.md)
+- [Unity Editor和Player日志文件的存放](Unity%20Editor和Player日志文件的存放.md)
 - [Unity-GameObject-销毁（Destroy）后的几种状态](Unity-GameObject-销毁（Destroy）后的几种状态.md)
 - [Unity-Texture2D的SetPiexl严重耗时的优化方案](Unity-Texture2D的SetPiexl严重耗时的优化方案.md)
 - [Unity-使用Android-Splash](Unity-使用Android-Splash.md)

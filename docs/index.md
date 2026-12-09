@@ -28,7 +28,7 @@ comments: false
 - [Shader 栏目](shader/index.md)
 - [CSharp 栏目](csharp/index.md)
 - [ANote 栏目](ANote/index.md)
-- [MkDocs 博客方案](MkDocs博客方案.md)
+- [博客维护说明](博客维护说明.md)
 
 ## 说明
 

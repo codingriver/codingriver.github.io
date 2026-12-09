@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-自动生成 README.md、docs/all-articles.md、docs/all-categories.md、mkdocs.yml nav
+自动生成 README.md、docs/all-articles.md 和 docs/all-categories.md。
 
 用法：
   python scripts/generate_readme.py                    # 同时生成 readme + all-articles
   python scripts/generate_readme.py --target readme
   python scripts/generate_readme.py --target all-articles
   python scripts/generate_readme.py --target all-categories
-  python scripts/generate_readme.py --target mkdocs-nav
   python scripts/generate_readme.py --target both      # readme + all-articles
-  python scripts/generate_readme.py --target all       # readme + all-articles + all-categories + mkdocs-nav
+  python scripts/generate_readme.py --target all       # readme + all-articles + all-categories
 """
 
 import argparse
+import json
 import os
 import re
 from pathlib import Path
@@ -23,35 +23,9 @@ from datetime import datetime
 import yaml
 
 # ──────────────────────────────────────────────
-# 固定 nav 头部：这些入口不由脚本扫描生成，保持不变
-# ──────────────────────────────────────────────
-FIXED_NAV_HEADER = [
-    {'首页': 'index.md'},
-    {'关于': 'about.md'},
-    {'全部栏目': 'all-articles.md'},
-    {'全部分类': 'all-categories.md'},
-    {'MkDocs 博客方案': 'MkDocs博客方案.md'},
-    {'标签': 'tags/index.md'},
-]
-
-# 栏目目录名 -> 栏目显示名（决定 nav 中分组标题）
-CATEGORY_NAMES = {
-    'u3d': 'Unity 开发',
-    'shader': 'Shader 与图形学',
-    'csharp': 'C# 语言与工程',
-    'Android': 'Android 开发',
-    'IOS': 'iOS 开发',
-    'math': '数学与图形学基础',
-    'datastruct': '数据结构与算法',
-    'basesystem': '系统基础',
-    'unity-editor': 'Unity 编辑器扩展',
-    'unityTool': 'Unity 工具',
-    'lua': 'Lua 语言',
-    'Graphics': '图形学',
-    'datastructbase': '数据结构基础',
-    'other': '工具与系统',
-    'ANote': '项目记录与随笔',
-}
+CATEGORY_NAMES = json.loads(
+    (Path(__file__).resolve().parents[1] / 'site/categories.json').read_text(encoding='utf-8')
+)
 
 
 # ──────────────────────────────────────────────
@@ -156,26 +130,24 @@ def get_article_info(filepath):
 # ──────────────────────────────────────────────
 
 def scan_docs():
-    """返回 (articles, category_articles, skipped_files, skipped_draft_files, dir_order)"""
+    """返回文章、分类以及跳过的文章和草稿。"""
     docs_dir = Path('docs').resolve()
     repo_root = docs_dir.parent
     articles = defaultdict(list)
     category_articles = defaultdict(list)
     skipped_files = []
     skipped_draft_files = []
-    dir_order = []   # 保留扫描到的目录名顺序
 
     if not docs_dir.exists():
         print(f'error: {docs_dir} does not exist')
-        return articles, category_articles, skipped_files, skipped_draft_files, dir_order
+        return articles, category_articles, skipped_files, skipped_draft_files
 
-    for category_dir in sorted(docs_dir.iterdir()):
+    for category_dir in sorted(docs_dir.iterdir(), key=lambda path: path.name):
         if not category_dir.is_dir() or category_dir.name.startswith('.'):
             continue
         dir_name = category_dir.name
         category_name = CATEGORY_NAMES.get(dir_name, dir_name)
-        has_article = False
-        for md_file in sorted(category_dir.glob('*.md')):
+        for md_file in sorted(category_dir.glob('*.md'), key=lambda path: path.name):
             if md_file.name == 'index.md':
                 continue
             info = get_article_info(md_file)
@@ -190,21 +162,17 @@ def scan_docs():
             date = info['date']
             fm_categories = info['categories']
 
-            readme_path = str(md_file.relative_to(repo_root)).replace('\\', '/')
-            docs_path = str(md_file.relative_to(docs_dir)).replace('\\', '/')
+            readme_path = md_file.relative_to(repo_root).as_posix().replace(' ', '%20')
+            docs_path = md_file.relative_to(docs_dir).as_posix().replace(' ', '%20')
 
             entry = (title, date, readme_path, docs_path, dir_name)
             articles[category_name].append(entry)
-            has_article = True
 
             article_categories = fm_categories if fm_categories else ['未分类']
             for c in article_categories:
                 category_articles[c].append(entry)
 
-        if has_article or (category_dir / 'index.md').exists():
-            dir_order.append(dir_name)
-
-    return articles, category_articles, skipped_files, skipped_draft_files, dir_order
+    return articles, category_articles, skipped_files, skipped_draft_files
 
 
 # ──────────────────────────────────────────────
@@ -313,65 +281,6 @@ def create_all_categories_page(content):
 
 
 # ──────────────────────────────────────────────
-# mkdocs.yml nav
-# ──────────────────────────────────────────────
-
-def generate_mkdocs_nav(articles, dir_order):
-    """生成完整 nav 列表（Python 对象，供 yaml.dump 使用）"""
-    nav = list(FIXED_NAV_HEADER)
-
-    for dir_name in dir_order:
-        category_name = CATEGORY_NAMES.get(dir_name, dir_name)
-        items = articles.get(category_name, [])
-        # 栏目首页永远排第一
-        category_nav = [{'栏目首页': f'{dir_name}/index.md'}]
-        # 文章按文件名排序（和扫描一致），标题作为 nav key
-        for title, date, readme_path, docs_path, _ in items:
-            category_nav.append({title: docs_path})
-        nav.append({category_name: category_nav})
-
-    return nav
-
-
-def update_mkdocs_nav(nav):
-    """把 nav 写回 mkdocs.yml，保留 nav 以外的所有配置。
-
-    策略：用正则定位 nav: 块的起止位置做字符串替换，
-    避免 yaml.dump 破坏 !!python/name: 等自定义标签。
-    """
-    import re as _re
-    mkdocs_path = Path('mkdocs.yml')
-    if not mkdocs_path.exists():
-        print('error: mkdocs.yml does not exist')
-        return False
-
-    # 生成新的 nav YAML 片段
-    nav_yaml = yaml.dump(
-        {'nav': nav},
-        allow_unicode=True,
-        default_flow_style=False,
-        sort_keys=False,
-        width=4096,
-    )
-
-    content = mkdocs_path.read_text(encoding='utf-8')
-
-    # 用正则找到 nav: 块：从 ^nav: 开始，到下一个顶层 key 或文件末尾
-    nav_pattern = _re.compile(
-        r'^nav:.*?(?=^[a-z_]|\Z)',
-        _re.MULTILINE | _re.DOTALL,
-    )
-    if nav_pattern.search(content):
-        new_content = nav_pattern.sub(nav_yaml, content, count=1)
-    else:
-        new_content = content.rstrip('\n') + '\n\n' + nav_yaml
-
-    mkdocs_path.write_text(new_content, encoding='utf-8')
-    print('mkdocs.yml nav updated')
-    return True
-
-
-# ──────────────────────────────────────────────
 # main
 # ──────────────────────────────────────────────
 
@@ -379,14 +288,14 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
         '--target',
-        choices=['readme', 'all-articles', 'all-categories', 'mkdocs-nav', 'both', 'all'],
+        choices=['readme', 'all-articles', 'all-categories', 'both', 'all'],
         default='both',
-        help='选择要生成的目标（both=readme+all-articles，all=readme+all-articles+all-categories+mkdocs-nav）',
+        help='选择要生成的目标（both=readme+all-articles，all=readme+all-articles+all-categories）',
     )
     args = parser.parse_args()
 
     print('scanning docs/...')
-    articles, category_articles, skipped_files, skipped_draft_files, dir_order = scan_docs()
+    articles, category_articles, skipped_files, skipped_draft_files = scan_docs()
 
     if not articles:
         print('warning: no articles found')
@@ -407,7 +316,6 @@ def main():
     do_readme = args.target in ('readme', 'both', 'all')
     do_all_articles = args.target in ('all-articles', 'both', 'all')
     do_all_categories = args.target in ('all-categories', 'all')
-    do_nav = args.target in ('mkdocs-nav', 'all')
 
     if do_readme:
         print('generating README section...')
@@ -431,14 +339,6 @@ def main():
         print('writing docs/all-categories.md...')
         if not create_all_categories_page(all_categories_content):
             print('error: failed to write docs/all-categories.md')
-            raise SystemExit(1)
-
-    if do_nav:
-        print('generating mkdocs.yml nav...')
-        nav = generate_mkdocs_nav(articles, dir_order)
-        print('updating mkdocs.yml...')
-        if not update_mkdocs_nav(nav):
-            print('error: failed to update mkdocs.yml')
             raise SystemExit(1)
 
     print('done')

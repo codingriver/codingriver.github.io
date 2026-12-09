@@ -141,8 +141,11 @@ def relative_posix(path: Path, base: Path) -> str:
 def build_target_path(repo_root: Path, article_path: Path, source_file: Path, shared: bool, file_hash: str) -> Path:
     docs_dir = repo_root / 'docs'
     if shared:
+        shared_dir = docs_dir / 'assets' / 'shared'
+        if source_file.parent == shared_dir and source_file.name.startswith(f'{file_hash[:8]}-'):
+            return source_file
         safe_name = f'{file_hash[:8]}-{source_file.name}'
-        return docs_dir / 'assets' / 'shared' / safe_name
+        return shared_dir / safe_name
 
     article_rel = article_path.relative_to(docs_dir)
     category = article_rel.parts[0]
@@ -208,6 +211,8 @@ def normalize_images(repo_root: Path, fix: bool) -> Context:
             target_path = hash_target_cache.get(file_hash)
             if target_path is None:
                 target_path = build_target_path(repo_root, article_path, source_path, shared, file_hash)
+                if target_path.exists() and sha256_file(target_path) != file_hash:
+                    target_path = target_path.with_name(f'{file_hash}-{target_path.name}')
                 hash_target_cache[file_hash] = target_path
 
             expected_rel = relative_posix(target_path, article_path.parent)
@@ -223,15 +228,11 @@ def normalize_images(repo_root: Path, fix: bool) -> Context:
                     target_path.parent.mkdir(parents=True, exist_ok=True)
                     if source_path.resolve() != target_path.resolve():
                         if target_path.exists():
-                            target_hash = sha256_file(target_path)
-                            if target_hash != file_hash:
-                                target_path = build_target_path(repo_root, article_path, source_path, shared, file_hash)
-                                target_path.parent.mkdir(parents=True, exist_ok=True)
-                                if not target_path.exists():
-                                    shutil.copy2(source_path, target_path)
-                            # 若存在且相同则复用
+                            if sha256_file(target_path) != file_hash:
+                                raise ValueError(f'目标与源图片内容不同: {target_path}')
                         else:
-                            shutil.move(str(source_path), str(target_path))
+                            # Preserve existing image URLs and other articles that still reference them.
+                            shutil.copy2(source_path, target_path)
                             ctx.moved_images_success += 1
                     article_replacements.setdefault(article_path, []).append((raw_path, expected_rel))
                 except Exception as exc:
@@ -333,7 +334,7 @@ def main() -> int:
 
     print(build_summary(ctx))
 
-    if args.check and ctx.invalid_path_refs > 0:
+    if ctx.moved_images_failed or ctx.updated_articles_failed or (args.check and ctx.invalid_path_refs):
         return 1
     return 0
 
