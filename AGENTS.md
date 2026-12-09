@@ -1,0 +1,16 @@
+# 博客仓库协作规则
+
+博客共用 `docs/` 中的一份文章源码，提供两个阅读入口。[公开博客](https://codingriver.github.io/)使用 Astro Starlight，由 GitHub Actions 发布。[GitHub 源码博客](https://github.com/codingriver/codingriver.github.io)通过 README 和各栏目目录提供 Markdown 阅读。
+
+## 内容与兼容性
+
+- 正式文章直接放在 `docs/<栏目>/<文章>.md`。索引生成器只扫描栏目直属的 Markdown。新文章填写 `title`、`date`、`categories` 和 `tags`。公开栏目按目录分组，`categories` 记录文章分类。新建栏目时，在 [栏目配置](site/categories.json) 登记显示名称，并建立供 GitHub 阅读的栏目 `index.md`。
+- README 的「完整文章索引」、首页 `column-index:start` 与 `column-index:end` 标记之间的列表，以及整份「全部文章」由脚本生成。调整这些区域的结构或排序时修改[索引生成器](scripts/generate_readme.py)。栏目 `index.md` 和[精选标签页](docs/tags/index.md) 由人工维护。公开侧栏直接列出正式文章，构建产物留在 `dist/`。
+- 移动已发布文章时保留原目录式 URL 和旧 `.html` 入口，同时更新源码相对链接。兼容层根据当前文件名生成跳转，改名或移动时需显式保留原地址。Giscus 以「文章标题 - 站点标题」匹配讨论，调整任一标题时核对已有评论归属。
+
+## 选择工作流
+
+- 撰写、修订文章或维护栏目索引时，使用 [blog-write-article](.agents/skills/blog-write-article/SKILL.md)。
+- 修改主题、首页布局、导航、搜索或路由兼容时，使用 [blog-maintain-site](.agents/skills/blog-maintain-site/SKILL.md)。
+- 本地构建、预览或发布时，使用 [blog-deploy](.agents/skills/blog-deploy/SKILL.md)。按用户授权执行推送和上线，文章发布完成后核对两个阅读入口。
+- 发布前核对文档、图片、生成索引和构建产物。发布工作流会在上线后验证公开站点是否已更新到本次提交。
