@@ -8,7 +8,11 @@ import { docSlug } from '../site/paths.mjs';
 export const collections = {
   i18n: defineCollection({ loader: i18nLoader(), schema: i18nSchema() }),
   docs: defineCollection({
-    loader: glob({ base: './docs', pattern: '**/[^_]*.md', generateId: ({ entry }) => docSlug(entry) }),
+    loader: glob({
+      base: './docs',
+      pattern: ['index.md', 'tags/index.md', '**/!(index).md', '!**/_*.md'],
+      generateId: ({ entry }) => docSlug(entry),
+    }),
     schema: docsSchema({
       extend: z.object({
         date: z.union([z.string(), z.date()]).optional(),

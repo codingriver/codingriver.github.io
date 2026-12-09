@@ -1,7 +1,7 @@
 import { relative, posix } from 'node:path';
 import { visit } from 'unist-util-visit';
-import { docsDir } from './content.mjs';
-import { docPath, urlPath } from './paths.mjs';
+import { categoryName, docsDir } from './content.mjs';
+import { categoryAnchor, categoryPath, docPath, sourceCategory, urlPath } from './paths.mjs';
 
 const legacyLanguages = { 'c#': 'cs', csharp: 'cs', oc: 'objective-c', gitignore: 'text' };
 
@@ -31,7 +31,8 @@ export function blogMarkdown({ documents, assets }) {
         if (documents.get(target).draft === true && documents.get(source).draft !== true) {
           throw new Error(`Published document links to a draft: docs/${source} → docs/${target}`);
         }
-        node.url = `${docPath(target)}${suffix}`;
+        const category = sourceCategory(target);
+        node.url = category ? categoryPath(category, suffix.split('#', 1)[0]) : `${docPath(target)}${suffix}`;
       } else if (assets.has(target)) {
         node.url = `${urlPath(target)}${suffix}`;
       } else if (node.type === 'image' || /\.md$/i.test(decoded)) {
@@ -59,8 +60,14 @@ function legacySlug(text) {
     .trim().toLowerCase().replace(/[-\s]+/g, '-');
 }
 
-export function blogHeadingIds() {
+export function blogHeadingIds({ documents }) {
+  const anchors = new Map();
+  for (const filename of documents.keys()) {
+    const directory = sourceCategory(filename);
+    if (directory) anchors.set(categoryName(directory), categoryAnchor(directory));
+  }
   return (tree, file) => {
+    const isArticleIndex = file.path && relative(docsDir, file.path) === 'all-articles.md';
     const ids = new Set();
     let firstHeading = true;
     visit(tree, 'element', (node) => {
@@ -71,6 +78,9 @@ export function blogHeadingIds() {
       for (let suffix = 1; !id || ids.has(id); suffix++) id = `${base}_${suffix}`;
       ids.add(id);
       node.properties.id = id;
+      if (isArticleIndex && node.tagName === 'h2' && anchors.has(text)) {
+        node.children.unshift({ type: 'element', tagName: 'span', properties: { id: anchors.get(text) }, children: [] });
+      }
       if (firstHeading && node.tagName === 'h1' && text.trim() === file.data.astro?.frontmatter?.title) {
         // Starlight already renders the page title. Keep the old fragment addressable.
         node.tagName = 'span';

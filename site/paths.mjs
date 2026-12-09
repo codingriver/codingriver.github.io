@@ -15,3 +15,17 @@ export function docPath(filename) {
   const slug = docSlug(filename);
   return slug === 'index' ? '/' : `${urlPath(slug)}/`;
 }
+
+export function sourceCategory(filename) {
+  if (filename !== 'tags/index.md' && filename.endsWith('/index.md')) {
+    return filename.split('/')[0];
+  }
+}
+
+export function categoryAnchor(directory) {
+  return `category-${directory}`;
+}
+
+export function categoryPath(directory, query = '') {
+  return `/all-articles/${query}#${encodeURIComponent(categoryAnchor(directory))}`;
+}

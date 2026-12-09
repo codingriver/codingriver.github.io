@@ -3,10 +3,14 @@ import { copyFile, mkdir, writeFile } from 'node:fs/promises';
 import { dirname, extname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
-import { docPath, docSlug, siteUrl, urlPath } from './paths.mjs';
+import { categoryPath, docPath, docSlug, siteUrl, sourceCategory, urlPath } from './paths.mjs';
 
 export const docsDir = fileURLToPath(new URL('../docs/', import.meta.url));
 const categories = JSON.parse(readFileSync(new URL('./categories.json', import.meta.url), 'utf8'));
+
+export function categoryName(directory) {
+  return categories[directory] ?? directory;
+}
 
 const assetTypes = new Map(Object.entries({
   '.avif': 'image/avif', '.gif': 'image/gif', '.jpeg': 'image/jpeg', '.jpg': 'image/jpeg',
@@ -54,31 +58,33 @@ export function buildSidebar(documents) {
   const groups = new Map();
   for (const [filename, data] of documents) {
     const [directory, name] = filename.split('/');
-    if (!name || directory === 'tags' || data.draft === true) continue;
+    if (!name || directory === 'tags' || sourceCategory(filename) || data.draft === true) continue;
     const items = groups.get(directory) ?? [];
-    const item = { label: name === 'index.md' ? '栏目首页' : data.title, slug: docSlug(filename) };
-    if (name === 'index.md') items.unshift(item);
-    else items.push(item);
+    items.push({ label: data.title, slug: docSlug(filename) });
     groups.set(directory, items);
   }
   for (const directory of new Set([...Object.keys(categories), ...groups.keys()])) {
     const items = groups.get(directory);
-    if (items?.length) sidebar.push({ label: categories[directory] ?? directory, collapsed: true, items });
+    if (items?.length) sidebar.push({ label: categoryName(directory), collapsed: true, items });
   }
   return sidebar;
 }
 
 function redirectHtml(destination) {
   const safe = destination.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
-  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex"><link rel="canonical" href="${siteUrl}${safe}"><script>location.replace(${JSON.stringify(destination)}+location.search+location.hash)</script><meta http-equiv="refresh" content="0;url=${safe}"><title>页面已迁移</title></head><body><a href="${safe}">打开文章</a></body></html>`;
+  const canonical = safe.split('#', 1)[0];
+  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex"><link rel="canonical" href="${siteUrl}${canonical}"><script>const target=new URL(${JSON.stringify(destination)},location.origin);target.search=location.search;target.hash ||= location.hash;location.replace(target)</script><meta http-equiv="refresh" content="0;url=${safe}"><title>页面已迁移</title></head><body><a href="${safe}">打开页面</a></body></html>`;
 }
 
 export function oldSitePaths({ documents, assets }) {
   const redirects = new Map();
   for (const [filename, data] of documents) {
-    // Directory-format builds already emit the historic index.html paths.
-    if (data.draft === true || filename === '404.md' || posix.basename(filename) === 'index.md') continue;
-    redirects.set(filename.replace(/\.md$/i, '.html'), docPath(filename));
+    if (data.draft === true || filename === '404.md') continue;
+    const category = sourceCategory(filename);
+    if (category) redirects.set(filename.replace(/\.md$/i, '.html'), categoryPath(category));
+    else if (posix.basename(filename) !== 'index.md') {
+      redirects.set(filename.replace(/\.md$/i, '.html'), docPath(filename));
+    }
   }
 
   return {
@@ -93,9 +99,10 @@ export function oldSitePaths({ documents, assets }) {
           } catch {
             return next();
           }
-          if (redirects.has(filename)) {
+          const redirect = redirects.get(filename) ?? redirects.get(`${filename.replace(/\/$/, '')}/index.html`);
+          if (redirect) {
             response.setHeader('Content-Type', 'text/html; charset=utf-8');
-            return response.end(request.method === 'HEAD' ? undefined : redirectHtml(redirects.get(filename)));
+            return response.end(request.method === 'HEAD' ? undefined : redirectHtml(redirect));
           }
           const source = join(docsDir, filename);
           if (!assets.has(filename) || !existsSync(source)) return next();
