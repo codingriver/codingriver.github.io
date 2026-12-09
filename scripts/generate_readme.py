@@ -10,6 +10,7 @@
   python scripts/generate_readme.py --target home
   python scripts/generate_readme.py --target both      # readme + all-articles
   python scripts/generate_readme.py --target all       # readme + all-articles + home
+  python scripts/generate_readme.py --check            # 检查现有索引，不写文件
 """
 
 import argparse
@@ -176,28 +177,18 @@ def generate_readme_section(articles):
     return '\n'.join(lines)
 
 
-def update_readme(new_section):
-    readme_path = Path('README.md')
-    if not readme_path.exists():
-        print(f'error: {readme_path} does not exist')
-        return False
-    content = readme_path.read_text(encoding='utf-8')
+def render_readme(content, new_section):
     start_marker = '## \U0001f4da 完整文章索引'
     end_marker = '## \U0001f3d7\ufe0f 仓库定位'
     start_idx = content.find(start_marker)
     end_idx = content.find(end_marker)
     if start_idx == -1:
-        print('error: cannot find article index section in README.md')
-        return False
+        raise SystemExit('README.md is missing the article index heading')
 
     if end_idx == -1 or end_idx < start_idx:
         # 如果 README 里没有后续“仓库定位”分节，则替换到文件末尾
-        readme_path.write_text(content[:start_idx] + new_section + '\n', encoding='utf-8')
-    else:
-        readme_path.write_text(content[:start_idx] + new_section + '\n\n' + content[end_idx:], encoding='utf-8')
-
-    print('README.md updated')
-    return True
+        return content[:start_idx] + new_section + '\n'
+    return content[:start_idx] + new_section + '\n\n' + content[end_idx:]
 
 
 # ──────────────────────────────────────────────
@@ -227,15 +218,7 @@ def generate_all_articles_page(articles):
     return '\n'.join(lines)
 
 
-def create_all_articles_page(content):
-    Path('docs/all-articles.md').write_text(content, encoding='utf-8')
-    print('docs/all-articles.md updated')
-    return True
-
-
-def update_home_index(articles):
-    home = Path('docs/index.md')
-    content = home.read_text(encoding='utf-8')
+def render_home(content, articles):
     before, start, after_start = content.partition('<!-- column-index:start -->')
     _, end, after = after_start.partition('<!-- column-index:end -->')
     if not start or not end:
@@ -250,11 +233,10 @@ def update_home_index(articles):
             continue
         directory = items[0][4]
         index = f'{directory}/index.md'
-        target = index if (home.parent / index).is_file() else 'all-articles.md'
+        target = index if (Path('docs') / index).is_file() else 'all-articles.md'
         lines.append(f'- [{label}（{len(items)} 篇）]({target})')
 
-    home.write_text(before + start + '\n\n' + '\n'.join(lines) + '\n\n' + end + after, encoding='utf-8')
-    print('docs/index.md updated')
+    return before + start + '\n\n' + '\n'.join(lines) + '\n\n' + end + after
 
 
 # ──────────────────────────────────────────────
@@ -263,6 +245,7 @@ def update_home_index(articles):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument('--check', action='store_true', help='检查索引是否与正式文章一致，不写文件')
     parser.add_argument(
         '--target',
         choices=['readme', 'all-articles', 'home', 'both', 'all'],
@@ -284,35 +267,36 @@ def main():
         print(f'warning: skipped {len(skipped_files)} file(s) due to invalid front matter')
         for path in skipped_files:
             print(f'warning: skipped file: {path}')
+        if args.check:
+            raise SystemExit('Fix the skipped Markdown files before checking the indexes.')
 
     if skipped_draft_files:
         print(f'info: skipped {len(skipped_draft_files)} draft file(s)')
         for path in skipped_draft_files:
             print(f'info: skipped draft file: {path}')
 
-    do_readme = args.target in ('readme', 'both', 'all')
-    do_all_articles = args.target in ('all-articles', 'both', 'all')
-
-    if do_readme:
-        print('generating README section...')
-        readme_section = generate_readme_section(articles)
-        print('updating README.md...')
-        if not update_readme(readme_section):
-            print('error: failed to update README.md')
-            raise SystemExit(1)
-
-    if do_all_articles:
-        print('generating all-articles page...')
-        all_articles_content = generate_all_articles_page(articles)
-        print('writing docs/all-articles.md...')
-        if not create_all_articles_page(all_articles_content):
-            print('error: failed to write docs/all-articles.md')
-            raise SystemExit(1)
-
+    outputs = {}
+    if args.target in ('readme', 'both', 'all'):
+        readme = Path('README.md')
+        outputs[readme] = render_readme(readme.read_text(encoding='utf-8'), generate_readme_section(articles))
+    if args.target in ('all-articles', 'both', 'all'):
+        outputs[Path('docs/all-articles.md')] = generate_all_articles_page(articles)
     if args.target in ('home', 'all'):
-        update_home_index(articles)
+        home = Path('docs/index.md')
+        outputs[home] = render_home(home.read_text(encoding='utf-8'), articles)
 
-    print('done')
+    stale = []
+    for path, expected in outputs.items():
+        if args.check:
+            if not path.is_file() or path.read_text(encoding='utf-8') != expected:
+                stale.append(path.as_posix())
+        else:
+            path.write_text(expected, encoding='utf-8')
+            print(f'{path.as_posix()} updated')
+    if stale:
+        raise SystemExit('Stale indexes: ' + ', '.join(stale) + '. Run python scripts/generate_readme.py --target all.')
+    if args.check:
+        print(f'Checked {len(outputs)} up-to-date indexes.')
 
 
 if __name__ == '__main__':

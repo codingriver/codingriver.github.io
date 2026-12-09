@@ -9,6 +9,7 @@ import { blogHeadingIds, blogMarkdown } from './site/markdown.mjs';
 import { repoUrl, siteTitle, siteUrl } from './site/paths.mjs';
 
 const content = readSiteContent();
+const revision = process.env.GITHUB_SHA;
 
 export default defineConfig({
   site: siteUrl,
@@ -27,6 +28,7 @@ export default defineConfig({
       description: '王国庆的技术博客，记录 Unity、Shader、C#、图形学和客户端工程实践。',
       locales: { root: { label: '简体中文', lang: 'zh-CN' } },
       defaultLocale: 'root',
+      head: revision ? [{ tag: 'meta', attrs: { name: 'blog-revision', content: revision } }] : [],
       social: [{ icon: 'github', label: 'GitHub', href: repoUrl }],
       editLink: { baseUrl: `${repoUrl}/edit/master/` },
       sidebar: buildSidebar(content.documents),

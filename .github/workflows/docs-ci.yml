@@ -33,6 +33,9 @@ jobs:
       - name: Check image references
         run: python scripts/normalize_images.py --check --report-json artifacts/image-check-report.json --summary-md artifacts/image-check-summary.md
 
+      - name: Check that the generated indexes are current
+        run: python scripts/generate_readme.py --target all --check
+
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
 
@@ -45,8 +48,8 @@ jobs:
       - name: Build the Starlight site
         run: |
           pnpm install --frozen-lockfile
-          python scripts/generate_readme.py --target all
           pnpm build
+          python scripts/check_site.py build --revision "$GITHUB_SHA"
 
       - name: Append summaries
         if: always()
