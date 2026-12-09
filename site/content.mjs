@@ -3,7 +3,7 @@ import { copyFile, mkdir, writeFile } from 'node:fs/promises';
 import { dirname, extname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
-import { categoryPath, docPath, docSlug, siteUrl, sourceCategory, urlPath } from './paths.mjs';
+import { categoryPath, docPath, docSlug, repoUrl, siteUrl, sourceCategory, urlPath } from './paths.mjs';
 
 export const docsDir = fileURLToPath(new URL('../docs/', import.meta.url));
 const categories = JSON.parse(readFileSync(new URL('./categories.json', import.meta.url), 'utf8'));
@@ -51,7 +51,6 @@ export function buildSidebar(documents) {
     { label: '栏目', slug: 'index' },
     { label: '全部文章', slug: 'all-articles' },
     { label: '标签', slug: 'tags' },
-    { label: '博客维护说明', slug: '博客维护说明' },
   ];
   const groups = new Map();
   for (const [filename, data] of documents) {
@@ -70,14 +69,16 @@ export function buildSidebar(documents) {
 
 function redirectHtml(destination) {
   const safe = destination.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
-  const canonical = safe.split('#', 1)[0];
-  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex"><link rel="canonical" href="${siteUrl}${canonical}"><script>const target=new URL(${JSON.stringify(destination)},location.origin);target.search=location.search;target.hash ||= location.hash;location.replace(target)</script><meta http-equiv="refresh" content="0;url=${safe}"><title>页面已迁移</title></head><body><a href="${safe}">打开页面</a></body></html>`;
+  const canonical = new URL(safe.split('#', 1)[0], siteUrl).href;
+  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex"><link rel="canonical" href="${canonical}"><script>const target=new URL(${JSON.stringify(destination)},location.origin);if(target.origin===location.origin){target.search=location.search;target.hash ||= location.hash}location.replace(target)</script><meta http-equiv="refresh" content="0;url=${safe}"><title>页面已迁移</title></head><body><a href="${safe}">打开页面</a></body></html>`;
 }
 
 export function oldSitePaths({ documents, assets }) {
   const redirects = new Map([
     ['all-categories.html', '/all-articles/'],
     ['all-categories/index.html', '/all-articles/'],
+    ['博客维护说明/index.html', `${repoUrl}/blob/master/AGENTS.md`],
+    ['博客维护说明.html', `${repoUrl}/blob/master/AGENTS.md`],
   ]);
   for (const [filename, data] of documents) {
     if (data.draft === true || filename === '404.md') continue;

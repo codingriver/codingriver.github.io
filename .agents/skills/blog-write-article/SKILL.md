@@ -11,7 +11,7 @@ description: 为 codingriver.github.io 撰写或修订 Markdown 文章、整理�
 - 创建文章时直接在 Markdown 的 YAML 文档头写入 `title`、`date`、`categories` 和 `tags`。用户指定日期、分类或标签时采用指定值。否则 `date` 填文章创建当天的日期，使用上海时区的 `YYYY-MM-DD`。站点把它显示为发布日期，Git 历史另用于显示最近更新时间。
 - `categories` 沿用同栏或同主题文章的分类值。分类值有时和目录名不同，例如 `unity-editor` 栏目的文章使用 `unity编辑器`。按正文主题选具体的 `tags`，优先复用现有拼写。
 - 修改旧文时保留原始 `date`，并遵循用户的改动范围。草稿用 `draft: true`，关闭该页评论用 `comments: false`。正文可以保留与 `title` 一致的一级标题，方便在 GitHub 阅读。
-- 文章间用相对 Markdown 链接，含空格的目标用 `%20` 或尖括号。公式用 `$...$` 或 `$$...$$`，Mermaid 图用 `mermaid` 代码块。代码示例标注语言，并注明有必要的版本或运行条件。[博客维护说明](../../../docs/博客维护说明.md)
+- 文章间用相对 Markdown 链接，含空格的目标用 `%20` 或尖括号。公式用 `$...$` 或 `$$...$$`，Mermaid 图用 `mermaid` 代码块。代码示例标注语言，并注明有必要的版本或运行条件。
 - 单篇新配图放在 `docs/<栏目>/image/<文章文件名去掉扩展名>/`，目录名里的连续空白换成一个短横线。正文用相对路径引用，优先给新图片取不含空格的文件名。共用图片时先复用已有资源，再运行 `python scripts/normalize_images.py --check`。需要批量整理时，`--fix` 会扫描全站、复制图片并改写引用，检查变更范围和旧图片地址。[图片规范化脚本](../../../scripts/normalize_images.py)
 
 ## 两个博客入口的维护

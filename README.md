@@ -5,7 +5,7 @@
 - **高级版在线阅读**：[https://codingriver.github.io/](https://codingriver.github.io/)
 - **基础版仓库入口**：当前仓库首页与 `docs/` 目录
 
-站点使用 Astro Starlight 构建。使用 Node.js 24 和 pnpm 10，运行 `pnpm install --frozen-lockfile` 后，通过 `pnpm dev` 启动本地预览。生产构建使用 `pnpm build`，输出到 `dist/`，由 GitHub Actions 发布到 GitHub Pages。[博客维护说明](docs/博客维护说明.md)
+站点使用 Astro Starlight 构建。使用 Node.js 24 和 pnpm 10，运行 `pnpm install --frozen-lockfile` 后，通过 `pnpm dev` 启动本地预览。生产构建使用 `pnpm build`，输出到 `dist/`，由 GitHub Actions 发布到 GitHub Pages。[仓库协作规则与维护技能](AGENTS.md)
 
 ---
 
