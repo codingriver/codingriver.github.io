@@ -15,6 +15,11 @@ export function blogMarkdown({ documents, assets }) {
     const source = relative(docsDir, file.path).replaceAll('\\', '/');
     if (!documents.has(source)) return;
 
+    if (source === 'index.md') {
+      const columns = tree.children.find((node) => node.type === 'list');
+      if (columns) columns.data = { hProperties: { className: ['blog-columns'] } };
+    }
+
     visit(tree, ['link', 'image', 'definition'], (node) => {
       if (!node.url || /^(?:[\w+.-]+:|\/\/|#)/.test(node.url)) return;
       const [, path, suffix] = node.url.match(/^([^?#]*)(.*)$/);

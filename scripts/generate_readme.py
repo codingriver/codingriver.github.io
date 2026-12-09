@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-自动生成 README.md、docs/all-articles.md 和 docs/all-categories.md。
+自动生成 README.md 的文章索引、栏目首页和全部文章页面。
 
 用法：
-  python scripts/generate_readme.py                    # 同时生成 readme + all-articles
+  python scripts/generate_readme.py                    # 生成所有索引
   python scripts/generate_readme.py --target readme
   python scripts/generate_readme.py --target all-articles
-  python scripts/generate_readme.py --target all-categories
+  python scripts/generate_readme.py --target home
   python scripts/generate_readme.py --target both      # readme + all-articles
-  python scripts/generate_readme.py --target all       # readme + all-articles + all-categories
+  python scripts/generate_readme.py --target all       # readme + all-articles + home
 """
 
 import argparse
@@ -83,26 +83,17 @@ def get_article_info(filepath):
 
     title = None
     date = None
-    categories = []
     is_draft = False
 
     if fm is not None:
         raw_title = fm.get('title')
         raw_date = fm.get('date')
-        raw_categories = fm.get('categories')
         is_draft = fm.get('draft') is True
 
         if raw_title is not None:
             title = str(raw_title).strip()
         if raw_date is not None:
             date = str(raw_date).strip()
-
-        if isinstance(raw_categories, list):
-            categories = [str(x).strip() for x in raw_categories if str(x).strip()]
-        elif raw_categories is not None:
-            c = str(raw_categories).strip()
-            if c:
-                categories = [c]
 
     if not title:
         m = re.search(r'title:\s*["\']?([^"\'\n]+)["\']?', content)
@@ -120,7 +111,6 @@ def get_article_info(filepath):
     return {
         'title': title,
         'date': date,
-        'categories': categories,
         'is_draft': is_draft,
     }
 
@@ -130,17 +120,16 @@ def get_article_info(filepath):
 # ──────────────────────────────────────────────
 
 def scan_docs():
-    """返回文章、分类以及跳过的文章和草稿。"""
+    """返回按栏目分组的文章，以及跳过的文章和草稿。"""
     docs_dir = Path('docs').resolve()
     repo_root = docs_dir.parent
     articles = defaultdict(list)
-    category_articles = defaultdict(list)
     skipped_files = []
     skipped_draft_files = []
 
     if not docs_dir.exists():
         print(f'error: {docs_dir} does not exist')
-        return articles, category_articles, skipped_files, skipped_draft_files
+        return articles, skipped_files, skipped_draft_files
 
     for category_dir in sorted(docs_dir.iterdir(), key=lambda path: path.name):
         if not category_dir.is_dir() or category_dir.name.startswith('.'):
@@ -160,7 +149,6 @@ def scan_docs():
 
             title = info['title']
             date = info['date']
-            fm_categories = info['categories']
 
             readme_path = md_file.relative_to(repo_root).as_posix().replace(' ', '%20')
             docs_path = md_file.relative_to(docs_dir).as_posix().replace(' ', '%20')
@@ -168,11 +156,7 @@ def scan_docs():
             entry = (title, date, readme_path, docs_path, dir_name)
             articles[category_name].append(entry)
 
-            article_categories = fm_categories if fm_categories else ['未分类']
-            for c in article_categories:
-                category_articles[c].append(entry)
-
-    return articles, category_articles, skipped_files, skipped_draft_files
+    return articles, skipped_files, skipped_draft_files
 
 
 # ──────────────────────────────────────────────
@@ -230,7 +214,7 @@ def generate_all_articles_page(articles):
         '',
         '# 全部文章',
         '',
-        '这里列出博客中的全部文章，按分类组织，包含创建日期。',
+        f'按栏目浏览全部 {sum(map(len, articles.values()))} 篇文章。每个栏目按发布日期从新到旧排列。',
         '',
     ]
     for category in sorted(articles.keys()):
@@ -249,35 +233,28 @@ def create_all_articles_page(content):
     return True
 
 
-def generate_all_categories_page(category_articles):
-    lines = [
-        '---',
-        'title: "全部分类"',
-        'date: "2026-03-25"',
-        'comments: false',
-        '---',
-        '',
-        '# 全部分类',
-        '',
-        '这里列出博客中的全部文章，按文章 front matter 中定义的 `categories` 分组。',
-        '',
-    ]
+def update_home_index(articles):
+    home = Path('docs/index.md')
+    content = home.read_text(encoding='utf-8')
+    before, start, after_start = content.partition('<!-- column-index:start -->')
+    _, end, after = after_start.partition('<!-- column-index:end -->')
+    if not start or not end:
+        raise SystemExit('docs/index.md is missing the column index markers')
 
-    for category in sorted(category_articles.keys()):
-        items = category_articles[category]
-        sorted_items = sorted(items, key=lambda x: x[1], reverse=True)
-        lines.append(f'## {category}（{len(sorted_items)}）\n')
-        for title, date, readme_path, docs_path, dir_name in sorted_items:
-            lines.append('- **' + date + '** - [' + title + '](' + docs_path + ')')
-        lines.append('')
+    featured = [CATEGORY_NAMES[directory] for directory in ('u3d', 'shader', 'csharp')]
+    columns = dict.fromkeys([*featured, *CATEGORY_NAMES.values(), *articles])
+    lines = []
+    for label in columns:
+        items = articles.get(label)
+        if not items:
+            continue
+        directory = items[0][4]
+        index = f'{directory}/index.md'
+        target = index if (home.parent / index).is_file() else 'all-articles.md'
+        lines.append(f'- [{label}（{len(items)} 篇）]({target})')
 
-    return '\n'.join(lines)
-
-
-def create_all_categories_page(content):
-    Path('docs/all-categories.md').write_text(content, encoding='utf-8')
-    print('docs/all-categories.md updated')
-    return True
+    home.write_text(before + start + '\n\n' + '\n'.join(lines) + '\n\n' + end + after, encoding='utf-8')
+    print('docs/index.md updated')
 
 
 # ──────────────────────────────────────────────
@@ -288,20 +265,20 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
         '--target',
-        choices=['readme', 'all-articles', 'all-categories', 'both', 'all'],
-        default='both',
-        help='选择要生成的目标（both=readme+all-articles，all=readme+all-articles+all-categories）',
+        choices=['readme', 'all-articles', 'home', 'both', 'all'],
+        default='all',
+        help='选择要生成的目标（both=readme+all-articles，all=readme+all-articles+home）',
     )
     args = parser.parse_args()
 
     print('scanning docs/...')
-    articles, category_articles, skipped_files, skipped_draft_files = scan_docs()
+    articles, skipped_files, skipped_draft_files = scan_docs()
 
     if not articles:
         print('warning: no articles found')
     else:
         total = sum(len(items) for items in articles.values())
-        print(f'found {total} articles in {len(articles)} directory categories and {len(category_articles)} front-matter categories')
+        print(f'found {total} articles in {len(articles)} columns')
 
     if skipped_files:
         print(f'warning: skipped {len(skipped_files)} file(s) due to invalid front matter')
@@ -315,7 +292,6 @@ def main():
 
     do_readme = args.target in ('readme', 'both', 'all')
     do_all_articles = args.target in ('all-articles', 'both', 'all')
-    do_all_categories = args.target in ('all-categories', 'all')
 
     if do_readme:
         print('generating README section...')
@@ -333,13 +309,8 @@ def main():
             print('error: failed to write docs/all-articles.md')
             raise SystemExit(1)
 
-    if do_all_categories:
-        print('generating all-categories page...')
-        all_categories_content = generate_all_categories_page(category_articles)
-        print('writing docs/all-categories.md...')
-        if not create_all_categories_page(all_categories_content):
-            print('error: failed to write docs/all-categories.md')
-            raise SystemExit(1)
+    if args.target in ('home', 'all'):
+        update_home_index(articles)
 
     print('done')
 

@@ -48,11 +48,10 @@ export function readSiteContent() {
 
 export function buildSidebar(documents) {
   const sidebar = [
-    { label: '首页', slug: 'index' },
-    { label: '关于', slug: 'about' },
-    { label: '全部栏目', slug: 'all-articles' },
-    { label: '全部分类', slug: 'all-categories' },
+    { label: '栏目', slug: 'index' },
+    { label: '全部文章', slug: 'all-articles' },
     { label: '标签', slug: 'tags' },
+    { label: '关于', slug: 'about' },
     { label: '博客维护说明', slug: '博客维护说明' },
   ];
   const groups = new Map();
@@ -77,7 +76,10 @@ function redirectHtml(destination) {
 }
 
 export function oldSitePaths({ documents, assets }) {
-  const redirects = new Map();
+  const redirects = new Map([
+    ['all-categories.html', '/all-articles/'],
+    ['all-categories/index.html', '/all-articles/'],
+  ]);
   for (const [filename, data] of documents) {
     if (data.draft === true || filename === '404.md') continue;
     const category = sourceCategory(filename);

@@ -4,6 +4,35 @@
   }
 }
 
+.sl-markdown-content .blog-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.sl-markdown-content .blog-columns li {
+  margin: 0;
+}
+
+.sl-markdown-content .blog-columns a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 0.4rem;
+  background: var(--sl-color-bg-sidebar);
+  text-decoration: none;
+}
+
+.sl-markdown-content .blog-columns a:hover,
+.sl-markdown-content .blog-columns a:focus-visible {
+  border-color: var(--sl-color-text-accent);
+  text-decoration: underline;
+}
+
 .blog-article-meta {
   display: flex;
   flex-wrap: wrap;
