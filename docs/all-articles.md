@@ -6,7 +6,7 @@ comments: false
 
 # 全部文章
 
-按栏目浏览全部 218 篇文章。每个栏目按发布日期从新到旧排列。
+按栏目浏览全部 219 篇文章。每个栏目按发布日期从新到旧排列。
 
 ## Android 开发
 
@@ -134,6 +134,7 @@ comments: false
 
 ## Unity 编辑器扩展
 
+- **2026-12-10** - [Unity 批量编辑器 FieldForge 实现原理：从差异预览到可撤销提交](unity-editor/FieldForge-batch-editing.md)
 - **2022-03-09** - [MeshRenderer在Inspector设置SorttingLayerName和SorttingOrder](unity-editor/MeshRenderer在Inspector设置SorttingLayerName和SorttingOrder.md)
 - **2021-12-20** - [SerializedObject获取所有属性](unity-editor/SerializedObject获取所有属性.md)
 - **2021-04-07** - [Unity编辑器扩展菜单项](unity-editor/Unity编辑器扩展菜单项.md)

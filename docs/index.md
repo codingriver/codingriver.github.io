@@ -30,7 +30,7 @@ next: false
 - [Lua 语言（2 篇）](lua/index.md)
 - [数学与图形学基础（12 篇）](math/index.md)
 - [工具与系统（25 篇）](other/index.md)
-- [Unity 编辑器扩展（4 篇）](unity-editor/index.md)
+- [Unity 编辑器扩展（5 篇）](unity-editor/index.md)
 - [Unity 工具（10 篇）](unityTool/index.md)
 
 <!-- column-index:end -->

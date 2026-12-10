@@ -138,6 +138,7 @@
 
 ### Unity 编辑器扩展
 
+- **2026-12-10** - [Unity 批量编辑器 FieldForge 实现原理：从差异预览到可撤销提交](docs/unity-editor/FieldForge-batch-editing.md)
 - **2022-03-09** - [MeshRenderer在Inspector设置SorttingLayerName和SorttingOrder](docs/unity-editor/MeshRenderer在Inspector设置SorttingLayerName和SorttingOrder.md)
 - **2021-12-20** - [SerializedObject获取所有属性](docs/unity-editor/SerializedObject获取所有属性.md)
 - **2021-04-07** - [Unity编辑器扩展菜单项](docs/unity-editor/Unity编辑器扩展菜单项.md)

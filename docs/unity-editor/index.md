@@ -14,6 +14,7 @@ comments: false
 
 ## 文章目录
 
+- [Unity 批量编辑器 FieldForge 实现原理：从差异预览到可撤销提交](FieldForge-batch-editing.md)
 - [MeshRenderer在Inspector设置SorttingLayerName和SorttingOrder](MeshRenderer在Inspector设置SorttingLayerName和SorttingOrder.md)
 - [SerializedObject获取所有属性](SerializedObject获取所有属性.md)
 - [Unity编辑器扩展菜单项](Unity编辑器扩展菜单项.md)
