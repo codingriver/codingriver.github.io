@@ -1,5 +1,6 @@
 ---
 import Footer from '@astrojs/starlight/components/Footer.astro';
+import ChapterDots from './ChapterDots.astro';
 import { getArticleHistory } from '../../site/history.mjs';
 import { siteTitle } from '../../site/paths.mjs';
 
@@ -46,6 +47,7 @@ const comments = entry.filePath && entry.data.comments && !entry.data.draft;
 )}
 
 <Footer />
+<ChapterDots />
 
 <script>
   import 'glightbox/dist/css/glightbox.min.css';
