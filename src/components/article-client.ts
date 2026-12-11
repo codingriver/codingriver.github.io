@@ -19,17 +19,18 @@ function foldCode(content: Element) {
     const lines = block.querySelectorAll('.ec-line');
     if (lines.length < 10) continue;
     const id = `blog-code-${index + 1}`;
+    const expandLabel = `展开全部 ${lines.length} 行`;
     const button = document.createElement('button');
     block.id = id;
     block.classList.add('blog-code-folded');
     button.type = 'button';
     button.className = 'blog-code-toggle';
-    button.textContent = '展开全部代码';
+    button.textContent = expandLabel;
     button.setAttribute('aria-expanded', 'false');
     button.setAttribute('aria-controls', id);
     button.addEventListener('click', () => {
       const folded = block.classList.toggle('blog-code-folded');
-      button.textContent = folded ? '展开全部代码' : '收起代码';
+      button.textContent = folded ? expandLabel : '收起代码';
       button.setAttribute('aria-expanded', String(!folded));
     });
     block.closest('.expressive-code')?.after(button);

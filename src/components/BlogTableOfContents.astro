@@ -1,0 +1,117 @@
+---
+import TableOfContents from '@astrojs/starlight/components/TableOfContents.astro';
+---
+
+<div class="blog-desktop-toc">
+  <TableOfContents />
+</div>
+
+<script>
+  function setExpanded(list: HTMLUListElement, button: HTMLButtonElement, expanded: boolean) {
+    if (!expanded && list.contains(document.activeElement)) button.focus({ preventScroll: true });
+    list.hidden = !expanded;
+    button.setAttribute('aria-expanded', String(expanded));
+  }
+
+  const root = document.querySelector<HTMLUListElement>('.blog-desktop-toc nav > ul');
+  if (root) {
+    const links = Array.from(root.querySelectorAll('a'));
+    const overview = root.querySelector<HTMLAnchorElement>(':scope > li:first-child > a');
+    const firstSection = root.querySelector<HTMLAnchorElement>(':scope > li:nth-child(2) > a') ?? overview;
+    const items = root.querySelectorAll<HTMLLIElement>(':scope > li, :scope > li > ul > li');
+    const branches = Array.from(items).flatMap((item, index) => {
+      const link = item.querySelector<HTMLAnchorElement>(':scope > a');
+      const list = item.querySelector<HTMLUListElement>(':scope > ul');
+      if (!link || !list) return [];
+
+      const button = document.createElement('button');
+      list.id = `blog-toc-branch-${index + 1}`;
+      button.type = 'button';
+      button.className = 'blog-toc-toggle';
+      button.setAttribute('aria-controls', list.id);
+      button.setAttribute('aria-label', `切换「${link.textContent}」的子目录`);
+      button.addEventListener('click', () => setExpanded(list, button, list.hidden));
+      item.classList.add('blog-toc-branch');
+      link.after(button);
+
+      return [{ link, list, button }];
+    });
+
+    if (branches.length) {
+      let activeBranches: typeof branches | undefined;
+
+      function follow(link: HTMLAnchorElement | null) {
+        const current = !link || link === overview ? firstSection : link;
+        const next = branches.filter((branch) => branch.link === current || branch.list.contains(current));
+
+        // Keep manual toggles until the active branch path changes.
+        if (activeBranches?.length === next.length && next.every((branch, index) => branch === activeBranches?.[index])) return;
+        activeBranches = next;
+        for (const branch of branches) {
+          setExpanded(branch.list, branch.button, activeBranches.includes(branch));
+        }
+      }
+
+      const currentLink = () => root.querySelector<HTMLAnchorElement>('a[aria-current="true"]');
+      const fragmentLink = () => links.find((link) => link.hash === window.location.hash);
+
+      follow(fragmentLink() ?? currentLink());
+      window.addEventListener('hashchange', () => follow(fragmentLink() ?? currentLink()));
+      // Follow Starlight's scroll tracking so the highlighted link and open branches agree.
+      new MutationObserver(() => follow(currentLink())).observe(root, {
+        attributes: true,
+        attributeFilter: ['aria-current'],
+        subtree: true,
+      });
+    }
+  }
+</script>
+
+<style>
+  .blog-desktop-toc :global(.blog-toc-branch) {
+    position: relative;
+  }
+
+  .blog-desktop-toc :global(.blog-toc-branch > a) {
+    padding-inline-end: 1.75rem;
+  }
+
+  .blog-desktop-toc :global(.blog-toc-toggle) {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.25rem;
+    color: var(--sl-color-gray-3);
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .blog-desktop-toc :global(.blog-toc-toggle:hover),
+  .blog-desktop-toc :global(.blog-toc-toggle:focus-visible) {
+    color: var(--sl-color-white);
+    background: var(--sl-color-gray-6);
+  }
+
+  .blog-desktop-toc :global(.blog-toc-toggle::before) {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    border: solid currentColor;
+    border-width: 0 0.1rem 0.1rem 0;
+    transform: rotate(-45deg);
+  }
+
+  .blog-desktop-toc :global(.blog-toc-toggle[aria-expanded='true']::before) {
+    transform: rotate(45deg);
+  }
+
+  .blog-desktop-toc :global(.blog-toc-branch > ul[hidden]) {
+    display: none;
+  }
+</style>

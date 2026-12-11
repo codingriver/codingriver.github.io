@@ -6,7 +6,7 @@ comments: false
 
 # 全部文章
 
-按栏目浏览全部 220 篇文章。每个栏目按发布日期从新到旧排列。
+按栏目浏览全部 221 篇文章。每个栏目按发布日期从新到旧排列。
 
 ## Android 开发
 
@@ -75,6 +75,7 @@ comments: false
 ## Unity 开发
 
 - **2026-12-11** - [Unity GPUSkin 的骨骼动画烘焙与播放原理](u3d/Unity-GPUSkin-bone-animation-texture.md)
+- **2026-12-10** - [Unity 效应工坊 RuneForge 的设计与实现](u3d/RuneForge-framework-design.md)
 - **2026-03-20** - [世界部队DrawCall分析和优化](u3d/世界部队DrawCall分析和优化.md)
 - **2025-10-13** - [DrawCall优化实战](u3d/DrawCall优化实战.md)
 - **2023-12-19** - [RenderDoc-调试](u3d/RenderDoc-调试.md)

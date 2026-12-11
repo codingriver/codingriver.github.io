@@ -32,11 +32,13 @@ export default defineConfig({
       social: [{ icon: 'github', label: 'GitHub', href: repoUrl }],
       editLink: { baseUrl: `${repoUrl}/edit/master/` },
       sidebar: buildSidebar(content.documents),
+      routeMiddleware: './src/article-toc-label.ts',
       customCss: ['./src/styles/blog.css', 'katex/dist/katex.min.css'],
       expressiveCode: { plugins: [pluginLineNumbers()], defaultProps: { showLineNumbers: true } },
       components: {
         Footer: './src/components/BlogFooter.astro',
         SocialIcons: './src/components/SiteLinks.astro',
+        TableOfContents: './src/components/BlogTableOfContents.astro',
       },
     }),
     oldSitePaths(content),

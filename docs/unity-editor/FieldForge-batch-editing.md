@@ -14,21 +14,24 @@ tags:
 
 FieldForge 选择停下来，而且 B 也不会被改动。它用的是乐观并发控制的思路：允许用户在预览期间继续编辑，到提交时才检查计算依据是否还成立。这里要保存三种不同的数据：**原值快照**记录“当时读到了什么”，**草稿**记录“要做哪种运算”，**计划**记录“用户已经看过哪些确定的改动”。只存草稿，提交时重新执行加法可能得到用户没看过的结果；只存结果，又可能覆盖后来发生的修改。
 
-下面沿窗口的真实调用链阅读 FieldForge 0.1.0（源码版本 `d18c52e`）。输入控件调用 `SetEdit` 更新草稿，「预览差异」调用 `BuildPlan`，「应用」调用 `TryApply`。文中的实现片段节选自对应方法，按案例保留相关分支。
+下面沿窗口的真实调用链阅读 FieldForge 0.1.0（源码版本 `d18c52e`）。输入控件调用 `SetEdit` 更新草稿，「预览差异」调用 `BuildPlan`，「应用」调用 `TryApply`。文中的实现片段按案例节选，部分表达式拆成了局部变量。
 
 ## 字段怎样成为一条编辑规则
 
 示例中的持续时间用整数毫秒存储，窗口按秒显示。配置类型只需声明字段的含义以及允许的操作：
 
-```csharp
+```csharp wrap
 using CodingRiver.FieldForge;
 using UnityEngine;
 
 [FieldGroup("timing", "时间参数")]
 public sealed class TimingSettings : ScriptableObject
 {
-    [FieldDisplay("持续时间（秒）", Group = "timing", DisplayDivisor = 1000)]
-    [BatchEditable(BatchOperation.Add | BatchOperation.Multiply)]
+    [FieldDisplay("持续时间（秒）",
+        Group = "timing",
+        DisplayDivisor = 1000)]
+    [BatchEditable(BatchOperation.Add |
+        BatchOperation.Multiply)]
     public int durationMilliseconds = 1000;
 }
 ```
@@ -37,19 +40,17 @@ public sealed class TimingSettings : ScriptableObject
 
 **源码 · `FieldMetadataBuilder.Build`**。构建器用反射从每个 `FieldInfo` 上读取 `BatchEditableAttribute`。操作集合从显式声明起步，再逐步收窄：
 
-```csharp
+```csharp wrap
 var operations = editable?.Operations ?? 0;
-string reason = "";
-if (!BatchValueUtility.IsSupported(field.FieldType)) reason = "仅支持基础标量、普通枚举及基础类型一维 List<T>/T[]。";
-else if (field.IsInitOnly || field.IsNotSerialized ||
-    (!field.IsPublic && !field.IsDefined(typeof(SerializeField), false)))
-    reason = "字段不可写或不参与 Unity 持久化。";
 if (reason.Length > 0) operations = 0;
-if (field.FieldType == typeof(bool) || field.FieldType == typeof(string) || enumMetadata != null)
+var type = field.FieldType;
+if (type == typeof(bool) ||
+    type == typeof(string) ||
+    enumMetadata != null)
     operations &= BatchOperation.Set;
 ```
 
-`operations` 是位标志。没有声明时从零开始，只读或不参与持久化的字段也会清零。布尔、字符串和枚举通过按位与仅保留已声明的 `Set`。构建器把最终操作集合和 `FieldInfo` 放入 `FieldMetadata`，`BatchFieldMetadata.GetOrCreate` 再按 `Type` 缓存。于是 A 和 B 共用同一条规则：「持续时间」允许增加和乘法。至于 A 是多少毫秒、B 是多少毫秒，要到打开窗口时才读取。
+`operations` 是位标志。没有声明时从零开始。上面省略了填写 `reason` 的分支：字段类型不受支持、字段只读、标记为不序列化，或非公开字段缺少 `[SerializeField]`，都会留下原因并清零操作集合。布尔、字符串和枚举通过按位与仅保留已声明的 `Set`。构建器把最终操作集合和 `FieldInfo` 放入 `FieldMetadata`，`BatchFieldMetadata.GetOrCreate` 再按 `Type` 缓存。于是 A 和 B 共用同一条规则：「持续时间」允许增加和乘法。至于 A 是多少毫秒、B 是多少毫秒，要到打开窗口时才读取。
 
 ```mermaid
 flowchart TD
@@ -70,50 +71,77 @@ flowchart TD
 
 **源码 · `BatchEditSession.RefreshValues`**。下面这段在每个目标的循环中执行。所有参与快照的字段按名字装进字典，同时捕获宿主声明的外部依赖：
 
-```csharp
-var values = new Dictionary<string, object>(StringComparer.Ordinal);
-foreach (var field in m_snapshotFields) values.Add(field.Name, field.Read(target));
-var snapshot = new BatchCandidate(target, target.name, values);
+```csharp wrap
+var values = new Dictionary<string, object>(
+    StringComparer.Ordinal);
+foreach (var field in m_snapshotFields)
+    values.Add(field.Name, field.Read(target));
+var snapshot = new BatchCandidate(
+    target, target.name, values);
 refreshed.Add(snapshot);
-dependencies.Add(Request.Host.CaptureDependencies(snapshot));
+dependencies.Add(
+    Request.Host.CaptureDependencies(snapshot));
 ```
 
 `BatchCandidate` 构造时逐项调用 `BatchValueUtility.Clone`。支持的一维数组调用 `Array.Clone()`；支持的 `List<T>` 新建容器并逐项复制。由于集合元素限于支持的基础标量，这足以隔离集合编辑。Unity 对象引用仍然指向原对象。一次快照覆盖哪些字段很重要：参与校验的只读字段也可能影响草稿是否合法。
 
-在窗口输入 `增加 0.25` 时，`SetEdit` 只更新草稿的 `Enabled`、`Operation`、`Input` 和 `HasInput`。点击预览后，`CreateCandidates` 在每个目标的循环开头执行 `var candidate = original.Copy();`，随后对启用的字段执行计算。下面是数值分支的调用及差异收集，开头的 `else` 接在集合、掩码和枚举分支之后：
+在窗口输入 `增加 0.25` 时，`SetEdit` 只更新草稿的 `Enabled`、`Operation`、`Input` 和 `HasInput`。点击预览后，`CreateCandidates` 为每个目标复制一份 `candidate`。数值分支把该目标的快照值、草稿操作、输入和字段倍率交给 `TryCalculate`。计算出错时，方法把目标名、字段名和错误原因加入错误列表，再跳过这个字段。
 
-```csharp
-else BatchEditValueCalculator.TryCalculate(field.ValueType, original.GetValue(field.Name),
-    edit.Operation, edit.Input, out value, out error, field.DisplayDivisor);
-if (!string.IsNullOrEmpty(error))
-{
-    errors?.Add(original.DisplayName + " / " + field.Label.text + "：" + error);
-    continue;
-}
+**源码 · `BatchEditSession.CreateCandidates`**。计算成功后，什么时候才需要向预览添加一行？下面的 `ContentEquals` 指 `BatchValueUtility.ContentEquals`。
+
+```csharp wrap
 candidate.SetValue(field.Name, value);
 object old = original.GetValue(field.Name);
-if (!BatchValueUtility.ContentEquals(old, value)) changes?.Add(new BatchFieldChange(original, field, old, value));
+if (!ContentEquals(old, value))
+    changes?.Add(new BatchFieldChange(
+        original, field, old, value));
 ```
 
 这里有两次不同的“写”：`candidate.SetValue` 只改候选字典，并标记该字段由用户显式输入；`changes.Add` 给预览留下一条含目标、字段、旧值和新值的记录。即使用户显式设成原值，第一步仍会执行，第二步才因数值相同而跳过。这也让宿主能区分“用户没填”和“用户明确要求保留这个值”。
 
-**源码 · `BatchEditValueCalculator.TryCalculate` 的整数分支**。输入从文本转换到底层字段类型时，先用 `decimal` 计算，再检查能否无损写回：
+如果要跟进调试，可以从差异判断往前看。下面是同一循环中产生 `value` 的数值分支和随后的错误处理：
 
-```csharp
-bool scaled = displayDivisor != 1 && operation != BatchOperation.Multiply;
-if (!decimal.TryParse(input, scaled ? NumberStyles.Float : NumberStyles.Integer,
-    CultureInfo.InvariantCulture, out var integer))
-{ error = scaled ? "请输入合法数值，小数点使用英文句点。" : "请输入整数，整数乘法也使用整数倍数。"; return false; }
-if (scaled) integer = checked(integer * displayDivisor);
+```csharp wrap
+BatchEditValueCalculator.TryCalculate(
+    field.ValueType,
+    original.GetValue(field.Name),
+    edit.Operation, edit.Input,
+    out value, out error,
+    field.DisplayDivisor);
+if (!string.IsNullOrEmpty(error))
+{
+    errors?.Add(original.DisplayName
+        + " / " + field.Label.text
+        + "：" + error);
+    continue;
+}
+```
+
+**源码 · `BatchEditValueCalculator.TryCalculate` 的整数分支**。先看单位转换。字段有显示倍率且操作为设置或加法时，`scaled` 为真，方法用 `NumberStyles.Float` 和 `InvariantCulture` 将输入解析为 `decimal`。乘法的输入是整数倍数，使用 `NumberStyles.Integer`。解析失败会立即报错。解析成功后要检查换算出的毫秒数能否用整数精确表示：
+
+```csharp wrap
+if (scaled)
+    integer = checked(integer * displayDivisor);
 if (decimal.Truncate(integer) != integer)
-{ error = "输入精度超过底层字段单位，不能无损换算为整数。"; return false; }
+{
+    error = "输入精度超过底层字段单位，"
+          + "不能无损换算为整数。";
+    return false;
+}
+```
+
+接着计算每个目标的新值。设置操作直接使用换算结果。做加法或乘法时，`old` 来自当前目标的快照，`culture` 在下段指 `CultureInfo.InvariantCulture`。
+
+```csharp wrap
 decimal number = integer;
 if (operation != BatchOperation.Set)
 {
-    decimal old = Convert.ToDecimal(current, CultureInfo.InvariantCulture);
-    number = operation == BatchOperation.Add ? checked(old + integer) : checked(old * integer);
+    decimal old = Convert.ToDecimal(current, culture);
+    number = operation == BatchOperation.Add
+        ? checked(old + integer)
+        : checked(old * integer);
 }
-value = Convert.ChangeType(number, type, CultureInfo.InvariantCulture);
+value = Convert.ChangeType(number, type, culture);
 ```
 
 代入配置 A：输入 `0.25` 乘上显示倍率 `1000` 得到整数 `250`，与旧值 `1000` 相加得到 `1250`。配置 B 用自己的旧值 `2000`，得到 `2250`。同样的换算对 `0.0001 秒` 得到 `0.1 ms`，会在截断检查处报错。乘法的运算数是倍数，`scaled` 为假，所以“乘以 2”直接将原毫秒值翻倍。
@@ -136,24 +164,34 @@ value = Convert.ChangeType(number, type, CultureInfo.InvariantCulture);
 
 **源码 · `BatchEditSession.TryCheckConflicts`**。第一道检查识别过期草稿：修改草稿会递增 `m_revision` 并清空当前 `Plan`，`IsCurrent` 要求会话、计划实例和版本三者一致。外部工具修改资产不会触发这个版本号，所以还要在每个目标上重新读字段：
 
-```csharp
-foreach (var field in m_snapshotFields)
-{
-    if (BatchValueUtility.ContentEquals(snapshot.GetValue(field.Name), field.Read(snapshot.Target))) continue;
-    error = snapshot.DisplayName + " 的 " + field.Label.text + " 已被外部修改，请刷新原值并重新预览。";
-    return false;
-}
+以下是字段循环体。值相同时继续检查下一个字段，遇到第一处冲突就返回失败。
+
+```csharp wrap
+var saved = snapshot.GetValue(field.Name);
+var current = field.Read(snapshot.Target);
+if (ContentEquals(saved, current))
+    continue;
+error = snapshot.DisplayName
+    + " 的 " + field.Label.text
+    + " 已被外部修改，"
+    + "请刷新原值并重新预览。";
+return false;
 ```
 
-如果其他工具把 A 改成 `3000`，左边仍为快照中的 `1000`，右边反射读出的当前值已经是 `3000`。执行器在登记 Undo、写入任何一个目标之前返回失败。这就是为什么先遍历快照再整批写，而不能检查一个目标就写一个。
+如果其他工具把 A 改成 `3000`，`saved` 仍为快照中的 `1000`，`current` 读到的已经是 `3000`。执行器在登记 Undo、写入任何一个目标之前返回失败。这就是为什么先遍历快照再整批写，而不能检查一个目标就写一个。
 
 **源码 · `BatchEditExecutor.TryApply`**。即使原值没有变化，宿主仍可能根据新的业务条件算出不同的联动值。执行器再调一次 `session.BuildPlan()`，先检查可应用性和差异条数，然后在循环中逐项核对用户确认的计划与新计划：
 
-```csharp
-var a = plan.Changes[i]; var b = checkedPlan.Changes[i];
-if (a.Target == b.Target && a.Field == b.Field && a.IsRelated == b.IsRelated &&
-    BatchValueUtility.ContentEquals(a.NewValue, b.NewValue)) continue;
-message = "候选结果发生变化，请检查新预览。"; return false;
+```csharp wrap
+var a = plan.Changes[i];
+var b = checkedPlan.Changes[i];
+if (a.Target == b.Target &&
+    a.Field == b.Field &&
+    a.IsRelated == b.IsRelated &&
+    ContentEquals(a.NewValue, b.NewValue))
+    continue;
+message = "候选结果发生变化，请检查新预览。";
+return false;
 ```
 
 比较项包含目标、字段、是否为联动修改和新值。同样是“两处变化”，若其中一处换了目标，这个检查也会拒绝提交。对另行申报的关联修改，执行器还会核对数量，并调用每项的 `IsEquivalentTo`，由宿主判断两次计算的业务操作是否等价。
@@ -168,20 +206,22 @@ message = "候选结果发生变化，请检查新预览。"; return false;
 
 **源码 · `BatchEditExecutor.TryApply` 的写入段**。先用 `Undo.IncrementCurrentGroup()` 开新组，记下组号，再登记修改前的对象状态：
 
-```csharp
+```csharp wrap
 var affected = new HashSet<Object>(targets);
 foreach (var change in plan.RelatedChanges)
     foreach (var target in change.GetAffectedObjects())
         if (target != null) affected.Add(target);
 var undoTargets = new Object[affected.Count];
 affected.CopyTo(undoTargets);
-Undo.RegisterCompleteObjectUndo(undoTargets, undoName);
+Undo.RegisterCompleteObjectUndo(
+    undoTargets, undoName);
 ```
 
 `HashSet` 收齐字段变更的目标和宿主申报的关联对象。同一个对象被多条差异引用也只登记一次。真正改变普通字段的是下面这一行：
 
-```csharp
-change.Field.Field.SetValue(change.Target, change.NewValue);
+```csharp wrap
+change.Field.Field.SetValue(
+    change.Target, change.NewValue);
 ```
 
 第一个 `Field` 是含显示信息和操作规则的 `FieldMetadata`，第二个是反射得到的 `FieldInfo`。执行器把预览里的确定值写回目标，因此在 A 上执行的是“写入 1250”。如果关联修改的 `HandlesField` 声明接管该字段，执行器会跳过直接赋值，由关联修改的 `Apply` 负责写入；有多个接管者则报错并走回滚。写完后记录 Prefab 实例修改、标记对象或场景 Dirty，最后用 `Undo.CollapseUndoOperations(group)` 将整批操作合成一次撤销。资产落盘仍由消费项目负责。
@@ -201,7 +241,7 @@ change.Field.Field.SetValue(change.Target, change.NewValue);
 
 将前面的 `TimingSettings` 放进消费工程，给两个资产设置不同初值。在 `Editor` 目录添加下面的菜单，就能对选中的同类资产打开批量窗口。使用 asmdef 的工程，数据程序集引用 `CodingRiver.FieldForge`，菜单所在的 Editor 程序集还要引用数据程序集和 `CodingRiver.FieldForge.Editor`。
 
-```csharp
+```csharp wrap
 using CodingRiver.FieldForge.Editor;
 using UnityEditor;
 
@@ -210,10 +250,13 @@ public static class TimingBatchMenu
     [MenuItem("Tools/FieldForge/编辑选中的持续时间")]
     private static void Open()
     {
-        var targets = Selection.GetFiltered<TimingSettings>(SelectionMode.Assets);
+        var targets = Selection.GetFiltered<TimingSettings>(
+            SelectionMode.Assets);
         if (targets.Length == 0) return;
-        BatchEditWindow.Open(new BatchEditRequest(
-            typeof(TimingSettings), targets, title: "持续时间实验"));
+        var request = new BatchEditRequest(
+            typeof(TimingSettings), targets,
+            title: "持续时间实验");
+        BatchEditWindow.Open(request);
     }
 }
 ```
