@@ -8,6 +8,9 @@ tags:
   - Shader
   - GPU Instancing
   - 骨骼动画
+tableOfContents:
+  minHeadingLevel: 2
+  maxHeadingLevel: 2
 ---
 
 # Unity GPUSkin 的骨骼动画烘焙与播放原理
@@ -16,7 +19,7 @@ tags:
 
 下面以 Unity 2022.3、URP 14 和 GPUSkin 0.1.0 的实现为准。先推导一个顶点从绑定姿势到世界空间的计算，再对照 C# 写入与 HLSL 读取，最后用一组手算、一只跑步的 Skel 和 1000 个实例验证。源码文件名均相对于 GPUSkin 包根目录，节选对应提交 `7c19914`。
 
-## 一、从绑定顶点到当前姿势
+## 骨骼蒙皮与绑定姿势
 
 ### 骨骼编号、权重与绑定姿势
 
@@ -51,7 +54,7 @@ $$
 
 烘焙时用 $R(f)^{-1}$ 消去采样对象在世界中的摆放，播放时用当前实例的 $T$ 把结果放回场景。因此同一张纹理可以同时驱动站在不同位置、朝向不同方向的角色。[从模型空间到屏幕空间的矩阵变换](unity矩阵变换从模型空间到屏幕空间的转换.md)
 
-## 二、编辑器怎样把骨骼动作写进纹理
+## 动画纹理烘焙
 
 `Editor/Baking/GpuSkinBaker.cs` 在预览场景里采样 FBX。`BakeSkeleton.BuildMesh` 先把各网格的骨骼映射到统一的槽位。这里以“骨骼 Transform、bind pose”这一对数据去重，所以两个子网格引用同名骨骼时，也要核对绑定矩阵。后文的 $B$ 一律指烘焙后的**骨骼槽数**。
 
@@ -124,7 +127,7 @@ for (int row = 0; row < 3; row++, pixel++)
 
 总采样帧数为 $F$ 时，需要 **$F\times B$ 个蒙皮矩阵**，有效区域占 $3FB$ 个 texel。增加同一骨架上的网格顶点会增加顶点数据和 Shader 工作量。提高采样率、增加动作或新增骨骼槽会增加纹理用量。当前烘焙器选择能容纳数据的二次幂矩形，创建线性、Point 过滤、Clamp、无 mipmap 的纹理。超过平台 `SystemInfo.maxTextureSize` 会报告所需容量。此时可降低采样率、删减片段，或把动作拆成多份独立烘焙资产。当前播放器按所绑定资产读取一张动画纹理。
 
-## 三、运行时怎样把数据组装回一个顶点
+## 运行时选帧与蒙皮
 
 `BakedClip.FrameAt` 先计算 `floor(max(0, 播放秒数) × fps)`。循环动作对 `frameCount` 取余，非循环动作停在最后一个采样帧，再加 `startFrame`。`GpuSkinPlayer` 将得到的整数帧号写入 `_SkinFrames`。这条路径直接选择离散帧，低采样率会体现在动作的步进感上。
 
@@ -174,7 +177,7 @@ position += v.weights[i] * float3(dot(a,v.positionOS), dot(b,v.positionOS), dot(
 
 一个顶点在这段循环里最多对应 12 次矩阵行读取。着色器用同一组三行的 `xyz` 分量变换法线方向，避免加上平移。循环结束后，`TransformObjectToWorld(position)` 把蒙皮位置变到世界空间。这个计算发生在一次绘制的顶点阶段，CPU 端的共享 `Mesh.vertices` 仍保存绑定姿势。
 
-## 四、手算一帧，再找到纹理里的三个像素
+## 矩阵计算与纹理寻址算例
 
 在二维平面内做一次可以画出来的计算。模型根取单位矩阵，顶点的绑定位置是 $(2,0,0)$。骨骼 2 的关节在 $(1,0,0)$，当前帧绕自身 Z 轴转 $90^\circ$，权重为 0.75。骨骼 3 保持绑定姿势，权重为 0.25。
 
@@ -213,7 +216,7 @@ $$
 | `(73, 0)` | `(1, 0, 0, -1)` | 1 |
 | `(74, 0)` | `(0, 0, 1, 0)` | 0 |
 
-## 五、在 Skel 上复算一个真实顶点
+## Skel 顶点验算
 
 ![两只 Skel 播放同一段 Running_A。左侧角色叠加火焰，右侧角色使用基础材质，可对照腿和手臂的摆动。](image/Unity-GPUSkin-bone-animation-texture/skel-running.gif)
 
@@ -251,7 +254,7 @@ Vector3 reference = instance.transform.InverseTransformPoint(world);
 
 原网格 `Skeleton_Warrior_LegLeft` 和烘焙网格 `LOD0_7` 各有 898 个顶点。原生蒙皮给出 `(-0.1678120, 0.2491536, -0.2635610)`，与上述半精度纹理计算结果的三维距离约为 **0.0000612 个模型单位**。这是第 70 帧这一个顶点的误差，其他骨骼、尺度和帧可以用同样的方法检查。
 
-## 六、从一只骷髅到 1000 个实例
+## 1000 实例性能对比
 
 共享纹理解决了动作数据复用。如何把角色提交给渲染管线，还取决于绘制路径。在 `GpuSkinPlayer.Submit` 中，**GPUSkin SRP** 给每个播放器的材质实例设置当前帧，再逐网格、逐子网格调用 `Graphics.DrawMesh`。SRP Batcher 可以降低兼容绘制之间的状态切换开销。**GPUSkin Instancing** 把网格、子网格、材质、图层、阴影设置等条件相容的提交分组，给每个实例上传自己的变换和帧参数。以下节选来自 `Runtime/Rendering/GpuSkinDraw.cs` 的 `Flush`。单批数组容量为 1023，场景的总 Draw Calls 还受网格、材质和实际渲染 Pass 影响。[SRP Batcher 和 GPU Instancing](../ANote/SRPBatcher和GPUInstance.md)
 
