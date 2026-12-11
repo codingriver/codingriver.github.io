@@ -65,6 +65,32 @@ function legacySlug(text) {
     .trim().toLowerCase().replace(/[-\s]+/g, '-');
 }
 
+const chapterPrefix = /^([壹贰叁肆伍陆柒捌玖]|[贰叁肆伍陆柒捌玖]?拾[壹贰叁肆伍陆柒捌玖]?)、[ \t]*/;
+
+function decorateChapterHeading(node, text) {
+  const first = node.children[0];
+  if (first?.type !== 'text') return;
+
+  const prefix = first.value.match(chapterPrefix);
+  if (!prefix || !text.slice(prefix[0].length).trim()) return;
+
+  first.value = ' ' + first.value.slice(prefix[0].length);
+  node.children.unshift(
+    {
+      type: 'element',
+      tagName: 'span',
+      properties: { className: ['blog-chapter-number'] },
+      children: [{ type: 'text', value: prefix[1] }],
+    },
+    {
+      type: 'element',
+      tagName: 'span',
+      properties: { className: ['blog-chapter-dot'], ariaHidden: 'true' },
+      children: [],
+    },
+  );
+}
+
 export function blogHeadingIds({ documents }) {
   const anchors = new Map();
   for (const filename of documents.keys()) {
@@ -85,6 +111,8 @@ export function blogHeadingIds({ documents }) {
       node.properties.id = id;
       if (isArticleIndex && node.tagName === 'h2' && anchors.has(text)) {
         node.children.unshift({ type: 'element', tagName: 'span', properties: { id: anchors.get(text) }, children: [] });
+      } else if (node.tagName === 'h2') {
+        decorateChapterHeading(node, text);
       }
       if (firstHeading && node.tagName === 'h1' && text.trim() === file.data.astro?.frontmatter?.title) {
         // Starlight already renders the page title. Keep the old fragment addressable.
