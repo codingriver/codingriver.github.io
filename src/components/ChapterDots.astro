@@ -1,29 +1,45 @@
 <script>
-  const chapterLabels = new Map<string, string>();
+  const chapterMarkers = new Map<string, Element>();
   for (const marker of document.querySelectorAll('.sl-markdown-content h2[id] > .blog-chapter-dot')) {
     const heading = marker.parentElement;
-    const label = marker.previousSibling?.textContent;
-    if (heading && label) chapterLabels.set('#' + heading.id, label);
+    if (heading) chapterMarkers.set('#' + heading.id, marker);
   }
 
-  if (chapterLabels.size) {
+  if (chapterMarkers.size) {
     const links = document.querySelectorAll<HTMLAnchorElement>(
       'starlight-toc a[href^="#"], mobile-starlight-toc a[href^="#"]',
     );
     for (const link of links) {
-      const label = chapterLabels.get(link.hash);
+      const marker = chapterMarkers.get(link.hash);
+      const number = marker?.previousSibling;
+      const label = number?.textContent;
       const text = link.querySelector('span')?.firstChild;
-      if (!label || !(text instanceof Text) || !text.data.startsWith(label + ' ')) continue;
+      if (!marker || !label || !(text instanceof Text) || !text.data.startsWith(label + ' ')) continue;
 
-      const dot = document.createElement('span');
-      dot.className = 'blog-chapter-dot';
-      dot.setAttribute('aria-hidden', 'true');
-      text.splitText(label.length).before(dot);
+      const title = text.splitText(label.length);
+      if (number instanceof Element && number.classList.contains('blog-chapter-number')) {
+        text.replaceWith(number.cloneNode(true));
+      }
+      title.before(marker.cloneNode(true));
     }
   }
 </script>
 
 <style is:global>
+  .blog-chapter-number {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 1.38em;
+    block-size: 1.16em;
+    padding-inline: 0.12em;
+    border: 1px solid var(--sl-color-gray-3);
+    border-radius: 0.2em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
   .blog-chapter-dot {
     display: inline-block;
     inline-size: 6px;

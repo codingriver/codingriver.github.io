@@ -36,18 +36,18 @@ tags:
 新写或整体重排的中文技术长文默认采用下面的格式。短篇笔记可直接使用主题标题。用户指定章节样式时按指定格式写。
 
 - `#` 用于文章标题，标题后可直接写导语。
-- `##` 用于主章，通篇连续编号。使用中文大写数字「壹、贰、叁、肆、伍、陆、柒、捌、玖、拾」，用 `⟦ ⟧` 包住章号。右括号后留一个半角空格接标题。
-- 在右括号与半角空格之间插入 `<span class="blog-chapter-dot" aria-hidden="true"></span>`。博客将它渲染为蓝色实心圆点（`#356DF3`），正文直径 6 px，桌面和手机目录直径 4 px。GitHub 源文按章号和标题阅读。
+- `##` 用于主章，通篇连续编号。使用中文大写数字「壹、贰、叁、肆、伍、陆、柒、捌、玖、拾」，把章号放进 `<span class="blog-chapter-number">壹</span>`。博客用 1 px 描边的圆角细框显示，并把章号居中。
+- 章号后接 `<span class="blog-chapter-dot" aria-hidden="true"></span>` 和一个半角空格，再写标题。博客将该标记渲染为蓝色实心圆点（`#356DF3`），正文直径 6 px，桌面和手机目录直径 4 px。GitHub 源文按章号和标题阅读。
 - `###` 用于章内小节，每章从 `1.` 开始。`####` 用于可独立查找的推导或操作步骤，继承父节编号，如 `2.1`、`2.2`。数字编号后留一个半角空格。
 
 ```markdown
-## ⟦壹⟧<span class="blog-chapter-dot" aria-hidden="true"></span> 骨骼蒙皮的数学原理
+## <span class="blog-chapter-number">壹</span><span class="blog-chapter-dot" aria-hidden="true"></span> 骨骼蒙皮的数学原理
 ### 1. 绑定顶点在哪个空间
 ### 2. 一根骨骼怎样带动顶点
 #### 2.1 绑定矩阵 P
 #### 2.2 姿势矩阵 A
 
-## ⟦贰⟧<span class="blog-chapter-dot" aria-hidden="true"></span> 编辑器烘焙
+## <span class="blog-chapter-number">贰</span><span class="blog-chapter-dot" aria-hidden="true"></span> 编辑器烘焙
 ### 1. 建立骨骼槽
 ```
 
@@ -77,5 +77,5 @@ tableOfContents:
 - 在仓库根目录运行 `python scripts/check_docs.py --strict`，检查文件可读性和 YAML 文档头。有图片时运行 `python scripts/normalize_images.py --check`。
 - 更新索引后运行 `python scripts/generate_readme.py --check`，核对三个生成索引与文章源码一致。若正式文章未出现在「全部文章」，检查它是否直接位于栏目目录下、是否带有 `draft: true`，以及生成索引是否已更新。
 - 检查新文章、排版、相对链接或元数据时，按部署技能用生产构建和本地预览查看实际页面。[部署技能](../blog-deploy/SKILL.md)
-- 有编号章节时，核对正文和目录的编号、缩进与跳转，在 GitHub 源文、博客桌面右栏和手机目录检查章标字形与留白。若 `⟦ ⟧` 在验收环境缺字，该篇统一使用 `[壹] 标题`。重排已发布文章前记录原锚点，保留旧锚点并确认它们仍指向对应内容。
-- 检查蓝点位于右括号和标题之间，正文实际直径 6 px，两端目录实际直径 4 px。
+- 有编号章节时，核对正文和目录的编号、缩进与跳转。检查 GitHub 源文中的章号，以及博客正文、桌面右栏和手机目录的章号是否在圆角框内居中。重排已发布文章前记录原锚点，保留旧锚点并确认它们仍指向对应内容。
+- 检查蓝点位于圆角框与标题之间，正文实际直径 6 px，两端目录实际直径 4 px。
