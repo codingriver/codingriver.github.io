@@ -13,6 +13,7 @@ comments: false
 
 ## 文章目录
 
+- [Unity GPUSkin 的骨骼动画烘焙与播放原理](Unity-GPUSkin-bone-animation-texture.md)
 - [CSharp命名规范手册](CSharp命名规范手册.md)
 - [DrawCall优化实战](DrawCall优化实战.md)
 - [RenderDoc-调试](RenderDoc-调试.md)
