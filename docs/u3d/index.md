@@ -13,6 +13,7 @@ comments: false
 
 ## 文章目录
 
+- [Unity 弹道系统的 UPM 包设计浅谈](Unity-Projectile-UPM-packaging.md)
 - [Unity 弹道系统的设计与实现：轨迹、发射编排与可视化编辑器](Unity-Projectile-system-design.md)
 - [Unity GPUSkin 的骨骼动画烘焙与播放原理](Unity-GPUSkin-bone-animation-texture.md)
 - [Unity 效应工坊 RuneForge 的设计与实现](RuneForge-framework-design.md)

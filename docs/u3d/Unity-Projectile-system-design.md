@@ -386,6 +386,8 @@ if (Pool != null && EmissionHandle.IsValid && Pool.Stop(EmissionHandle))
 
 ## 柒、 Unity 弹道编辑器功能索引
 
+游戏侧如何提供目标、伤害公式和生命结算，以及哪些代码适合随包迁移，见续篇[《Unity 弹道系统的 UPM 包设计浅谈》](Unity-Projectile-UPM-packaging.md)。
+
 临时要找一项配置时，可以从下表进对应面板。第一次使用内置示例，先在窗口「工具」菜单生成案例库，再从「案例库」选想看的效果。
 
 | 要调什么 | 从哪里打开，能调什么 |

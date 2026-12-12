@@ -6,7 +6,7 @@ comments: false
 
 # 全部文章
 
-按栏目浏览全部 222 篇文章。每个栏目按发布日期从新到旧排列。
+按栏目浏览全部 223 篇文章。每个栏目按发布日期从新到旧排列。
 
 ## Android 开发
 
@@ -74,6 +74,7 @@ comments: false
 
 ## Unity 开发
 
+- **2026-12-12** - [Unity 弹道系统的 UPM 包设计浅谈](u3d/Unity-Projectile-UPM-packaging.md)
 - **2026-12-11** - [Unity GPUSkin 的骨骼动画烘焙与播放原理](u3d/Unity-GPUSkin-bone-animation-texture.md)
 - **2026-12-11** - [Unity 弹道系统的设计与实现：轨迹、发射编排与可视化编辑器](u3d/Unity-Projectile-system-design.md)
 - **2026-12-10** - [Unity 效应工坊 RuneForge 的设计与实现](u3d/RuneForge-framework-design.md)
