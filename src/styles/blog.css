@@ -33,6 +33,34 @@
   text-decoration: underline;
 }
 
+.sl-markdown-content .blog-archive-years {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding: 0;
+  list-style: none;
+}
+
+.sl-markdown-content .blog-archive-years li {
+  margin: 0;
+}
+
+.sl-markdown-content .blog-archive-years a {
+  display: block;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 0.4rem;
+  background: var(--sl-color-bg-sidebar);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.sl-markdown-content .blog-archive-years a:hover,
+.sl-markdown-content .blog-archive-years a:focus-visible {
+  border-color: var(--sl-color-text-accent);
+  text-decoration: underline;
+}
+
 .blog-article-meta {
   display: flex;
   flex-wrap: wrap;

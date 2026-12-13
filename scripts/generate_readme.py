@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-自动生成 README.md 的文章索引、栏目首页和全部文章页面。
+自动生成 README.md 的文章索引、栏目首页和文章归档。
 
 用法：
   python scripts/generate_readme.py                    # 生成所有索引
   python scripts/generate_readme.py --target readme
   python scripts/generate_readme.py --target all-articles
+  python scripts/generate_readme.py --target archive-by-year
   python scripts/generate_readme.py --target home
   python scripts/generate_readme.py --target both      # readme + all-articles
-  python scripts/generate_readme.py --target all       # readme + all-articles + home
+  python scripts/generate_readme.py --target all       # 所有索引
   python scripts/generate_readme.py --check            # 检查现有索引，不写文件
 """
 
@@ -19,14 +20,27 @@ import os
 import re
 from pathlib import Path
 from collections import defaultdict
-from datetime import datetime
+from datetime import date, datetime
+from itertools import chain, groupby
+from typing import NamedTuple
+from urllib.parse import unquote
 
 import yaml
+from front_matter import load_front_matter
 
 # ──────────────────────────────────────────────
 CATEGORY_NAMES = json.loads(
     (Path(__file__).resolve().parents[1] / 'site/categories.json').read_text(encoding='utf-8')
 )
+
+
+class Article(NamedTuple):
+    title: str
+    display_date: str
+    readme_path: str
+    docs_path: str
+    directory: str
+    published_date: date | None
 
 
 # ──────────────────────────────────────────────
@@ -52,7 +66,7 @@ def parse_front_matter(filepath, content):
     if front_matter == '':
         raise ValueError('front matter 已开始但没有结束分隔符 ---')
     try:
-        data = yaml.safe_load(front_matter) if front_matter.strip() else {}
+        data = load_front_matter(front_matter)
     except yaml.MarkedYAMLError as e:
         line = getattr(getattr(e, 'problem_mark', None), 'line', None)
         col = getattr(getattr(e, 'problem_mark', None), 'column', None)
@@ -67,6 +81,19 @@ def parse_front_matter(filepath, content):
 # ──────────────────────────────────────────────
 # 文章信息提取
 # ──────────────────────────────────────────────
+
+def parse_published_date(value):
+    if isinstance(value, datetime):
+        return value.date()
+    if isinstance(value, date):
+        return value
+    if isinstance(value, str):
+        try:
+            return datetime.fromisoformat(value.strip()).date()
+        except ValueError:
+            return None
+    return None
+
 
 def get_article_info(filepath):
     """返回文章信息 dict 或 None（需跳过）"""
@@ -84,6 +111,7 @@ def get_article_info(filepath):
 
     title = None
     date = None
+    raw_date = None
     is_draft = False
 
     if fm is not None:
@@ -112,6 +140,7 @@ def get_article_info(filepath):
     return {
         'title': title,
         'date': date,
+        'published_date': parse_published_date(raw_date),
         'is_draft': is_draft,
     }
 
@@ -154,7 +183,7 @@ def scan_docs():
             readme_path = md_file.relative_to(repo_root).as_posix().replace(' ', '%20')
             docs_path = md_file.relative_to(docs_dir).as_posix().replace(' ', '%20')
 
-            entry = (title, date, readme_path, docs_path, dir_name)
+            entry = Article(title, date, readme_path, docs_path, dir_name, info['published_date'])
             articles[category_name].append(entry)
 
     return articles, skipped_files, skipped_draft_files
@@ -169,9 +198,8 @@ def generate_readme_section(articles):
     for category in sorted(articles.keys()):
         items = articles[category]
         lines.append('\n### ' + category + '\n')
-        sorted_items = sorted(items, key=lambda x: x[1], reverse=True)
-        for title, date, readme_path, docs_path, dir_name in sorted_items:
-            lines.append('- **' + date + '** - [' + title + '](' + readme_path + ')')
+        for article in sorted(items, key=lambda item: item.display_date, reverse=True):
+            lines.append(f'- **{article.display_date}** - [{article.title}]({article.readme_path})')
     lines.append('\n### 项目记录与随笔\n')
     lines.append('详见 [ANote 栏目](docs/ANote/index.md)\n')
     return '\n'.join(lines)
@@ -192,18 +220,20 @@ def render_readme(content, new_section):
 
 
 # ──────────────────────────────────────────────
-# all-articles.md
+# 文章归档
 # ──────────────────────────────────────────────
 
 def generate_all_articles_page(articles):
     lines = [
         '---',
-        'title: "全部文章"',
+        'title: "文章归档"',
         'date: "2026-03-23"',
         'comments: false',
         '---',
         '',
-        '# 全部文章',
+        '# 文章归档',
+        '',
+        '**按栏目** · [按年份](archive-by-year.md)',
         '',
         f'按栏目浏览全部 {sum(map(len, articles.values()))} 篇文章。每个栏目按发布日期从新到旧排列。',
         '',
@@ -211,9 +241,49 @@ def generate_all_articles_page(articles):
     for category in sorted(articles.keys()):
         items = articles[category]
         lines.append('## ' + category + '\n')
-        sorted_items = sorted(items, key=lambda x: x[1], reverse=True)
-        for title, date, readme_path, docs_path, dir_name in sorted_items:
-            lines.append('- **' + date + '** - [' + title + '](' + docs_path + ')')
+        for article in sorted(items, key=lambda item: item.display_date, reverse=True):
+            lines.append(f'- **{article.display_date}** - [{article.title}]({article.docs_path})')
+        lines.append('')
+    return '\n'.join(lines)
+
+
+def archive_sections(articles):
+    def sort_key(article):
+        day = article.published_date.toordinal() if article.published_date else 0
+        return -day, unquote(article.docs_path)
+
+    entries = sorted(chain.from_iterable(articles.values()), key=sort_key)
+    return [
+        (f'{year:04d}' if year is not None else '未标注年份', list(items))
+        for year, items in groupby(entries, key=lambda item: item.published_date and item.published_date.year)
+    ]
+
+
+def generate_year_archive_page(articles):
+    sections = archive_sections(articles)
+    lines = [
+        '---',
+        'title: "文章归档 · 按年份"',
+        'comments: false',
+        'pagefind: false',
+        'tableOfContents: false',
+        'prev: false',
+        'next: false',
+        '---',
+        '',
+        '# 文章归档 · 按年份',
+        '',
+        '[按栏目](all-articles.md) · **按年份**',
+        '',
+        f'共 {sum(len(items) for _, items in sections)} 篇文章。',
+        '',
+    ]
+    lines.extend(f'- [{year}（{len(items)} 篇）](#{year})' for year, items in sections)
+    if sections:
+        lines.append('')
+    for year, items in sections:
+        lines.extend([f'## {year}', ''])
+        lines.extend(f'- [{article.title}]({article.docs_path})' for article in items)
         lines.append('')
     return '\n'.join(lines)
 
@@ -231,7 +301,7 @@ def render_home(content, articles):
         items = articles.get(label)
         if not items:
             continue
-        directory = items[0][4]
+        directory = items[0].directory
         index = f'{directory}/index.md'
         target = index if (Path('docs') / index).is_file() else 'all-articles.md'
         lines.append(f'- [{label}（{len(items)} 篇）]({target})')
@@ -248,9 +318,9 @@ def main():
     parser.add_argument('--check', action='store_true', help='检查索引是否与正式文章一致，不写文件')
     parser.add_argument(
         '--target',
-        choices=['readme', 'all-articles', 'home', 'both', 'all'],
+        choices=['readme', 'all-articles', 'archive-by-year', 'home', 'both', 'all'],
         default='all',
-        help='选择要生成的目标（both=readme+all-articles，all=readme+all-articles+home）',
+        help='选择要生成的目标（both=readme+all-articles，all=所有索引）',
     )
     args = parser.parse_args()
 
@@ -281,6 +351,8 @@ def main():
         outputs[readme] = render_readme(readme.read_text(encoding='utf-8'), generate_readme_section(articles))
     if args.target in ('all-articles', 'both', 'all'):
         outputs[Path('docs/all-articles.md')] = generate_all_articles_page(articles)
+    if args.target in ('archive-by-year', 'all'):
+        outputs[Path('docs/archive-by-year.md')] = generate_year_archive_page(articles)
     if args.target in ('home', 'all'):
         home = Path('docs/index.md')
         outputs[home] = render_home(home.read_text(encoding='utf-8'), articles)

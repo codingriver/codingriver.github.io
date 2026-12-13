@@ -19,6 +19,19 @@ export function blogMarkdown({ documents, assets }) {
       const columns = tree.children.find((node) => node.type === 'list');
       if (columns) columns.data = { hProperties: { className: ['blog-columns'] } };
     }
+    if (source === 'all-articles.md' || source === 'archive-by-year.md') {
+      const views = tree.children.find((node) => node.type === 'paragraph');
+      if (views) views.data = { hName: 'nav', hProperties: { ariaLabel: '归档浏览方式' } };
+    }
+    if (source === 'archive-by-year.md') {
+      const years = tree.children.findIndex((node) => node.type === 'list');
+      const heading = tree.children.findIndex((node) => node.type === 'heading' && node.depth === 2);
+      if (years !== -1 && years < heading) {
+        tree.children[years].data = {
+          hProperties: { className: ['blog-archive-years'], ariaLabel: '年份' },
+        };
+      }
+    }
 
     visit(tree, ['link', 'image', 'definition'], (node) => {
       if (!node.url || /^(?:[\w+.-]+:|\/\/|#)/.test(node.url)) return;
@@ -98,13 +111,15 @@ export function blogHeadingIds({ documents }) {
     if (directory) anchors.set(categoryName(directory), categoryAnchor(directory));
   }
   return (tree, file) => {
-    const isArticleIndex = file.path && relative(docsDir, file.path) === 'all-articles.md';
+    const source = file.path && relative(docsDir, file.path);
+    const isArticleIndex = source === 'all-articles.md';
     const ids = new Set();
     let firstHeading = true;
     visit(tree, 'element', (node) => {
       if (!/^h[1-6]$/.test(node.tagName)) return;
       const text = textContent(node);
-      const base = node.properties.id || legacySlug(text);
+      const isUndatedArchive = source === 'archive-by-year.md' && node.tagName === 'h2' && text === '未标注年份';
+      const base = isUndatedArchive ? text : node.properties.id || legacySlug(text);
       let id = base;
       for (let suffix = 1; !id || ids.has(id); suffix++) id = `${base}_${suffix}`;
       ids.add(id);

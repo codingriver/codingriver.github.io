@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from front_matter import load_front_matter
 
 
 @dataclass
@@ -150,7 +151,7 @@ def parse_front_matter(path: Path, text: str) -> tuple[dict[str, Any] | None, in
         return None, 1
 
     try:
-        data = yaml.safe_load(fm_text) if fm_text.strip() else {}
+        data = load_front_matter(fm_text)
         if data is not None and not isinstance(data, dict):
             gha_error(normalized, 'front matter 顶层必须是键值对象', 2, 1)
             return None, 1

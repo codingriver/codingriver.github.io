@@ -5,8 +5,8 @@ import { getArticleHistory } from '../../site/history.mjs';
 import { siteTitle } from '../../site/paths.mjs';
 
 const { entry } = Astro.locals.starlightRoute;
-const isHome = entry.filePath === 'docs/index.md';
-const history = getArticleHistory(entry.filePath);
+const isIndex = ['index', 'all-articles', 'archive-by-year'].includes(entry.id);
+const history = isIndex ? undefined : getArticleHistory(entry.filePath);
 const date = entry.data.date;
 const published = date instanceof Date ? date.toISOString().slice(0, 10) : date ?? history?.created;
 const authors = history ? [...history.authors].join('、') : '';
@@ -16,7 +16,7 @@ const dateTime = new Intl.DateTimeFormat('zh-CN', {
 const comments = entry.filePath && entry.data.comments && !entry.data.draft;
 ---
 
-{!isHome && (published || history) && (
+{!isIndex && (published || history) && (
   <ul class="blog-article-meta" data-pagefind-ignore>
     {published && <li>发布于 <time datetime={published}>{published.slice(0, 10)}</time></li>}
     {history && <li>更新于 <time datetime={history.updated}>{dateTime.format(new Date(history.updated))}</time></li>}

@@ -49,7 +49,7 @@ export function readSiteContent() {
 export function buildSidebar(documents) {
   const sidebar = [
     { label: '栏目', slug: 'index' },
-    { label: '全部文章', slug: 'all-articles' },
+    { label: '文章归档', slug: 'all-articles' },
   ];
   const groups = new Map();
   for (const [filename, data] of documents) {

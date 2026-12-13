@@ -7,6 +7,7 @@ on:
     paths-ignore:
       - 'README.md'
       - 'docs/all-articles.md'
+      - 'docs/archive-by-year.md'
   workflow_dispatch:
 
 permissions:

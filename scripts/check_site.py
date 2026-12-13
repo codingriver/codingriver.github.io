@@ -16,6 +16,7 @@ from urllib.request import Request, urlopen
 
 
 ARTICLE_INDEX = '/all-articles/'
+YEAR_ARCHIVE = '/archive-by-year/'
 LEGACY_INDEXES = ('/all-categories/', '/all-categories.html', '/tags/')
 REVISION = re.compile(r'[0-9a-f]{40}')
 
@@ -24,18 +25,24 @@ class Page(HTMLParser):
     def __init__(self, source):
         super().__init__()
         self.links = []
+        self.jump_links = []
+        self.sections = {}
+        self.section = None
         self.ids = set()
         self.article_divs = 0
         self.has_article_content = False
         self.revision = None
         self.canonical = None
         self.refresh = None
+        self.pagefind = False
         self.feed(source)
 
     def handle_starttag(self, tag, attributes):
         attrs = dict(attributes)
         if attrs.get('id'):
             self.ids.add(attrs['id'])
+        if 'data-pagefind-body' in attrs:
+            self.pagefind = True
         if tag == 'meta' and attrs.get('name') == 'blog-revision':
             self.revision = attrs.get('content')
         if tag == 'meta' and (attrs.get('http-equiv') or '').lower() == 'refresh':
@@ -45,10 +52,17 @@ class Page(HTMLParser):
         if tag == 'div' and (self.article_divs or 'sl-markdown-content' in (attrs.get('class') or '').split()):
             self.article_divs += 1
             self.has_article_content = True
+        if tag == 'h2' and self.article_divs and attrs.get('id'):
+            self.section = attrs['id']
+            self.sections[self.section] = []
         if tag == 'a' and self.article_divs:
-            href = attrs.get('href') or ''
+            href = unquote(attrs.get('href') or '')
             if href.startswith('/') and not href.startswith('//'):
-                self.links.append(unquote(href))
+                self.links.append(href)
+                if self.section is not None:
+                    self.sections[self.section].append(href)
+            elif href.startswith('#') and self.section is None:
+                self.jump_links.append(href[1:])
 
     def handle_endtag(self, tag):
         if tag == 'div' and self.article_divs:
@@ -75,11 +89,16 @@ def check_entries(actual, expected, label):
             raise ValueError(f'{label}: {description} entries: ' + ', '.join(sorted(entries)[:8]))
 
 
-def check_pages(home, index):
+def check_pages(home, index, archive):
     require(home.has_article_content, 'Home: missing column directory content')
     require(ARTICLE_INDEX in home.links, 'Home: missing the all-articles link')
     require('/tags/' not in home.links, 'Home: links to the retired tag index')
     require(index.has_article_content and bool(index.links), 'All articles: missing the article index')
+    require(archive.has_article_content, 'Year archive: missing article archive')
+    require(index.links.count(YEAR_ARCHIVE) == 1, 'All articles: missing or duplicate year view link')
+    require(archive.links.count(ARTICLE_INDEX) == 1, 'Year archive: missing or duplicate column view link')
+    require(not archive.pagefind, 'Year archive: included in Pagefind')
+    require(archive.jump_links == list(archive.sections), 'Year archive: mismatched year jumps and headings')
     columns = [urlsplit(link).fragment for link in home.links if link.startswith(ARTICLE_INDEX + '#category-')]
     require(bool(columns), 'Home: missing column links')
     for fragment in columns:
@@ -109,14 +128,14 @@ def changed_article_sample(previous, revision, articles):
 
 
 def check_build(args):
-    from generate_readme import scan_docs
+    from generate_readme import archive_sections, scan_docs
 
     groups, skipped, drafts = scan_docs()
     require(not skipped, 'Markdown scan skipped: ' + ', '.join(skipped))
     records = [record for group in groups.values() for record in group]
-    articles = {article_route(filename) for _, _, _, filename, _ in records}
+    articles = {article_route(record.docs_path) for record in records}
     require(len(articles) == len(records), 'Multiple source articles share the same output route')
-    directories = {record[4] for record in records}
+    directories = {record.directory for record in records}
     column_ids = {f'category-{directory}' for directory in directories if (Path('docs') / directory / 'index.md').is_file()}
     files = {path.relative_to(args.dist).as_posix() for path in args.dist.rglob('*.html')}
 
@@ -127,19 +146,26 @@ def check_build(args):
         require(target in files, f'Build output missing: {route}')
         return Page((args.dist / target).read_text(encoding='utf-8'))
 
-    home, index = read('/'), read(ARTICLE_INDEX)
-    for route, page in (('/', home), (ARTICLE_INDEX, index)):
+    home, index, archive = read('/'), read(ARTICLE_INDEX), read(YEAR_ARCHIVE)
+    for route, page in (('/', home), (ARTICLE_INDEX, index), (YEAR_ARCHIVE, archive)):
         if args.revision:
             require(page.revision == args.revision, f'{route}: build revision mismatch')
-    check_entries(check_pages(home, index), column_ids, 'Home columns')
-    check_entries(index.links, articles, 'All articles')
+    check_entries(check_pages(home, index, archive), column_ids, 'Home columns')
+    check_entries([link for link in index.links if link != YEAR_ARCHIVE], articles, 'All articles')
+    check_entries([link for link in archive.links if link != ARTICLE_INDEX], articles, 'Year archive')
+    expected_sections = [
+        (year, [article_route(entry.docs_path) for entry in entries])
+        for year, entries in archive_sections(groups)
+    ]
+    require(list(archive.sections.items()) == expected_sections, 'Year archive: incorrect grouping or article order')
     for route in articles:
         require(route.lstrip('/') + 'index.html' in files, f'Article output missing: {route}')
     for filename in drafts:
         require(article_route(filename[5:]).lstrip('/') + 'index.html' not in files, f'Draft was published: {filename}')
     for route in LEGACY_INDEXES:
         check_redirect(read(route), route)
-    print(f'Checked {len(articles)} article routes, {len(column_ids)} column links and {len(LEGACY_INDEXES)} legacy index URLs.')
+    print(f'Checked {len(articles)} articles in both archive views, {len(expected_sections)} year sections, '
+          f'{len(column_ids)} column links and {len(LEGACY_INDEXES)} legacy index URLs.')
 
     if args.github_output:
         manifest = {'articles': len(articles), 'columns': len(column_ids),
@@ -159,19 +185,23 @@ def check_live(args):
             with urlopen(request, timeout=10) as response:
                 return Page(response.read().decode('utf-8'))
 
-        pages = ('/', ARTICLE_INDEX, *manifest.get('sample', []))
+        pages = ('/', ARTICLE_INDEX, YEAR_ARCHIVE, *manifest.get('sample', []))
         checked = {}
         for route in pages:
             page = read(route)
             require(page.revision == args.revision, f'{route}: expected {args.revision}, got {page.revision}')
             require(page.has_article_content, f'{route}: missing page content')
             checked[route] = page
-        columns = check_pages(checked['/'], checked[ARTICLE_INDEX])
+        index, archive = checked[ARTICLE_INDEX], checked[YEAR_ARCHIVE]
+        columns = check_pages(checked['/'], index, archive)
+        column_articles = [link for link in index.links if link != YEAR_ARCHIVE]
+        year_articles = [link for link in archive.links if link != ARTICLE_INDEX]
+        check_entries(year_articles, set(column_articles), 'Year archive')
         if 'columns' in manifest:
             require(len(set(columns)) == len(columns) == manifest['columns'], 'Home: incorrect column count')
         if 'articles' in manifest:
-            links = checked[ARTICLE_INDEX].links
-            require(len(set(links)) == len(links) == manifest['articles'], 'All articles: incorrect article count')
+            require(len(set(column_articles)) == len(column_articles) == manifest['articles'],
+                    'All articles: incorrect article count')
         for route in LEGACY_INDEXES:
             check_redirect(read(route), route)
         print(f'Live revision {args.revision[:12]} passed: {len(pages)} pages and {len(LEGACY_INDEXES)} legacy index URLs.')

@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-import yaml
+from front_matter import load_front_matter
 
 IMAGE_PATTERN = re.compile(r'!\[[^\]]*\]\(([^)]+)\)')
 HTML_IMAGE_PATTERN = re.compile(r'<img\s+[^>]*src=["\']([^"\']+)["\']', re.IGNORECASE)
@@ -91,7 +91,7 @@ def is_draft_markdown(path: Path) -> bool:
         return False
 
     try:
-        data = yaml.safe_load(front_matter) if front_matter.strip() else {}
+        data = load_front_matter(front_matter)
     except Exception:
         return False
 
