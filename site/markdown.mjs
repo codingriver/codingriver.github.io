@@ -16,8 +16,11 @@ export function blogMarkdown({ documents, assets }) {
     if (!documents.has(source)) return;
 
     if (source === 'index.md') {
-      const columns = tree.children.find((node) => node.type === 'list');
-      if (columns) columns.data = { hProperties: { className: ['blog-columns'] } };
+      const marker = tree.children.findIndex((node) => node.type === 'html' && node.value === '<!-- home-articles:start -->');
+      const list = tree.children[marker + 1];
+      if (marker !== -1 && list?.type === 'list') {
+        list.data = { hProperties: { className: ['blog-home-feed'], role: 'list' } };
+      }
     }
     if (source === 'all-articles.md' || source === 'archive-by-year.md') {
       const views = tree.children.find((node) => node.type === 'paragraph');

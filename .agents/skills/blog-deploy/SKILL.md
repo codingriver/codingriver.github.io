@@ -11,7 +11,7 @@ description: 构建、预览或发布 codingriver.github.io 的 Astro Starlight 
 
 - 日常看排版用 `pnpm dev`。验证 Pagefind 中文搜索、旧 URL 跳转或即将发布的产物时，用 `pnpm build` 生成 `dist/`，再用 `pnpm preview`。
 - 发布前检查工作区和目标变更。依赖未安装或锁文件变更时运行 `pnpm install --frozen-lockfile`。
-- 文章清单、标题、日期或栏目有变动时，运行 `python scripts/generate_readme.py --target all`。发布前用 `python scripts/generate_readme.py --check` 确认首页栏目列表、「全部文章」和 README 与源码一致，再运行 `python scripts/check_docs.py --strict` 和 `python scripts/normalize_images.py --check`。
+- 文章清单、标题、日期或栏目有变动时，运行 `python scripts/generate_readme.py --target all`。发布前用 `python scripts/generate_readme.py --check` 确认首页文章列表、文章归档和 README 与源码一致，再运行 `python scripts/check_docs.py --strict` 和 `python scripts/normalize_images.py --check`。
 - 运行 `pnpm build`，然后用 `python scripts/check_site.py build` 核对构建产物中的文章、栏目锚点、草稿排除和旧索引跳转。
 
 ## 判断哪条工作流负责

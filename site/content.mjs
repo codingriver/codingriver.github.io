@@ -48,7 +48,7 @@ export function readSiteContent() {
 
 export function buildSidebar(documents) {
   const sidebar = [
-    { label: '栏目', slug: 'index' },
+    { label: '首页', slug: 'index' },
     { label: '文章归档', slug: 'all-articles' },
   ];
   const groups = new Map();

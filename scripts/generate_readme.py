@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-自动生成 README.md 的文章索引、栏目首页和文章归档。
+自动生成 README.md 的文章索引、首页文章列表和文章归档。
 
 用法：
   python scripts/generate_readme.py                    # 生成所有索引
@@ -247,15 +247,19 @@ def generate_all_articles_page(articles):
     return '\n'.join(lines)
 
 
-def archive_sections(articles):
+def newest_first(articles):
     def sort_key(article):
         day = article.published_date.toordinal() if article.published_date else 0
         return -day, unquote(article.docs_path)
 
-    entries = sorted(chain.from_iterable(articles.values()), key=sort_key)
+    return sorted(chain.from_iterable(articles.values()), key=sort_key)
+
+
+def archive_sections(articles):
+    sections = groupby(newest_first(articles), key=lambda item: item.published_date and item.published_date.year)
     return [
         (f'{year:04d}' if year is not None else '未标注年份', list(items))
-        for year, items in groupby(entries, key=lambda item: item.published_date and item.published_date.year)
+        for year, items in sections
     ]
 
 
@@ -288,24 +292,58 @@ def generate_year_archive_page(articles):
     return '\n'.join(lines)
 
 
+# ──────────────────────────────────────────────
+# 首页
+# ──────────────────────────────────────────────
+
+def home_article_lists(articles):
+    config_path = Path('site/home.json')
+    try:
+        config = json.loads(config_path.read_text(encoding='utf-8'))
+    except (OSError, ValueError) as error:
+        raise ValueError(f'{config_path}: {error}') from error
+
+    paths = config.get('pinned') if isinstance(config, dict) else None
+    if not isinstance(paths, list) or any(not isinstance(path, str) for path in paths):
+        raise ValueError(f'{config_path}: "pinned" must be a list of Markdown paths relative to docs/')
+
+    ordered = newest_first(articles)
+    by_path = {unquote(article.docs_path): article for article in ordered}
+    pinned = {}
+    for path in paths:
+        if path in pinned:
+            raise ValueError(f'{config_path}: duplicate pinned article: {path}')
+        if path not in by_path:
+            raise ValueError(f'{config_path}: pinned path must point to a published article: {path}')
+        pinned[path] = by_path[path]
+
+    pinned_articles = list(pinned.values())
+    pinned_links = {article.docs_path for article in pinned_articles}
+    recent = [
+        article for article in ordered
+        if article.published_date and article.docs_path not in pinned_links
+    ][:12]
+    return pinned_articles, recent
+
+
 def render_home(content, articles):
-    before, start, after_start = content.partition('<!-- column-index:start -->')
-    _, end, after = after_start.partition('<!-- column-index:end -->')
+    before, start, after_start = content.partition('<!-- home-articles:start -->')
+    _, end, after = after_start.partition('<!-- home-articles:end -->')
     if not start or not end:
-        raise SystemExit('docs/index.md is missing the column index markers')
+        raise ValueError('docs/index.md is missing the home-articles markers')
 
-    featured = [CATEGORY_NAMES[directory] for directory in ('u3d', 'shader', 'csharp')]
-    columns = dict.fromkeys([*featured, *CATEGORY_NAMES.values(), *articles])
+    pinned, recent = home_article_lists(articles)
     lines = []
-    for label in columns:
-        items = articles.get(label)
-        if not items:
-            continue
-        directory = items[0].directory
-        index = f'{directory}/index.md'
-        target = index if (Path('docs') / index).is_file() else 'all-articles.md'
-        lines.append(f'- [{label}（{len(items)} 篇）]({target})')
-
+    for position, article in enumerate(pinned + recent):
+        title = f'**置顶** {article.title}' if position < len(pinned) else article.title
+        line = f'- [{title}]({article.docs_path})'
+        if article.published_date:
+            published = article.published_date.isoformat()
+            line += f' <time datetime="{published}">{published}</time>'
+        lines.append(line)
+    if lines:
+        lines.append('')
+    lines.append('[查看全部文章](archive-by-year.md)')
     return before + start + '\n\n' + '\n'.join(lines) + '\n\n' + end + after
 
 
@@ -355,7 +393,10 @@ def main():
         outputs[Path('docs/archive-by-year.md')] = generate_year_archive_page(articles)
     if args.target in ('home', 'all'):
         home = Path('docs/index.md')
-        outputs[home] = render_home(home.read_text(encoding='utf-8'), articles)
+        try:
+            outputs[home] = render_home(home.read_text(encoding='utf-8'), articles)
+        except ValueError as error:
+            raise SystemExit(str(error)) from error
 
     stale = []
     for path, expected in outputs.items():

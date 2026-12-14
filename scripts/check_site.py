@@ -90,8 +90,8 @@ def check_entries(actual, expected, label):
 
 
 def check_pages(home, index, archive):
-    require(home.has_article_content, 'Home: missing column directory content')
-    require(ARTICLE_INDEX in home.links, 'Home: missing the all-articles link')
+    require(home.has_article_content, 'Home: missing article feed')
+    require(home.links.count(YEAR_ARCHIVE) == 1, 'Home: missing or duplicate year archive link')
     require('/tags/' not in home.links, 'Home: links to the retired tag index')
     require(index.has_article_content and bool(index.links), 'All articles: missing the article index')
     require(archive.has_article_content, 'Year archive: missing article archive')
@@ -99,10 +99,8 @@ def check_pages(home, index, archive):
     require(archive.links.count(ARTICLE_INDEX) == 1, 'Year archive: missing or duplicate column view link')
     require(not archive.pagefind, 'Year archive: included in Pagefind')
     require(archive.jump_links == list(archive.sections), 'Year archive: mismatched year jumps and headings')
-    columns = [urlsplit(link).fragment for link in home.links if link.startswith(ARTICLE_INDEX + '#category-')]
-    require(bool(columns), 'Home: missing column links')
-    for fragment in columns:
-        require(fragment in index.ids, f'All articles: missing column anchor #{fragment}')
+    columns = {anchor for anchor in index.ids if anchor.startswith('category-')}
+    require(bool(columns), 'All articles: missing column anchors')
     return columns
 
 
@@ -128,7 +126,7 @@ def changed_article_sample(previous, revision, articles):
 
 
 def check_build(args):
-    from generate_readme import archive_sections, scan_docs
+    from generate_readme import archive_sections, home_article_lists, scan_docs
 
     groups, skipped, drafts = scan_docs()
     require(not skipped, 'Markdown scan skipped: ' + ', '.join(skipped))
@@ -150,7 +148,10 @@ def check_build(args):
     for route, page in (('/', home), (ARTICLE_INDEX, index), (YEAR_ARCHIVE, archive)):
         if args.revision:
             require(page.revision == args.revision, f'{route}: build revision mismatch')
-    check_entries(check_pages(home, index, archive), column_ids, 'Home columns')
+    check_entries(check_pages(home, index, archive), column_ids, 'Column archive anchors')
+    pinned, recent = home_article_lists(groups)
+    expected_feed_links = [article_route(article.docs_path) for article in pinned + recent]
+    require(home.links == expected_feed_links + [YEAR_ARCHIVE], 'Home: incorrect article feed or link order')
     check_entries([link for link in index.links if link != YEAR_ARCHIVE], articles, 'All articles')
     check_entries([link for link in archive.links if link != ARTICLE_INDEX], articles, 'Year archive')
     expected_sections = [
@@ -165,7 +166,7 @@ def check_build(args):
     for route in LEGACY_INDEXES:
         check_redirect(read(route), route)
     print(f'Checked {len(articles)} articles in both archive views, {len(expected_sections)} year sections, '
-          f'{len(column_ids)} column links and {len(LEGACY_INDEXES)} legacy index URLs.')
+          f'{len(column_ids)} column anchors and {len(LEGACY_INDEXES)} legacy index URLs.')
 
     if args.github_output:
         manifest = {'articles': len(articles), 'columns': len(column_ids),
@@ -198,7 +199,7 @@ def check_live(args):
         year_articles = [link for link in archive.links if link != ARTICLE_INDEX]
         check_entries(year_articles, set(column_articles), 'Year archive')
         if 'columns' in manifest:
-            require(len(set(columns)) == len(columns) == manifest['columns'], 'Home: incorrect column count')
+            require(len(columns) == manifest['columns'], 'All articles: incorrect column anchor count')
         if 'articles' in manifest:
             require(len(set(column_articles)) == len(column_articles) == manifest['articles'],
                     'All articles: incorrect article count')
