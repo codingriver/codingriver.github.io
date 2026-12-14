@@ -37,6 +37,7 @@ export default defineConfig({
       expressiveCode: { plugins: [pluginLineNumbers()], defaultProps: { showLineNumbers: true } },
       components: {
         Footer: './src/components/BlogFooter.astro',
+        PageTitle: './src/components/BlogPageTitle.astro',
         SocialIcons: './src/components/SiteLinks.astro',
         TableOfContents: './src/components/BlogTableOfContents.astro',
       },

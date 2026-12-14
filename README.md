@@ -12,6 +12,14 @@
 ## 📚 完整文章索引
 
 
+### AI编程
+
+- **2026-12-14** - [给 AI 写项目规则：我的 AGENTS.md 是如何设计的](docs/ai-programming/01-agents-md.md)
+- **2026-12-14** - [当 AGENTS.md 越写越长，如何按需加载 Agent 规则](docs/ai-programming/02-rule-routing.md)
+- **2026-12-14** - [从 Prompt 到 Skill：把一次代码导读变成可复用的技能](docs/ai-programming/03-code-guide.md)
+- **2026-12-14** - [AGENTS.md、Skill、MCP 和 SubAgent 到底怎么分工？](docs/ai-programming/04-agent-tools.md)
+- **2026-12-14** - [当项目有了 42 个 Skill，如何避免 AI 选错技能？](docs/ai-programming/05-skill-routing.md)
+
 ### Android 开发
 
 - **2020-12-13** - [Android-App内打开自带浏览器](docs/Android/Android-App内打开自带浏览器.md)
@@ -65,6 +73,18 @@
 
 ### Unity 工具
 
+- **2026-12-14** - [Unity AI 编程实战：让 AI 自己编译、排错和验证代码](docs/unityTool/UPilot-ai-programming.md)
+- **2026-12-14** - [Unity 批量替换 Sprite：用 AssetProbe 找出嵌套 Prefab 里的引用](docs/unityTool/UPilot-assetprobe.md)
+- **2026-12-14** - [Unity 进入播放模式后，AI 为什么还在等？一次 UPilot 超时排查](docs/unityTool/UPilot-domain-reload.md)
+- **2026-12-14** - [Unity 自动化测试实战：使用 YAML 编写 UPilot Flow 测试](docs/unityTool/UPilot-flow-automation.md)
+- **2026-12-14** - [UPilot Flow 源码解析：一份 YAML 如何变成可执行的自动化测试](docs/unityTool/UPilot-flow-internals.md)
+- **2026-12-14** - [200 个 Image 会有多少次绘制？用 UPilot 和 Frame Debugger 检查合批](docs/unityTool/UPilot-frame-debugger.md)
+- **2026-12-14** - [我开源了一个 Unity AI 自动化工具 UPilot，让 AI 直接操作 Unity 编辑器](docs/unityTool/UPilot-introduction.md)
+- **2026-12-14** - [从零理解 Unity MCP：AI 是如何控制 Unity Editor 的](docs/unityTool/UPilot-mcp-architecture.md)
+- **2026-12-14** - [Unity 内存排查实战：用 UPilot Memory Explorer 追踪谁还持有资源](docs/unityTool/UPilot-memory-explorer.md)
+- **2026-12-14** - [UPilot Tracer 源码解析：用 MonoHook 追踪方法调用，编写自定义 Provider](docs/unityTool/UPilot-monohook.md)
+- **2026-12-14** - [Unity 性能优化实战：让 AI 使用 Profiler 分析性能问题](docs/unityTool/UPilot-profiler.md)
+- **2026-12-14** - [Unity 到底是谁修改了我的 UI 属性？使用 UPilot Tracer 追踪调用来源](docs/unityTool/UPilot-ui-tracer.md)
 - **2021-12-20** - [ByteHelper字节数组辅助工具](docs/unityTool/ByteHelper字节数组辅助工具.md)
 - **2021-12-20** - [JsonHelper工具](docs/unityTool/JsonHelper工具.md)
 - **2021-12-20** - [StringHelper编码辅助工具](docs/unityTool/StringHelper编码辅助工具.md)

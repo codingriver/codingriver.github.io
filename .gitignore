@@ -39,13 +39,25 @@ sysinfo.txt
 Assets/StreamingAssets/crashlytics-build.properties
 
 resources/_gen/
-.vscode/
-node_modules/
 /resources
 /.history
 ignore.log
 .hugo_build.lock
 .DS_Store
+
+# Astro and pnpm build output and caches
+node_modules/
+.pnpm-store/
 dist/
 .astro/
+
+# Local environment files
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Python caches and blog validation reports
 __pycache__/
+*.py[cod]
+/artifacts/

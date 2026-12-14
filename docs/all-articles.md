@@ -8,7 +8,15 @@ comments: false
 
 **按栏目** · [按年份](archive-by-year.md)
 
-按栏目浏览全部 223 篇文章。每个栏目按发布日期从新到旧排列。
+按栏目浏览全部 240 篇文章。每个栏目按发布日期从新到旧排列。
+
+## AI编程
+
+- **2026-12-14** - [给 AI 写项目规则：我的 AGENTS.md 是如何设计的](ai-programming/01-agents-md.md)
+- **2026-12-14** - [当 AGENTS.md 越写越长，如何按需加载 Agent 规则](ai-programming/02-rule-routing.md)
+- **2026-12-14** - [从 Prompt 到 Skill：把一次代码导读变成可复用的技能](ai-programming/03-code-guide.md)
+- **2026-12-14** - [AGENTS.md、Skill、MCP 和 SubAgent 到底怎么分工？](ai-programming/04-agent-tools.md)
+- **2026-12-14** - [当项目有了 42 个 Skill，如何避免 AI 选错技能？](ai-programming/05-skill-routing.md)
 
 ## Android 开发
 
@@ -63,6 +71,18 @@ comments: false
 
 ## Unity 工具
 
+- **2026-12-14** - [Unity AI 编程实战：让 AI 自己编译、排错和验证代码](unityTool/UPilot-ai-programming.md)
+- **2026-12-14** - [Unity 批量替换 Sprite：用 AssetProbe 找出嵌套 Prefab 里的引用](unityTool/UPilot-assetprobe.md)
+- **2026-12-14** - [Unity 进入播放模式后，AI 为什么还在等？一次 UPilot 超时排查](unityTool/UPilot-domain-reload.md)
+- **2026-12-14** - [Unity 自动化测试实战：使用 YAML 编写 UPilot Flow 测试](unityTool/UPilot-flow-automation.md)
+- **2026-12-14** - [UPilot Flow 源码解析：一份 YAML 如何变成可执行的自动化测试](unityTool/UPilot-flow-internals.md)
+- **2026-12-14** - [200 个 Image 会有多少次绘制？用 UPilot 和 Frame Debugger 检查合批](unityTool/UPilot-frame-debugger.md)
+- **2026-12-14** - [我开源了一个 Unity AI 自动化工具 UPilot，让 AI 直接操作 Unity 编辑器](unityTool/UPilot-introduction.md)
+- **2026-12-14** - [从零理解 Unity MCP：AI 是如何控制 Unity Editor 的](unityTool/UPilot-mcp-architecture.md)
+- **2026-12-14** - [Unity 内存排查实战：用 UPilot Memory Explorer 追踪谁还持有资源](unityTool/UPilot-memory-explorer.md)
+- **2026-12-14** - [UPilot Tracer 源码解析：用 MonoHook 追踪方法调用，编写自定义 Provider](unityTool/UPilot-monohook.md)
+- **2026-12-14** - [Unity 性能优化实战：让 AI 使用 Profiler 分析性能问题](unityTool/UPilot-profiler.md)
+- **2026-12-14** - [Unity 到底是谁修改了我的 UI 属性？使用 UPilot Tracer 追踪调用来源](unityTool/UPilot-ui-tracer.md)
 - **2021-12-20** - [ByteHelper字节数组辅助工具](unityTool/ByteHelper字节数组辅助工具.md)
 - **2021-12-20** - [JsonHelper工具](unityTool/JsonHelper工具.md)
 - **2021-12-20** - [StringHelper编码辅助工具](unityTool/StringHelper编码辅助工具.md)

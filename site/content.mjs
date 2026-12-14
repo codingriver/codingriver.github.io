@@ -15,6 +15,7 @@ export function categoryName(directory) {
 const assetTypes = new Map(Object.entries({
   '.avif': 'image/avif', '.gif': 'image/gif', '.jpeg': 'image/jpeg', '.jpg': 'image/jpeg',
   '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.pdf': 'application/pdf',
+  '.mp4': 'video/mp4',
 }));
 
 function files(dir = docsDir, prefix = '') {

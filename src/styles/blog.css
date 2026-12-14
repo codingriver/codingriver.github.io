@@ -4,6 +4,14 @@
   }
 }
 
+.content-panel:has(.blog-home-title) {
+  padding-block: 0;
+}
+
+.content-panel:has(.blog-home-title) + .content-panel {
+  border-block-start: 0;
+}
+
 .sl-markdown-content .blog-home-feed {
   margin-block-start: 0;
   padding: 0;

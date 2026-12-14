@@ -1,0 +1,11 @@
+---
+import PageTitle from '@astrojs/starlight/components/PageTitle.astro';
+
+const isHome = Astro.url.pathname === import.meta.env.BASE_URL;
+---
+
+{isHome ? (
+  <div class="blog-home-title sr-only"><PageTitle /></div>
+) : (
+  <PageTitle />
+)}

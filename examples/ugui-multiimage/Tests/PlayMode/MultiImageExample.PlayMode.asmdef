@@ -1,0 +1,12 @@
+{
+    "name": "MultiImageExample.PlayMode",
+    "references": [
+        "MultiImageExample.Optimized",
+        "Unity.ugui"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "includePlatforms": [],
+    "autoReferenced": false
+}

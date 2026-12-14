@@ -1,0 +1,4 @@
+{
+    "name": "MultiImageExample.Optimized",
+    "references": ["Unity.ugui"]
+}

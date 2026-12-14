@@ -110,3 +110,7 @@
 *.meta              linguist-generated
 *.prefab            linguist-generated
 *.unity             linguist-generated
+
+# Pages copies these files directly from the checkout.
+/docs/ai-programming/image/04-agent-tools/verification.mp4 binary !filter !merge
+/public/downloads/ugui-multiimage.zip binary !filter !merge

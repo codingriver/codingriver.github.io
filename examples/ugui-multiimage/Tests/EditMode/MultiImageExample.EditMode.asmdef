@@ -1,0 +1,14 @@
+{
+    "name": "MultiImageExample.EditMode",
+    "references": [
+        "MultiImageExample.Optimized",
+        "Unity.ugui"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "autoReferenced": false
+}
