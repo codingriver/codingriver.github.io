@@ -15,18 +15,18 @@ next: false
 
 <!-- home-articles:start -->
 
-- [给 AI 写项目规则：我的 AGENTS.md 是如何设计的](ai-programming/01-agents-md.md) <time datetime="2026-12-14">2026-12-14</time>
-- [当 AGENTS.md 越写越长，如何按需加载 Agent 规则](ai-programming/02-rule-routing.md) <time datetime="2026-12-14">2026-12-14</time>
-- [从 Prompt 到 Skill：把一次代码导读变成可复用的技能](ai-programming/03-code-guide.md) <time datetime="2026-12-14">2026-12-14</time>
-- [AGENTS.md、Skill、MCP 和 SubAgent 到底怎么分工？](ai-programming/04-agent-tools.md) <time datetime="2026-12-14">2026-12-14</time>
-- [当项目有了 42 个 Skill，如何避免 AI 选错技能？](ai-programming/05-skill-routing.md) <time datetime="2026-12-14">2026-12-14</time>
-- [Unity AI 编程实战：让 AI 自己编译、排错和验证代码](unityTool/UPilot-ai-programming.md) <time datetime="2026-12-14">2026-12-14</time>
-- [Unity 批量替换 Sprite：用 AssetProbe 找出嵌套 Prefab 里的引用](unityTool/UPilot-assetprobe.md) <time datetime="2026-12-14">2026-12-14</time>
-- [Unity 进入播放模式后，AI 为什么还在等？一次 UPilot 超时排查](unityTool/UPilot-domain-reload.md) <time datetime="2026-12-14">2026-12-14</time>
-- [Unity 自动化测试实战：使用 YAML 编写 UPilot Flow 测试](unityTool/UPilot-flow-automation.md) <time datetime="2026-12-14">2026-12-14</time>
-- [UPilot Flow 源码解析：一份 YAML 如何变成可执行的自动化测试](unityTool/UPilot-flow-internals.md) <time datetime="2026-12-14">2026-12-14</time>
-- [200 个 Image 会有多少次绘制？用 UPilot 和 Frame Debugger 检查合批](unityTool/UPilot-frame-debugger.md) <time datetime="2026-12-14">2026-12-14</time>
-- [我开源了一个 Unity AI 自动化工具 UPilot，让 AI 直接操作 Unity 编辑器](unityTool/UPilot-introduction.md) <time datetime="2026-12-14">2026-12-14</time>
+- [AI Agent 工程实践：面向复杂软件系统的智能开发架构](ai-programming/00-agent-engineering.md) <time datetime="2026-12-16">2026-12-16</time>
+- [软件变更治理：Agent 的决策边界、设计约束与缺陷管理](ai-programming/06-change-governance.md) <time datetime="2026-12-16">2026-12-16</time>
+- [需求记忆架构：从决策溯源到功能知识的持续维护](ai-programming/07-requirement-memory.md) <time datetime="2026-12-16">2026-12-16</time>
+- [工程反馈机制：从任务复盘到 Agent 能力的持续改进](ai-programming/08-feedback.md) <time datetime="2026-12-16">2026-12-16</time>
+- [Agent 能力资产治理：规则与 Skill 的生命周期管理](ai-programming/09-skill-lifecycle.md) <time datetime="2026-12-16">2026-12-16</time>
+- [多项目 Agent 架构：工作空间、环境隔离与配置继承](ai-programming/10-workspaces.md) <time datetime="2026-12-16">2026-12-16</time>
+- [工程知识治理：权威来源、版本冲突与证据追溯](ai-programming/11-knowledge.md) <time datetime="2026-12-16">2026-12-16</time>
+- [长任务上下文管理：信息预算、任务检查点与中断恢复](ai-programming/12-checkpoint.md) <time datetime="2026-12-16">2026-12-16</time>
+- [Agent 权限体系：工具授权、行动约束与可信执行](ai-programming/13-permissions.md) <time datetime="2026-12-16">2026-12-16</time>
+- [复杂任务编排：从需求分解到跨模块依赖管理](ai-programming/14-orchestration.md) <time datetime="2026-12-16">2026-12-16</time>
+- [AI 辅助开发的质量工程：验证策略、独立审查与交付证据](ai-programming/15-verification.md) <time datetime="2026-12-16">2026-12-16</time>
+- [领域驱动的 Agent 协作：职责建模、能力组合与集成交付](ai-programming/16-domain-agents.md) <time datetime="2026-12-16">2026-12-16</time>
 
 [查看全部文章](archive-by-year.md)
 

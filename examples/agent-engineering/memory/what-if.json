@@ -1,0 +1,11 @@
+{
+  "workspace": "main",
+  "feature": "slot",
+  "id": "D5",
+  "state": "confirmed",
+  "source": "simulation/Q2",
+  "value": 50,
+  "adopts": "P3",
+  "replaces": "D2",
+  "check": "48+5=50, left=3; 28+5=33"
+}

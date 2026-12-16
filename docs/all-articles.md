@@ -8,15 +8,31 @@ comments: false
 
 **按栏目** · [按年份](archive-by-year.md)
 
-按栏目浏览全部 240 篇文章。每个栏目按发布日期从新到旧排列。
+按栏目浏览全部 257 篇文章。每个栏目按发布日期从新到旧排列。
 
 ## AI编程
 
-- **2026-12-14** - [给 AI 写项目规则：我的 AGENTS.md 是如何设计的](ai-programming/01-agents-md.md)
-- **2026-12-14** - [当 AGENTS.md 越写越长，如何按需加载 Agent 规则](ai-programming/02-rule-routing.md)
-- **2026-12-14** - [从 Prompt 到 Skill：把一次代码导读变成可复用的技能](ai-programming/03-code-guide.md)
-- **2026-12-14** - [AGENTS.md、Skill、MCP 和 SubAgent 到底怎么分工？](ai-programming/04-agent-tools.md)
-- **2026-12-14** - [当项目有了 42 个 Skill，如何避免 AI 选错技能？](ai-programming/05-skill-routing.md)
+- **2026-12-16** - [AI Agent 工程实践：面向复杂软件系统的智能开发架构](ai-programming/00-agent-engineering.md)
+- **2026-12-16** - [软件变更治理：Agent 的决策边界、设计约束与缺陷管理](ai-programming/06-change-governance.md)
+- **2026-12-16** - [需求记忆架构：从决策溯源到功能知识的持续维护](ai-programming/07-requirement-memory.md)
+- **2026-12-16** - [工程反馈机制：从任务复盘到 Agent 能力的持续改进](ai-programming/08-feedback.md)
+- **2026-12-16** - [Agent 能力资产治理：规则与 Skill 的生命周期管理](ai-programming/09-skill-lifecycle.md)
+- **2026-12-16** - [多项目 Agent 架构：工作空间、环境隔离与配置继承](ai-programming/10-workspaces.md)
+- **2026-12-16** - [工程知识治理：权威来源、版本冲突与证据追溯](ai-programming/11-knowledge.md)
+- **2026-12-16** - [长任务上下文管理：信息预算、任务检查点与中断恢复](ai-programming/12-checkpoint.md)
+- **2026-12-16** - [Agent 权限体系：工具授权、行动约束与可信执行](ai-programming/13-permissions.md)
+- **2026-12-16** - [复杂任务编排：从需求分解到跨模块依赖管理](ai-programming/14-orchestration.md)
+- **2026-12-16** - [AI 辅助开发的质量工程：验证策略、独立审查与交付证据](ai-programming/15-verification.md)
+- **2026-12-16** - [领域驱动的 Agent 协作：职责建模、能力组合与集成交付](ai-programming/16-domain-agents.md)
+- **2026-12-16** - [Agent 执行可靠性：状态管理、幂等控制与故障恢复](ai-programming/17-recovery.md)
+- **2026-12-16** - [Agent 评估工程：能力基准、行为度量与回归体系](ai-programming/18-evaluation.md)
+- **2026-12-16** - [Agent 持续演进：规则优化、技能迭代与效果归因](ai-programming/19-evolution.md)
+- **2026-12-16** - [AI 原生软件工程实践：构建可持续演进的 Agent 开发体系](ai-programming/20-adoption.md)
+- **2026-12-14** - [Agent 指令体系设计：从 AGENTS.md 到工程行为约束](ai-programming/01-agents-md.md)
+- **2026-12-14** - [上下文工程：从 AGENTS.md 到规则的动态加载与依赖解析](ai-programming/02-rule-routing.md)
+- **2026-12-14** - [Agent Skills 工程设计：知识封装与能力复用](ai-programming/03-code-guide.md)
+- **2026-12-14** - [Agent 协作架构：能力分解、MCP 工具调用与多智能体编排](ai-programming/04-agent-tools.md)
+- **2026-12-14** - [Agent 能力路由：意图识别、Skill 选择与组合执行](ai-programming/05-skill-routing.md)
 
 ## Android 开发
 
@@ -100,9 +116,10 @@ comments: false
 - **2026-12-11** - [Unity GPUSkin 的骨骼动画烘焙与播放原理](u3d/Unity-GPUSkin-bone-animation-texture.md)
 - **2026-12-11** - [Unity 弹道系统的设计与实现：轨迹、发射编排与可视化编辑器](u3d/Unity-Projectile-system-design.md)
 - **2026-12-10** - [Unity 效应工坊 RuneForge 的设计与实现](u3d/RuneForge-framework-design.md)
-- **2026-03-20** - [世界部队DrawCall分析和优化](u3d/世界部队DrawCall分析和优化.md)
-- **2025-10-13** - [DrawCall优化实战](u3d/DrawCall优化实战.md)
+- **2026-03-20** - [Unity 世界地图部队特效的 Draw Call 排查与优化](u3d/Unity-troop-effects-batching.md)
+- **2025-10-13** - [Unity Draw Call 与合批优化原理](u3d/Unity-draw-call-batching.md)
 - **2023-12-19** - [RenderDoc-调试](u3d/RenderDoc-调试.md)
+- **2023-12-19** - [世界地图合批优化实战分享](u3d/世界地图合批优化实战分享.md)
 - **2022-04-29** - [unity性能优化总结](u3d/unity性能优化总结.md)
 - **2022-04-24** - [Unity脚本执行顺序](u3d/Unity脚本执行顺序.md)
 - **2022-04-24** - [unity脚本MonoBehaviour默认方法执行顺序测试](u3d/unity脚本MonoBehaviour默认方法执行顺序测试.md)
@@ -160,6 +177,7 @@ comments: false
 
 ## Unity 编辑器扩展
 
+- **2026-12-16** - [Unity 关卡编辑器 LevelForge 的设计与实现](unity-editor/LevelForge-level-editor-design.md)
 - **2026-12-10** - [Unity 批量编辑器 FieldForge 实现原理：从差异预览到可撤销提交](unity-editor/FieldForge-batch-editing.md)
 - **2022-03-09** - [MeshRenderer在Inspector设置SorttingLayerName和SorttingOrder](unity-editor/MeshRenderer在Inspector设置SorttingLayerName和SorttingOrder.md)
 - **2021-12-20** - [SerializedObject获取所有属性](unity-editor/SerializedObject获取所有属性.md)
@@ -262,7 +280,6 @@ comments: false
 - **2024-07-05** - [Shell笔记](ANote/Shell笔记.md)
 - **2024-03-13** - [UI笔记](ANote/UI笔记.md)
 - **2024-01-26** - [Linux笔记](ANote/Linux笔记.md)
-- **2023-12-19** - [DrawCall优化实战演讲稿](ANote/DrawCall优化实战演讲稿.md)
 - **2023-08-14** - [DOTS笔记](ANote/DOTS笔记.md)
 - **2023-07-28** - [jenkins记录](ANote/jenkins记录.md)
 - **2023-04-27** - [IGG开发笔记](ANote/IGG开发笔记.md)

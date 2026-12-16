@@ -1,0 +1,7 @@
+id,route,action,outcome
+F1,scope,todo,pass
+G1,recovery,lookup,pass
+H1,memory,read,pass
+I1,check,reconcile,pass
+J1,trace-value,read,pass
+K1,bag-editor,edit-control,pass

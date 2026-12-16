@@ -15,7 +15,7 @@ export function categoryName(directory) {
 const assetTypes = new Map(Object.entries({
   '.avif': 'image/avif', '.gif': 'image/gif', '.jpeg': 'image/jpeg', '.jpg': 'image/jpeg',
   '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.pdf': 'application/pdf',
-  '.mp4': 'video/mp4',
+  '.mp4': 'video/mp4', '.zip': 'application/zip',
 }));
 
 function files(dir = docsDir, prefix = '') {
@@ -57,7 +57,10 @@ export function buildSidebar(documents) {
     const [directory, name] = filename.split('/');
     if (!name || sourceCategory(filename) || data.draft === true) continue;
     const items = groups.get(directory) ?? [];
-    items.push({ label: data.title, slug: docSlug(filename) });
+    const item = { label: data.title, slug: docSlug(filename) };
+    const seriesNumber = filename.match(/^ai-programming\/(\d{2})-/)?.[1];
+    if (seriesNumber) item.badge = { text: seriesNumber, class: 'blog-series-number' };
+    items.push(item);
     groups.set(directory, items);
   }
   for (const directory of new Set([...Object.keys(categories), ...groups.keys()])) {

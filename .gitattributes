@@ -113,4 +113,6 @@
 
 # Pages copies these files directly from the checkout.
 /docs/ai-programming/image/04-agent-tools/verification.mp4 binary !filter !merge
+/docs/ai-programming/image/20-adoption/walkthrough.mp4 binary !filter !merge
+/docs/ai-programming/files/*.zip binary !filter !merge
 /public/downloads/ugui-multiimage.zip binary !filter !merge

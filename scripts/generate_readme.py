@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-自动生成 README.md 的文章索引、首页文章列表和文章归档。
+自动生成 README.md 的文章索引、首页文章列表、文章归档和系列篇首目录。
 
 用法：
   python scripts/generate_readme.py                    # 生成所有索引
@@ -9,6 +9,7 @@
   python scripts/generate_readme.py --target all-articles
   python scripts/generate_readme.py --target archive-by-year
   python scripts/generate_readme.py --target home
+  python scripts/generate_readme.py --target series    # 仅同步系列篇首目录
   python scripts/generate_readme.py --target both      # readme + all-articles
   python scripts/generate_readme.py --target all       # 所有索引
   python scripts/generate_readme.py --check            # 检查现有索引，不写文件
@@ -27,6 +28,7 @@ from urllib.parse import unquote
 
 import yaml
 from front_matter import load_front_matter
+from series_nav import render_series
 
 # ──────────────────────────────────────────────
 CATEGORY_NAMES = json.loads(
@@ -356,7 +358,7 @@ def main():
     parser.add_argument('--check', action='store_true', help='检查索引是否与正式文章一致，不写文件')
     parser.add_argument(
         '--target',
-        choices=['readme', 'all-articles', 'archive-by-year', 'home', 'both', 'all'],
+        choices=['readme', 'all-articles', 'archive-by-year', 'home', 'series', 'both', 'all'],
         default='all',
         help='选择要生成的目标（both=readme+all-articles，all=所有索引）',
     )
@@ -398,13 +400,20 @@ def main():
         except ValueError as error:
             raise SystemExit(str(error)) from error
 
+    if args.target in ('series', 'all'):
+        try:
+            outputs.update(render_series(chain.from_iterable(articles.values())))
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            raise SystemExit(f'site/agent-series.json: {error}') from error
+
     stale = []
     for path, expected in outputs.items():
+        if path.is_file() and path.read_text(encoding='utf-8') == expected:
+            continue
         if args.check:
-            if not path.is_file() or path.read_text(encoding='utf-8') != expected:
-                stale.append(path.as_posix())
+            stale.append(path.as_posix())
         else:
-            path.write_text(expected, encoding='utf-8')
+            path.write_text(expected, encoding='utf-8', newline='\n')
             print(f'{path.as_posix()} updated')
     if stale:
         raise SystemExit('Stale indexes: ' + ', '.join(stale) + '. Run python scripts/generate_readme.py --target all.')

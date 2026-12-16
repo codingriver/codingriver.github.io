@@ -1,0 +1,4 @@
+{"id":"D1","workspace":"main","feature":"slot","state":"confirmed","value":20,"source":"v1/Q1","check":"18+5=20, left=3"}
+{"id":"D2","workspace":"main","feature":"slot","state":"confirmed","value":30,"source":"v2/Q1","replaces":"D1","check":"20+5=25, preview=25"}
+{"id":"P3","workspace":"main","feature":"slot","state":"proposed","value":50,"source":"discussion/Q2"}
+{"id":"L1","workspace":"legacy","feature":"slot","state":"confirmed","value":20,"source":"release-1/Q1","check":"20+5=20, left=5"}

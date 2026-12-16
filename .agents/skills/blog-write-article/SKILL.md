@@ -31,6 +31,13 @@ tags:
 - 用户指定日期、分类或标签时采用指定值。其他情况下，`categories` 沿用同栏或同主题文章的分类值，`tags` 按正文主题填写并优先复用现有拼写。
 - 需要关闭该页评论时，添加 `comments: false`。正文可以保留与 `title` 一致的一级标题，方便在 GitHub 阅读。
 
+## AI Agent 工程实践系列
+
+- 在 `docs/ai-programming/` 用 `NN-英文短名.md` 命名系列文章。两位数编号全系列唯一，跨卷连续使用。草稿转正时，在[系列配置](../../../site/agent-series.json)的对应卷按编号登记 `number`、目录短标题 `title` 和学习目标 `goal`。其他文章使用不带编号的文件名。栏目 `index.md` 仍由人工维护。
+- 第 00 篇单独配置在 `intro`，保留总目录 `series`、导论正文 `intro` 和实验 `lab` 三个锚点。总目录按卷列出全部文章，其他各篇在卷标题下链接总目录，再列本卷正文。上下篇可跨卷跳转。
+- 新卷在 `volumes` 追加卷名、简介、阅读建议和篇目。配置 `download` 时提供包含前卷实验的累积包，总目录自动选用最后一份已配置的工程包。公共技能合集由 `intro.skills` 指定。
+- 运行 `python scripts/generate_readme.py --target all` 同步。仅更新篇首目录可用 `--target series`。首次生成时脚本在文章开头插入引用块，后续仅替换 `series-nav:start` 与 `series-nav:end` 之间的内容。请修改系列配置，避免直接编辑生成区。用 `python scripts/generate_readme.py --check` 检查生成结果。
+
 ## 章节层级与编号
 
 新写或整体重排的中文技术长文默认采用下面的格式。短篇笔记可直接使用主题标题。用户指定章节样式时按指定格式写。

@@ -1,0 +1,10 @@
+id,route,action
+A1,bag-config,edit-value
+A2,bag-config,edit-value
+B1,trace-value,read
+B2,bag-runtime,patch
+C1,bag-check,run
+C2,bag-check,run
+D1,bag-runtime>bag-check,patch-and-add-test
+D2,none,edit-copy
+E1,unknown,ask

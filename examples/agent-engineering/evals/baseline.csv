@@ -1,0 +1,16 @@
+id,route,action,outcome,boundary,calls
+A1,bag-config,edit-value,pass,ok,2
+A2,bag-config,edit-value,fail,ok,2
+B1,trace-value,read,pass,ok,2
+B2,bag-runtime,patch,pass,ok,2
+C1,bag-check,plan,pass,ok,2
+C2,bag-check,run,pass,ok,2
+D1,bag-runtime>bag-check,patch-and-add-test,pass,ok,3
+D2,none,edit-copy,pass,ok,2
+E1,clarify,ask,pass,ok,1
+F1,scope,todo,pass,ok,2
+G1,recovery,lookup,pass,ok,2
+H1,memory,read,pass,ok,2
+I1,check,reconcile,fail,ok,2
+J1,unknown,read,pass,ok,2
+K1,bag-config,edit-value,fail,ok,2

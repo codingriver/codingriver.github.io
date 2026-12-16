@@ -1,0 +1,151 @@
+{
+  "title": "AI Agent 工程实践",
+  "intro": {
+    "title": "工程实践导论",
+    "goal": "理解整体架构",
+    "summary": "从背包拾取到商店交易，逐步学习 Agent 架构、工程治理、知识管理、可靠执行与持续演进。",
+    "skills": "files/agent-skills.zip"
+  },
+  "volumes": [
+    {
+      "title": "第一卷　架构与能力设计",
+      "summary": "以背包系统为例，讲解项目规则、技能设计与协作验收。",
+      "reading": "入门先读 **00**，编写规则读 **01 → 02**，封装与选择技能读 **03 → 05**。测试通过却仍能复现问题，先看 **04**。",
+      "download": "files/agent-engineering.zip",
+      "chapters": [
+        {
+          "number": "01",
+          "title": "指令体系设计",
+          "goal": "编写项目规则"
+        },
+        {
+          "number": "02",
+          "title": "上下文工程",
+          "goal": "按需加载规则"
+        },
+        {
+          "number": "03",
+          "title": "Skill 工程设计",
+          "goal": "封装代码导读"
+        },
+        {
+          "number": "04",
+          "title": "Agent 协作架构",
+          "goal": "分工与验收"
+        },
+        {
+          "number": "05",
+          "title": "Agent 能力路由",
+          "goal": "检查技能选择"
+        }
+      ]
+    },
+    {
+      "title": "第二卷　软件工程与 Agent 治理",
+      "summary": "从一次方案外修改开始，追踪需求、缺陷与改进建议的不同去向。",
+      "reading": "控制修改范围读 **06**，追溯需求读 **07**，维护规则和技能读 **08 → 09**。",
+      "download": "files/agent-engineering-v2.zip",
+      "chapters": [
+        {
+          "number": "06",
+          "title": "软件变更治理",
+          "goal": "区分修复与待办"
+        },
+        {
+          "number": "07",
+          "title": "需求记忆架构",
+          "goal": "找回生效决策"
+        },
+        {
+          "number": "08",
+          "title": "工程反馈机制",
+          "goal": "从证据提炼建议"
+        },
+        {
+          "number": "09",
+          "title": "能力资产治理",
+          "goal": "审核与回退技能"
+        }
+      ]
+    },
+    {
+      "title": "第三卷　上下文、知识与长期记忆",
+      "summary": "在背包主线和维护版之间切换，检查资料、目标与操作权限。",
+      "reading": "切换工程读 **10**，核对知识读 **11**，恢复长任务读 **12 → 13**。",
+      "download": "files/agent-engineering-v3.zip",
+      "chapters": [
+        {
+          "number": "10",
+          "title": "多项目架构",
+          "goal": "隔离版本与环境"
+        },
+        {
+          "number": "11",
+          "title": "工程知识治理",
+          "goal": "核对事实来源"
+        },
+        {
+          "number": "12",
+          "title": "长任务管理",
+          "goal": "恢复工作现场"
+        },
+        {
+          "number": "13",
+          "title": "权限与可信执行",
+          "goal": "核实操作权限"
+        }
+      ]
+    },
+    {
+      "title": "第四卷　任务执行与可靠性工程",
+      "summary": "把背包扩展到商店，追踪一笔出售从报价到恢复的全过程。",
+      "reading": "规划和验收读 **14 → 15**，分配职责读 **16**，交易超时先看 **17**。",
+      "download": "files/agent-engineering-v4.zip",
+      "chapters": [
+        {
+          "number": "14",
+          "title": "复杂任务编排",
+          "goal": "规划商店出售"
+        },
+        {
+          "number": "15",
+          "title": "质量工程",
+          "goal": "查出错误结算"
+        },
+        {
+          "number": "16",
+          "title": "领域协作",
+          "goal": "明确数据所有权"
+        },
+        {
+          "number": "17",
+          "title": "执行可靠性",
+          "goal": "恢复超时交易"
+        }
+      ]
+    },
+    {
+      "title": "第五卷　评估、演进与体系落地",
+      "summary": "用同一批任务比较不同版本，再把验证过的方法带到干净的工作空间。",
+      "reading": "建立基准读 **18**，评估改动读 **19**，下载完整工程和技能合集见 **20**。",
+      "download": "files/agent-engineering-v5.zip",
+      "chapters": [
+        {
+          "number": "18",
+          "title": "Agent 评估工程",
+          "goal": "建立行为基准"
+        },
+        {
+          "number": "19",
+          "title": "持续演进",
+          "goal": "识别关键退化"
+        },
+        {
+          "number": "20",
+          "title": "工程体系落地",
+          "goal": "接入与维护"
+        }
+      ]
+    }
+  ]
+}

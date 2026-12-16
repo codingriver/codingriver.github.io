@@ -19,7 +19,6 @@ comments: false
 - [CSharp笔记](CSharp笔记.md)
 - [CSharp记录](CSharp记录.md)
 - [DOTS笔记](DOTS笔记.md)
-- [DrawCall优化实战演讲稿](DrawCall优化实战演讲稿.md)
 - [EOC项目分析笔记1](EOC项目分析笔记1.md)
 - [EOC项目笔记](EOC项目笔记.md)
 - [Git笔记](Git笔记.md)

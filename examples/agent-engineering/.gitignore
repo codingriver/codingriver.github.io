@@ -1,0 +1,4 @@
+!Inventory.csproj
+bin/
+obj/
+__pycache__/
