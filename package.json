@@ -15,7 +15,7 @@
     "@expressive-code/plugin-line-numbers": "0.44.4",
     "astro": "7.4.14",
     "glightbox": "3.3.1",
-    "katex": "0.16.45",
+    "katex": "0.18.2",
     "mermaid": "12.4.1",
     "rehype-katex": "7.0.1",
     "remark-math": "6.0.0",
