@@ -11,9 +11,9 @@ next: false
 
 [按栏目](all-articles.md) · **按年份**
 
-共 276 篇文章。
+共 278 篇文章。
 
-- [2026（60 篇）](#2026)
+- [2026（62 篇）](#2026)
 - [2025（3 篇）](#2025)
 - [2024（8 篇）](#2024)
 - [2023（7 篇）](#2023)
@@ -23,6 +23,8 @@ next: false
 
 ## 2026
 
+- [Unity 战争迷雾的实现原理](u3d/Unity-FogOfWar-rendering.md)
+- [Unity 地图区域渲染的实现原理](u3d/Unity-MapRegions-rendering.md)
 - [UPilot 架构设计：Unity AI 自动化的运行边界](unityTool/UPilot-architecture.md)
 - [资源工具扩展：把项目校验接入 AssetProbe](unityTool/UPilot-assetprobe-extension.md)
 - [开发一个 Unity MCP 工具：从注册到主线程回读](unityTool/UPilot-custom-mcp-tool.md)
