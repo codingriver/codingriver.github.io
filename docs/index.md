@@ -15,21 +15,22 @@ next: false
 
 <!-- home-articles:start -->
 
+- [**置顶** UPilot：Unity AI 自动化框架设计与工程实践](unityTool/UPilot-engineering.md) <time datetime="2026-12-18">2026-12-18</time>
 - [**置顶** AI Agent 工程实践：面向复杂软件系统的智能开发架构](ai-programming/00-agent-engineering.md) <time datetime="2026-12-16">2026-12-16</time>
 - [**置顶** Unity 世界地图部队特效的 Draw Call 排查与优化](u3d/Unity-troop-effects-batching.md) <time datetime="2026-03-20">2026-03-20</time>
 - [**置顶** Unity GPUSkin 的骨骼动画烘焙与播放原理](u3d/Unity-GPUSkin-bone-animation-texture.md) <time datetime="2026-12-11">2026-12-11</time>
-- [软件变更治理：Agent 的决策边界、设计约束与缺陷管理](ai-programming/06-change-governance.md) <time datetime="2026-12-16">2026-12-16</time>
-- [需求记忆架构：从决策溯源到功能知识的持续维护](ai-programming/07-requirement-memory.md) <time datetime="2026-12-16">2026-12-16</time>
-- [工程反馈机制：从任务复盘到 Agent 能力的持续改进](ai-programming/08-feedback.md) <time datetime="2026-12-16">2026-12-16</time>
-- [Agent 能力资产治理：规则与 Skill 的生命周期管理](ai-programming/09-skill-lifecycle.md) <time datetime="2026-12-16">2026-12-16</time>
-- [多项目 Agent 架构：工作空间、环境隔离与配置继承](ai-programming/10-workspaces.md) <time datetime="2026-12-16">2026-12-16</time>
-- [工程知识治理：权威来源、版本冲突与证据追溯](ai-programming/11-knowledge.md) <time datetime="2026-12-16">2026-12-16</time>
-- [长任务上下文管理：信息预算、任务检查点与中断恢复](ai-programming/12-checkpoint.md) <time datetime="2026-12-16">2026-12-16</time>
-- [Agent 权限体系：工具授权、行动约束与可信执行](ai-programming/13-permissions.md) <time datetime="2026-12-16">2026-12-16</time>
-- [复杂任务编排：从需求分解到跨模块依赖管理](ai-programming/14-orchestration.md) <time datetime="2026-12-16">2026-12-16</time>
-- [AI 辅助开发的质量工程：验证策略、独立审查与交付证据](ai-programming/15-verification.md) <time datetime="2026-12-16">2026-12-16</time>
-- [领域驱动的 Agent 协作：职责建模、能力组合与集成交付](ai-programming/16-domain-agents.md) <time datetime="2026-12-16">2026-12-16</time>
-- [Agent 执行可靠性：状态管理、幂等控制与故障恢复](ai-programming/17-recovery.md) <time datetime="2026-12-16">2026-12-16</time>
+- [UPilot 架构设计：Unity AI 自动化的运行边界](unityTool/UPilot-architecture.md) <time datetime="2026-12-18">2026-12-18</time>
+- [资源工具扩展：把项目校验接入 AssetProbe](unityTool/UPilot-assetprobe-extension.md) <time datetime="2026-12-18">2026-12-18</time>
+- [开发一个 Unity MCP 工具：从注册到主线程回读](unityTool/UPilot-custom-mcp-tool.md) <time datetime="2026-12-18">2026-12-18</time>
+- [自定义 Flow Step：把业务契约接入执行器](unityTool/UPilot-custom-step.md) <time datetime="2026-12-18">2026-12-18</time>
+- [动态执行与工程调试：Reflection、C# Eval 与临时模块](unityTool/UPilot-dynamic-execution.md) <time datetime="2026-12-18">2026-12-18</time>
+- [编辑器自动化实战：UI Toolkit 与 IMGUI 工具回归](unityTool/UPilot-editor-ui-practice.md) <time datetime="2026-12-18">2026-12-18</time>
+- [Flow CI 与工程交付：从原任务到可信报告](unityTool/UPilot-flow-ci.md) <time datetime="2026-12-18">2026-12-18</time>
+- [Flow 自动化编排：用例、套件与执行生命周期](unityTool/UPilot-flow-orchestration.md) <time datetime="2026-12-18">2026-12-18</time>
+- [UPilot 插件架构：程序集隔离与生命周期管理](unityTool/UPilot-plugin-architecture.md) <time datetime="2026-12-18">2026-12-18</time>
+- [Unity 工程分析与编辑：场景、资源和依赖](unityTool/UPilot-project-analysis.md) <time datetime="2026-12-18">2026-12-18</time>
+- [可靠执行架构：任务身份、权限与恢复](unityTool/UPilot-reliable-execution.md) <time datetime="2026-12-18">2026-12-18</time>
+- [Flow Runner 实战：运行并读懂 UPilot 现有测试套件](unityTool/UPilot-runner-practice.md) <time datetime="2026-12-18">2026-12-18</time>
 
 [查看全部文章](archive-by-year.md)
 

@@ -1,0 +1,6 @@
+{
+  "name": "UPilotLessons.Shop.Tests",
+  "references": ["UPilotLessons.Shop"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

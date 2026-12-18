@@ -13,6 +13,26 @@ tags:
 
 # 我开源了一个 Unity AI 自动化工具 UPilot，让 AI 直接操作 Unity 编辑器
 
+<!-- series-nav:start -->
+
+> **UPilot 工程实践 · 第一卷**　**框架架构与设计原理**
+>
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+>
+> 从系统分层走到真实请求，理解工程身份、主线程和任务归属。
+>
+> - [01　UPilot 架构设计](UPilot-architecture.md) · 读懂框架分层
+> - **02　安装、配置与 Agent 集成 · 接通并核对工程（当前篇）**
+> - [03　Unity MCP 调用架构](UPilot-mcp-architecture.md) · 追踪跨端请求
+> - [04　生命周期与异步调度](UPilot-domain-reload.md) · 定位重载和等待
+> - [05　可靠执行与任务所有权](UPilot-reliable-execution.md) · 判断任务与结果
+>
+> **阅读建议**　先读 **01 → 03**。排查就绪与重连看 **04**，设计工具的执行边界看 **05**。
+>
+> [上一篇](UPilot-architecture.md) · [下一篇](UPilot-mcp-architecture.md) · [下载示例工程](files/upilot-engineering.zip)
+
+<!-- series-nav:end -->
+
 在 Unity 里摆 25 个立方体，排成 5 行 5 列。接着告诉 AI，再把**刚才那 25 个**摆成一个圆，颜色跟着方块走。
 
 ![UPilot 在 Unity 中把五排彩色立方体重新排成一圈，每排的五个同色方块在圆上连成一段](image/UPilot-introduction/grid-to-ring.gif)
@@ -21,7 +41,7 @@ tags:
 
 我在改动前后各让 AI 问了 Unity 一次。两次返回的 `Cube_00` 实例 ID 都是 `4294964214`，坐标从 `(-4, 0.6, -4)` 变成了 `(7, 0.6, 0)`。另外 24 个也可以逐一核对。这就是我开发 [UPilot](https://github.com/codingriver/upilot) 想解决的问题。AI 操作完编辑器，还能回到同一个工程里检查自己做得对不对。
 
-这是 [UPilot 系列](#upilot-series)的第一篇。下面从安装讲到第一次操作，最后回到 Unity 核对这 25 个方块。
+这是 UPilot 系列的安装与上手篇。下面从安装讲到第一次操作，最后回到 Unity 核对这 25 个方块。
 
 ## 壹、 我为什么要做 UPilot
 
@@ -203,7 +223,7 @@ AI 客户端通过面板上的 HTTP 地址访问本地 Python 服务。服务再
 
 > 只读检查当前工程。先告诉我工程完整路径，再找出场景中所有名为 StartButton 的对象，包括未激活对象。列出各自的层级路径和组件。如果没有找到，说明你查了哪些场景、结果有没有被截断。
 
-这样只需对照一次 Hierarchy，就能知道它连的是哪个工程，查到的是哪个按钮。[下一篇](UPilot-ai-programming.md)把这套方法用到代码修改上，从一条编译错误开始，一直跟到 Unity 测试给出结果。
+这样只需对照一次 Hierarchy，就能知道它连的是哪个工程，查到的是哪个按钮。[编译和测试实战](UPilot-ai-programming.md)把这套方法用到代码修改上，从一条编译错误开始，一直跟到 Unity 测试给出结果。
 
 [UPilot 开源仓库](https://github.com/codingriver/upilot) · [安装与配置说明](https://github.com/codingriver/upilot#readme) · [反馈问题](https://github.com/codingriver/upilot/issues)
 
@@ -213,17 +233,12 @@ AI 客户端通过面板上的 HTTP 地址访问本地 Python 服务。服务再
 
 ## 玖、 UPilot 系列阅读目录
 
-想先跑一个例子，可以从第 2、3、5 篇开始。排查性能和资源问题看第 6 至 9 篇。想对照源码做扩展，推荐第 4、10、11、12 篇。
+本系列目录已经移到 [UPilot 导论与全系列索引](UPilot-engineering.md#series)。
 
-1. 入门与安装（本文）
-2. [Unity AI 编程实战：让 AI 自己编译、排错和验证代码](UPilot-ai-programming.md)
-3. [Unity 到底是谁修改了我的 UI 属性？使用 UPilot Tracer 追踪调用来源](UPilot-ui-tracer.md)
-4. [从零理解 Unity MCP：AI 是如何控制 Unity Editor 的](UPilot-mcp-architecture.md)
-5. [Unity 自动化测试实战：使用 YAML 编写 UPilot Flow 测试](UPilot-flow-automation.md)
-6. [Unity 性能优化实战：让 AI 使用 Profiler 分析性能问题](UPilot-profiler.md)
-7. [200 个 Image 会有多少次绘制？用 UPilot 和 Frame Debugger 检查合批](UPilot-frame-debugger.md)
-8. [Unity 批量替换 Sprite：用 AssetProbe 找出嵌套 Prefab 里的引用](UPilot-assetprobe.md)
-9. [Unity 内存排查实战：用 UPilot Memory Explorer 追踪谁还持有资源](UPilot-memory-explorer.md)
-10. [Unity 进入播放模式后，AI 为什么还在等？一次 UPilot 超时排查](UPilot-domain-reload.md)
-11. [UPilot Flow 源码解析：一份 YAML 如何变成可执行的自动化测试](UPilot-flow-internals.md)
-12. [UPilot Tracer 源码解析：用 MonoHook 追踪方法调用，编写自定义 Provider](UPilot-monohook.md)
+## 当前开发版导读
+
+从导论开始，可以按任务选择安装与配置、工具能力、Flow、扩展开发和测试套件。本文的立方体实验保留了当时的 Editor 与部署环境。
+
+安装后先核对实际包路径、当前 Python Server 的版本与工程身份，再查看 Agent 本地安装的规则和 Skill 是否已同步。同名工程可以共存，核对完整工程路径及对应的端点。总览的版本表说明了标签、已提交源码和本地开发版之间的区别。
+
+> **Agent 规则模板**　先确认工程、端点与 Skill 版本。只读查询时保留现场，明确请求的改动完成后按原对象身份回读。

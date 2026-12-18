@@ -7,6 +7,10 @@ import { categoryPath, docPath, docSlug, repoUrl, siteUrl, sourceCategory, urlPa
 
 export const docsDir = fileURLToPath(new URL('../docs/', import.meta.url));
 const categories = JSON.parse(readFileSync(new URL('./categories.json', import.meta.url), 'utf8'));
+const upilotSeries = JSON.parse(readFileSync(new URL('./upilot-series.json', import.meta.url), 'utf8'));
+const upilotChapters = new Map([['00', upilotSeries.intro], ...upilotSeries.volumes
+  .flatMap(({ chapters }) => chapters.map((chapter) => [chapter.number, chapter]))]
+  .map(([number, chapter]) => [`${upilotSeries.directory}/${chapter.file}`, number]));
 
 export function categoryName(directory) {
   return categories[directory] ?? directory;
@@ -53,18 +57,28 @@ export function buildSidebar(documents) {
     { label: '文章归档', slug: 'all-articles' },
   ];
   const groups = new Map();
+  const upilotItems = [];
   for (const [filename, data] of documents) {
     const [directory, name] = filename.split('/');
     if (!name || sourceCategory(filename) || data.draft === true) continue;
     const items = groups.get(directory) ?? [];
     const item = { label: data.title, slug: docSlug(filename) };
-    const seriesNumber = filename.match(/^ai-programming\/(\d{2})-/)?.[1];
+    const upilotNumber = upilotChapters.get(filename);
+    const seriesNumber = upilotNumber ?? filename.match(/^ai-programming\/(\d{2})-/)?.[1];
     if (seriesNumber) item.badge = { text: seriesNumber, class: 'blog-series-number' };
+    if (upilotNumber !== undefined) {
+      upilotItems.push(item);
+      continue;
+    }
     items.push(item);
     groups.set(directory, items);
   }
   for (const directory of new Set([...Object.keys(categories), ...groups.keys()])) {
-    const items = groups.get(directory);
+    const items = groups.get(directory) ?? [];
+    if (directory === upilotSeries.directory && upilotItems.length) {
+      upilotItems.sort((a, b) => a.badge.text.localeCompare(b.badge.text));
+      items.unshift({ label: upilotSeries.title, collapsed: true, items: upilotItems });
+    }
     if (items?.length) sidebar.push({ label: categoryName(directory), collapsed: true, items });
   }
   return sidebar;

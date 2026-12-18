@@ -12,6 +12,26 @@ tags:
 
 # UPilot Tracer 源码解析：用 MonoHook 追踪方法调用，编写自定义 Provider
 
+<!-- series-nav:start -->
+
+> **UPilot 工程实践 · 第五卷**　**框架扩展与二次开发**
+>
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+>
+> 在项目中实现 Step、Provider 和资源动作，再沿双端源码实现命名工具与插件。
+>
+> - [20　自定义 Flow Step](UPilot-custom-step.md) · 声明参数与业务证据
+> - **21　MonoHook 与 Tracer Provider · 验证追踪前后语义（当前篇）**
+> - [22　扩展 AssetProbe](UPilot-assetprobe-extension.md) · 注册项目的资源操作
+> - [23　开发 Unity MCP 工具](UPilot-custom-mcp-tool.md) · 贯通注册与 Unity 执行
+> - [24　插件架构与生命周期](UPilot-plugin-architecture.md) · 隔离依赖和清理资源
+>
+> **阅读建议**　项目扩展从 **20 → 22** 开始。Python 与 Unity 双端工具在 **23**，可选插件集成在 **24**。
+>
+> [上一篇](UPilot-custom-step.md) · [下一篇](UPilot-assetprobe-extension.md) · [下载示例工程](files/upilot-engineering.zip)
+
+<!-- series-nav:end -->
+
 同一个属性，连续写两次 7，应该记几条日志？
 
 如果只关心数值变化，第二次可以略过。如果在查“这个初始化方法为什么跑了两遍”，第二次恰好是最想看到的那条。[追踪 UI 属性](UPilot-ui-tracer.md)时区分托管调用和采样差异，原因就在这里。
@@ -132,6 +152,8 @@ private static int SetValueReplacement(int value)
 
 最后记得检查过滤、采样和丢弃计数。日志里只留下一条，可能是只调用一次，也可能是两次同值事件被去重。只有把原方法调用计数、事件内容和卸载后的结果放在一起，才能知道追踪工具有没有干扰正在排查的问题。
 
----
+## 当前开发版导读
 
-[上一篇 · Flow 执行器源码](UPilot-flow-internals.md) · [UPilot 系列 12/12](UPilot-introduction.md#upilot-series) · [回到第一篇 · 入门与安装](UPilot-introduction.md)
+新增 Case 局部验证时，可在原计划里用 Scoped Tracer 跟踪一个具体目标，完整覆盖下解释零命中。方法 P95 来自实际调用窗口和采样报告，记录统计口径。当前 Windows x64 Mono Editor 的可选 Tracer 能力要用实际目录核对。
+
+> **Agent 规则模板**　保留 PassThrough 的原参数、返回、异常和调用次数。验证安装、事件与原句柄卸载，按已确认的目标范围开启观察。

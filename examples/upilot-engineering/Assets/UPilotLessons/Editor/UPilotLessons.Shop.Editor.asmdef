@@ -1,0 +1,6 @@
+{
+  "name": "UPilotLessons.Shop.Editor",
+  "rootNamespace": "UPilotLessons.Shop",
+  "references": ["UPilotLessons.Shop", "UPilot.Flow.Contracts", "UPilot.Flow.Editor", "Unity.ugui"],
+  "includePlatforms": ["Editor"]
+}

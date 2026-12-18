@@ -12,6 +12,27 @@ tags:
 
 # Unity 性能优化实战：让 AI 使用 Profiler 分析性能问题
 
+<!-- series-nav:start -->
+
+> **UPilot 工程实践 · 第三卷**　**可观测性与工程诊断**
+>
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+>
+> 沿对象、CPU、渲染、资源、内存和画面分别取证。
+>
+> - [11　UI 属性与调用追踪](UPilot-ui-tracer.md) · 找出属性变化来源
+> - **12　Profiler 与性能采集 · 对照工作量与采样（当前篇）**
+> - [13　Frame Debugger 与渲染诊断](UPilot-frame-debugger.md) · 解释绘制变化
+> - [14　AssetProbe 资源审计](UPilot-assetprobe.md) · 确认精确引用
+> - [15　Memory Explorer 内存分析](UPilot-memory-explorer.md) · 区分引用与持有
+> - [16　视觉验证与基线管理](UPilot-visual-regression.md) · 比较截图并定位差异
+>
+> **阅读建议**　先确定需要哪种证据。调用看 **11**，性能看 **12 → 13**，资源与内存看 **14 → 15**，视觉比较看 **16**。
+>
+> [上一篇](UPilot-ui-tracer.md) · [下一篇](UPilot-frame-debugger.md) · [下载示例工程](files/upilot-engineering.zip)
+
+<!-- series-nav:end -->
+
 游戏里有一批怪物，需要判断哪些进了技能范围。写代码时，大家都知道可以把距离比较换成距离平方比较。可是在自己的工程里，换掉这一行到底能省多少时间？
 
 我让 UPilot 在 Unity 6.3 的 PlayMode 里采了一段数据。每帧检查 5 万个点，两种算法都跑一遍，每帧轮换先后顺序。下面这张图用采集报告里的 690 对原始数据绘制。
@@ -140,6 +161,8 @@ print(len(diff), statistics.median(diff))
 
 UPilot 的 [Profiler 采集实现](https://github.com/codingriver/upilot/blob/v0.3.78/Editor/Core/UPilotRuntimeDiagnosticsService.cs) 用 ProfilerRecorder 读取聚合数据。要进一步解释某一帧为何出现峰值，还需要在 Unity Profiler 的 Timeline 中看线程和调用关系。
 
----
+## 当前开发版导读
 
-[上一篇 · YAML 登录测试](UPilot-flow-automation.md) · [UPilot 系列 6/12](UPilot-introduction.md#upilot-series) · [下一篇 · Frame Debugger 合批分析](UPilot-frame-debugger.md)
+验证某段同步方法用时可使用 Case 内 Method Profiler，记录样本和释放证据。帧 Recorder 按相同分辨率、管线、工作量、预热及采集条件对照；需要定位某一帧的绘制原因时配合 [Frame Debugger](UPilot-frame-debugger.md)。
+
+> **Agent 规则模板**　先证明执行了相同工作量，再对照原采集的单位、样本数和稳定性。

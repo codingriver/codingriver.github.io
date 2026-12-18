@@ -12,6 +12,26 @@ tags:
 
 # Unity 进入播放模式后，AI 为什么还在等？一次 UPilot 超时排查
 
+<!-- series-nav:start -->
+
+> **UPilot 工程实践 · 第一卷**　**框架架构与设计原理**
+>
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+>
+> 从系统分层走到真实请求，理解工程身份、主线程和任务归属。
+>
+> - [01　UPilot 架构设计](UPilot-architecture.md) · 读懂框架分层
+> - [02　安装、配置与 Agent 集成](UPilot-introduction.md) · 接通并核对工程
+> - [03　Unity MCP 调用架构](UPilot-mcp-architecture.md) · 追踪跨端请求
+> - **04　生命周期与异步调度 · 定位重载和等待（当前篇）**
+> - [05　可靠执行与任务所有权](UPilot-reliable-execution.md) · 判断任务与结果
+>
+> **阅读建议**　先读 **01 → 03**。排查就绪与重连看 **04**，设计工具的执行边界看 **05**。
+>
+> [上一篇](UPilot-mcp-architecture.md) · [下一篇](UPilot-reliable-execution.md) · [下载示例工程](files/upilot-engineering.zip)
+
+<!-- series-nav:end -->
+
 我这次碰到的超时有点奇怪。AI 让 Unity 进入播放模式。Unity 那边已经进入了 play，Server 还在等 enteringPlay。连接断开后又连上，认证一直成功，最后却报了超时。
 
 如果只看最后一句 `service_operation_timeout`，很容易想到把超时从两分钟再往上加。把两边的日志按时间排到一起，能看到等待发生在什么位置。
@@ -123,6 +143,8 @@ BuildSnapshot(settings);
 
 公开版可以从 [Bridge 握手](https://github.com/codingriver/upilot/blob/v0.3.78/Editor/Core/UPilotBridge.Handshake.cs) 和 [Readiness](https://github.com/codingriver/upilot/blob/v0.3.78/Editor/Core/UPilotBridge.Readiness.cs) 看基础流程。本文的 `OnEditorUpdate` 和阶段日志来自后续本地改动，公开标签 `v0.3.78` 中的实现与这里有差异。
 
----
+## 当前开发版导读
 
-[上一篇 · 内存与引用路径](UPilot-memory-explorer.md) · [UPilot 系列 10/12](UPilot-introduction.md#upilot-series) · [下一篇 · Flow 执行器源码](UPilot-flow-internals.md)
+排查新一轮重载时先核对公开端点的工程身份，再比较连接、Editor 状态与准入。记录原请求与原期限。重连可以依托同一 Server 的内存状态，新进程则需要依据仍可观察的持久证据诊断旧任务。当前版本的整体设计见 [可靠执行架构](UPilot-reliable-execution.md)。
+
+> **Agent 规则模板**　连接恢复后回查原任务、编译批次或运行报告，不把新任务的结果归到旧请求。

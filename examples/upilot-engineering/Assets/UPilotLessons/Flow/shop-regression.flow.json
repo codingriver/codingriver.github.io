@@ -1,0 +1,297 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "shop-regression",
+  "subtitle": "商店交易回归",
+  "budget": {
+    "totalMs": 1200000
+  },
+  "requirements": {
+    "editorModes": [
+      "EditMode"
+    ],
+    "requiresReady": true
+  },
+  "caseDefinitions": [
+    {
+      "caseId": "shop/sale",
+      "subtitle": "核对出售及回执",
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "stock": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "skipCredit": {
+            "type": "boolean"
+          },
+          "repeat": {
+            "type": "boolean"
+          },
+          "expectedStock": {
+            "type": "integer"
+          },
+          "expectedCoins": {
+            "type": "integer"
+          },
+          "expectedCount": {
+            "type": "integer"
+          },
+          "expectedRevenue": {
+            "type": "integer"
+          },
+          "expectedAccepted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "quantity",
+          "stock",
+          "skipCredit",
+          "repeat",
+          "expectedStock",
+          "expectedCoins",
+          "expectedCount",
+          "expectedRevenue",
+          "expectedAccepted"
+        ],
+        "additionalProperties": false
+      },
+      "parameterDefaults": {
+        "quantity": 3,
+        "stock": 10,
+        "skipCredit": false,
+        "repeat": false,
+        "expectedStock": 7,
+        "expectedCoins": 112,
+        "expectedCount": 1,
+        "expectedRevenue": 12,
+        "expectedAccepted": true
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "shop/finally",
+        "children": []
+      },
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "shop/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "shop/sell",
+            "stepId": "example.shop.sell",
+            "arguments": {
+              "order": "T7",
+              "quantity": 3,
+              "stock": 10
+            },
+            "bindings": {
+              "quantity": {
+                "input": {
+                  "name": "quantity"
+                }
+              },
+              "stock": {
+                "input": {
+                  "name": "stock"
+                }
+              },
+              "skipCredit": {
+                "input": {
+                  "name": "skipCredit"
+                }
+              },
+              "repeat": {
+                "input": {
+                  "name": "repeat"
+                }
+              }
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 3000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "shop/read",
+            "stepId": "example.shop.read_receipt",
+            "arguments": {},
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 3000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "shop/assert-accepted",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "shop/sell",
+                  "scope": "currentCase",
+                  "path": "/accepted"
+                }
+              },
+              "expected": {
+                "input": {
+                  "name": "expectedAccepted"
+                }
+              }
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 3000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "shop/assert-stock",
+            "stepId": "upilot.assert_output.integer",
+            "arguments": {
+              "op": "eq"
+            },
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "shop/read",
+                  "scope": "currentCase",
+                  "path": "/stock"
+                }
+              },
+              "expected": {
+                "input": {
+                  "name": "expectedStock"
+                }
+              }
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 3000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "shop/assert-coins",
+            "stepId": "upilot.assert_output.integer",
+            "arguments": {
+              "op": "eq"
+            },
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "shop/read",
+                  "scope": "currentCase",
+                  "path": "/coins"
+                }
+              },
+              "expected": {
+                "input": {
+                  "name": "expectedCoins"
+                }
+              }
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 3000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "shop/assert-count",
+            "stepId": "upilot.assert_output.integer",
+            "arguments": {
+              "op": "eq"
+            },
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "shop/read",
+                  "scope": "currentCase",
+                  "path": "/count"
+                }
+              },
+              "expected": {
+                "input": {
+                  "name": "expectedCount"
+                }
+              }
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 3000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "shop/assert-revenue",
+            "stepId": "upilot.assert_output.integer",
+            "arguments": {
+              "op": "eq"
+            },
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "shop/read",
+                  "scope": "currentCase",
+                  "path": "/revenue"
+                }
+              },
+              "expected": {
+                "input": {
+                  "name": "expectedRevenue"
+                }
+              }
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 3000
+          }
+        ]
+      }
+    }
+  ],
+  "suite": {
+    "group": "商店回归",
+    "items": [
+      {
+        "selectionId": "shop/normal",
+        "caseId": "shop/sale",
+        "subtitle": "正常出售",
+        "tier": 2000,
+        "inputs": {}
+      },
+      {
+        "selectionId": "shop/low-stock",
+        "caseId": "shop/sale",
+        "subtitle": "库存不足",
+        "tier": 1000,
+        "inputs": {
+          "stock": 2,
+          "expectedStock": 2,
+          "expectedCoins": 100,
+          "expectedCount": 0,
+          "expectedRevenue": 0,
+          "expectedAccepted": false
+        }
+      },
+      {
+        "selectionId": "shop/duplicate",
+        "caseId": "shop/sale",
+        "subtitle": "重复订单",
+        "tier": 1000,
+        "inputs": {
+          "repeat": true
+        }
+      },
+      {
+        "selectionId": "shop/missing-credit",
+        "caseId": "shop/sale",
+        "subtitle": "故障注入：金币未入账",
+        "tier": 1,
+        "inputs": {
+          "skipCredit": true
+        }
+      }
+    ]
+  }
+}

@@ -12,6 +12,27 @@ tags:
 
 # 200 个 Image 会有多少次绘制？用 UPilot 和 Frame Debugger 检查合批
 
+<!-- series-nav:start -->
+
+> **UPilot 工程实践 · 第三卷**　**可观测性与工程诊断**
+>
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+>
+> 沿对象、CPU、渲染、资源、内存和画面分别取证。
+>
+> - [11　UI 属性与调用追踪](UPilot-ui-tracer.md) · 找出属性变化来源
+> - [12　Profiler 与性能采集](UPilot-profiler.md) · 对照工作量与采样
+> - **13　Frame Debugger 与渲染诊断 · 解释绘制变化（当前篇）**
+> - [14　AssetProbe 资源审计](UPilot-assetprobe.md) · 确认精确引用
+> - [15　Memory Explorer 内存分析](UPilot-memory-explorer.md) · 区分引用与持有
+> - [16　视觉验证与基线管理](UPilot-visual-regression.md) · 比较截图并定位差异
+>
+> **阅读建议**　先确定需要哪种证据。调用看 **11**，性能看 **12 → 13**，资源与内存看 **14 → 15**，视觉比较看 **16**。
+>
+> [上一篇](UPilot-profiler.md) · [下一篇](UPilot-assetprobe.md) · [下载示例工程](files/upilot-engineering.zip)
+
+<!-- series-nav:end -->
+
 如果界面上有 200 个方向箭头，把 200 个 Image 合成一张 Mesh，能省多少次绘制？
 
 我翻出 UPilot 在 Unity 2022.3 里采的三组 Frame Debugger 记录。最让我感兴趣的是前两组。一个用 200 个 Image，一个自己生成整张网格，两个窗口的截图居然一模一样。
@@ -75,8 +96,10 @@ C 组分了三页才读完。三组都只取了最后一条匹配事件的详细
 
 如果实际项目里 A 组就出现了几十条事件，我会先在相邻两条的详情里比较纹理、材质和裁剪状态，再看它们之间是否插入了必须保持顺序的透明图形。先找出第一处分开的地方，改一个条件后回到同一个镜头复查。
 
-换成场景里的大量相同模型，还可以用 [Rendering Diagnostics 示例](https://github.com/codingriver/upilot/blob/v0.3.78/Samples~/RenderingDiagnostics/README.md) 对照普通渲染、静态合批和实例化。示例的每组工作量是 100 个三角形，预热 60 帧，采集 300 帧，重复三轮。那是另一套实验，先检查当前渲染管线能否提供指定计数器。耗时变化可以参考[上一篇的逐帧采集方法](UPilot-profiler.md)。
+换成场景里的大量相同模型，还可以用 [Rendering Diagnostics 示例](https://github.com/codingriver/upilot/blob/v0.3.78/Samples~/RenderingDiagnostics/README.md) 对照普通渲染、静态合批和实例化。示例的每组工作量是 100 个三角形，预热 60 帧，采集 300 帧，重复三轮。那是另一套实验，先检查当前渲染管线能否提供指定计数器。耗时变化可以参考[Profiler 的逐帧采集方法](UPilot-profiler.md)。
 
----
+## 当前开发版导读
 
-[上一篇 · Profiler 性能分析](UPilot-profiler.md) · [UPilot 系列 7/12](UPilot-introduction.md#upilot-series) · [下一篇 · Sprite 引用替换](UPilot-assetprobe.md)
+本地标签后的源码增加了 Frame Debugger MCP 工具。版本判断看当前工具目录、模块开关和渲染能力。隔离实验依次固定场景工作量、预热、帧数、轮数，表格同时给出管线和可用计数器。每轮读原始测量后再比较，缺少计数器时保留缺失状态。
+
+> **Agent 规则模板**　先核对当前管线与可用指标，再记录帧事件、计数范围和渲染耗时。

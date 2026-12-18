@@ -38,6 +38,12 @@ tags:
 - 新卷在 `volumes` 追加卷名、简介、阅读建议和篇目。配置 `download` 时提供包含前卷实验的累积包，总目录自动选用最后一份已配置的工程包。公共技能合集由 `intro.skills` 指定。
 - 运行 `python scripts/generate_readme.py --target all` 同步。仅更新篇首目录可用 `--target series`。首次生成时脚本在文章开头插入引用块，后续仅替换 `series-nav:start` 与 `series-nav:end` 之间的内容。请修改系列配置，避免直接编辑生成区。用 `python scripts/generate_readme.py --check` 检查生成结果。
 
+## UPilot 工程实践系列
+
+- 在 [UPilot 系列配置](../../../site/upilot-series.json) 按卷显式登记篇号、文件名、短标题和学习目标。保留已发布文章的标题、日期、文件名和稳定锚点。篇号由配置决定。
+- 00 篇为完整目录，其他篇首引用包含总目录入口、本卷目录、当前篇、前后篇和示例工程。与 AI Agent 工程实践共用目录生成命令。
+- 教学工程源码位于 `examples/upilot-engineering`。发布图片、视频及报告前核对目标 Unity 工程、源码或部署基线、实际运行范围和脱敏内容。运行中需要捕获时优先使用对应 UPilot 工具。
+
 ## 章节层级与编号
 
 新写或整体重排的中文技术长文默认采用下面的格式。短篇笔记可直接使用主题标题。用户指定章节样式时按指定格式写。

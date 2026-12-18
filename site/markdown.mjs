@@ -15,12 +15,10 @@ export function blogMarkdown({ documents, assets }) {
     const source = relative(docsDir, file.path).replaceAll('\\', '/');
     if (!documents.has(source)) return;
 
-    if (source.startsWith('ai-programming/')) {
-      const marker = tree.children.findIndex((node) => node.type === 'html' && node.value === '<!-- series-nav:start -->');
-      const nav = tree.children[marker + 1];
-      if (marker !== -1 && nav?.type === 'blockquote') {
-        nav.data = { hProperties: { className: ['blog-series-nav'], 'data-pagefind-ignore': '' } };
-      }
+    const seriesMarker = tree.children.findIndex((node) => node.type === 'html' && node.value === '<!-- series-nav:start -->');
+    const seriesNavigation = seriesMarker >= 0 ? tree.children[seriesMarker + 1] : undefined;
+    if (seriesNavigation?.type === 'blockquote') {
+      seriesNavigation.data = { hProperties: { className: ['blog-series-nav'], 'data-pagefind-ignore': '' } };
     }
     if (source === 'index.md') {
       const marker = tree.children.findIndex((node) => node.type === 'html' && node.value === '<!-- home-articles:start -->');

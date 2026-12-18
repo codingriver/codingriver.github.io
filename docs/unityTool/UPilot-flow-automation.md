@@ -12,6 +12,24 @@ tags:
 
 # Unity 自动化测试实战：使用 YAML 编写 UPilot Flow 测试
 
+<!-- series-nav:start -->
+
+> **UPilot 工程实践 · 第四卷**　**Flow 自动化测试框架设计**
+>
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+>
+> 从来源与目录走到唯一执行器，理解用例、测试项、预算和清理。
+>
+> - **17　Flow 入门与 YAML 示例 · 导入并验证来源（当前篇）**
+> - [18　Flow 编译器与执行器](UPilot-flow-internals.md) · 跟踪计划和运行身份
+> - [19　Flow 编排和测试模型](UPilot-flow-orchestration.md) · 组织 Case 与 Suite
+>
+> **阅读建议**　先跑通 **17**，需要读内部执行转 **18**，编写套件前读 **19**。
+>
+> [上一篇](UPilot-visual-regression.md) · [下一篇](UPilot-flow-internals.md) · [下载示例工程](files/upilot-engineering.zip)
+
+<!-- series-nav:end -->
+
 登录框里填了 bob，点 Login，下面出现 `Welcome bob`。这条测试却失败了。
 
 ![UPilot 截取的 UI Toolkit 示例窗口，用户名是 bob，Login 按钮下显示 Welcome bob](image/UPilot-flow-automation/bob.png)
@@ -20,7 +38,7 @@ tags:
 
 ## 壹、 先准备一个真的可以点的窗口
 
-用 Unity 6.3 或更高版本，安装 [UPilot](UPilot-introduction.md)，启用 Flow 和所需的 UI Toolkit 编辑器自动化能力。去 [UPilotFlow 示例目录](https://github.com/codingriver/upilot/tree/v0.3.78/Samples~/UPilotFlow) 取这几份文件。
+用 Unity 6.3 或更高版本，安装 [UPilot](UPilot-introduction.md)。基础 Flow 和普通 UI Toolkit 编辑器自动化内置，官方驱动和对应依赖按实际样例核对。去 [UPilotFlow 示例目录](https://github.com/codingriver/upilot/tree/v0.3.78/Samples~/UPilotFlow) 取这几份文件。
 
 1. 把 `Editor` 目录整体复制到 `Assets/FlowDemo/Editor`，保留里面的 asmdef。它有 `UNITY_6000_3_OR_NEWER` 约束。
 2. 将 [02-data-driven-csv.flow.yaml](https://github.com/codingriver/upilot/blob/v0.3.78/Samples~/UPilotFlow/Yaml/02-data-driven-csv.flow.yaml) 和 [users.csv](https://github.com/codingriver/upilot/blob/v0.3.78/Samples~/UPilotFlow/Yaml/users.csv) 放进同一个 `Assets/FlowDemo/Cases` 目录。
@@ -70,6 +88,8 @@ steps:
     expected: "{{ expected }}"
 ```
 
+这里的 `type_text_fast` 直接给字段赋值，逐键或输入法覆盖需要单独设计。
+
 `#username-input` 对应 UI Toolkit 元素的 `name`。引号要保留，YAML 会把空格后面没有引号包围的 `#` 当成注释开头。最后一个动作检查“包含”，如果产品要求文案精确一致，还要覆盖多余前后缀的情况。
 
 ![UPilot 在执行表单步骤时高亮 Username 输入框，欢迎语还停在 Idle](image/UPilot-flow-automation/login.png)
@@ -112,6 +132,8 @@ bob,123456,Welcome alice
 
 下一次要给这个例子加一行，我会先试空密码，预期写 `Missing credentials`。这样可以覆盖窗口的另一个判断分支。想看一行 CSV 怎么变成一条用例，可以接着读 [Flow 执行器源码](UPilot-flow-internals.md)。
 
----
+## 当前开发版导读
 
-[上一篇 · MCP 调用链](UPilot-mcp-architecture.md) · [UPilot 系列 5/12](UPilot-introduction.md#upilot-series) · [下一篇 · Profiler 性能分析](UPilot-profiler.md)
+新增流程优先选择原生 JSON FlowPlan v2，YAML 在已有团队工作流中仍可复用。简洁动作 YAML 和结构化计划使用对应的导入入口。编译目录会显示当前可用的 Step 和 Provider；公开示例目录的宿主与共享验收工程的测试夹具有各自依赖。
+
+> **Agent 规则模板**　先校验明确来源和选中测试项。保留失败动作、清理与产物，按源码版本说明所需宿主。

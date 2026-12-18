@@ -1,0 +1,240 @@
+{
+  "title": "UPilot 工程实践",
+  "directory": "unityTool",
+  "intro": {
+    "file": "UPilot-engineering.md",
+    "title": "框架与能力导论",
+    "goal": "选择阅读和实验路线",
+    "summary": "从 Unity MCP、主线程调度和工具能力，到 Flow 执行器、项目扩展及端到端回归。"
+  },
+  "volumes": [
+    {
+      "title": "第一卷　框架架构与设计原理",
+      "summary": "从系统分层走到真实请求，理解工程身份、主线程和任务归属。",
+      "reading": "先读 **01 → 03**。排查就绪与重连看 **04**，设计工具的执行边界看 **05**。",
+      "download": "files/upilot-engineering.zip",
+      "chapters": [
+        {
+          "number": "01",
+          "file": "UPilot-architecture.md",
+          "title": "UPilot 架构设计",
+          "goal": "读懂框架分层"
+        },
+        {
+          "number": "02",
+          "file": "UPilot-introduction.md",
+          "title": "安装、配置与 Agent 集成",
+          "goal": "接通并核对工程"
+        },
+        {
+          "number": "03",
+          "file": "UPilot-mcp-architecture.md",
+          "title": "Unity MCP 调用架构",
+          "goal": "追踪跨端请求"
+        },
+        {
+          "number": "04",
+          "file": "UPilot-domain-reload.md",
+          "title": "生命周期与异步调度",
+          "goal": "定位重载和等待"
+        },
+        {
+          "number": "05",
+          "file": "UPilot-reliable-execution.md",
+          "title": "可靠执行与任务所有权",
+          "goal": "判断任务与结果"
+        }
+      ]
+    },
+    {
+      "title": "第二卷　Unity 工程自动化能力",
+      "summary": "按日常开发任务选择编辑器能力，理解写入、回读和输入的边界。",
+      "reading": "工程巡检读 **06**，代码交付读 **07**，动态调试看 **08**，UI 工程读 **09 → 10**。",
+      "download": "files/upilot-engineering.zip",
+      "chapters": [
+        {
+          "number": "06",
+          "file": "UPilot-project-analysis.md",
+          "title": "工程分析与编辑",
+          "goal": "从工程清单定位依赖"
+        },
+        {
+          "number": "07",
+          "file": "UPilot-ai-programming.md",
+          "title": "Unity AI 编程与验证",
+          "goal": "关联编译与测试结果"
+        },
+        {
+          "number": "08",
+          "file": "UPilot-dynamic-execution.md",
+          "title": "动态执行与工程调试",
+          "goal": "选择反射或临时诊断"
+        },
+        {
+          "number": "09",
+          "file": "UPilot-ugui-layout.md",
+          "title": "UGUI 布局与 Prefab 编辑",
+          "goal": "核对预览、保存和回读"
+        },
+        {
+          "number": "10",
+          "file": "UPilot-ui-architecture.md",
+          "title": "Unity UI 自动化架构",
+          "goal": "匹配控件、驱动与焦点"
+        }
+      ]
+    },
+    {
+      "title": "第三卷　可观测性与工程诊断",
+      "summary": "沿对象、CPU、渲染、资源、内存和画面分别取证。",
+      "reading": "先确定需要哪种证据。调用看 **11**，性能看 **12 → 13**，资源与内存看 **14 → 15**，视觉比较看 **16**。",
+      "download": "files/upilot-engineering.zip",
+      "chapters": [
+        {
+          "number": "11",
+          "file": "UPilot-ui-tracer.md",
+          "title": "UI 属性与调用追踪",
+          "goal": "找出属性变化来源"
+        },
+        {
+          "number": "12",
+          "file": "UPilot-profiler.md",
+          "title": "Profiler 与性能采集",
+          "goal": "对照工作量与采样"
+        },
+        {
+          "number": "13",
+          "file": "UPilot-frame-debugger.md",
+          "title": "Frame Debugger 与渲染诊断",
+          "goal": "解释绘制变化"
+        },
+        {
+          "number": "14",
+          "file": "UPilot-assetprobe.md",
+          "title": "AssetProbe 资源审计",
+          "goal": "确认精确引用"
+        },
+        {
+          "number": "15",
+          "file": "UPilot-memory-explorer.md",
+          "title": "Memory Explorer 内存分析",
+          "goal": "区分引用与持有"
+        },
+        {
+          "number": "16",
+          "file": "UPilot-visual-regression.md",
+          "title": "视觉验证与基线管理",
+          "goal": "比较截图并定位差异"
+        }
+      ]
+    },
+    {
+      "title": "第四卷　Flow 自动化测试框架设计",
+      "summary": "从来源与目录走到唯一执行器，理解用例、测试项、预算和清理。",
+      "reading": "先跑通 **17**，需要读内部执行转 **18**，编写套件前读 **19**。",
+      "download": "files/upilot-engineering.zip",
+      "chapters": [
+        {
+          "number": "17",
+          "file": "UPilot-flow-automation.md",
+          "title": "Flow 入门与 YAML 示例",
+          "goal": "导入并验证来源"
+        },
+        {
+          "number": "18",
+          "file": "UPilot-flow-internals.md",
+          "title": "Flow 编译器与执行器",
+          "goal": "跟踪计划和运行身份"
+        },
+        {
+          "number": "19",
+          "file": "UPilot-flow-orchestration.md",
+          "title": "Flow 编排和测试模型",
+          "goal": "组织 Case 与 Suite"
+        }
+      ]
+    },
+    {
+      "title": "第五卷　框架扩展与二次开发",
+      "summary": "在项目中实现 Step、Provider 和资源动作，再沿双端源码实现命名工具与插件。",
+      "reading": "项目扩展从 **20 → 22** 开始。Python 与 Unity 双端工具在 **23**，可选插件集成在 **24**。",
+      "download": "files/upilot-engineering.zip",
+      "chapters": [
+        {
+          "number": "20",
+          "file": "UPilot-custom-step.md",
+          "title": "自定义 Flow Step",
+          "goal": "声明参数与业务证据"
+        },
+        {
+          "number": "21",
+          "file": "UPilot-monohook.md",
+          "title": "MonoHook 与 Tracer Provider",
+          "goal": "验证追踪前后语义"
+        },
+        {
+          "number": "22",
+          "file": "UPilot-assetprobe-extension.md",
+          "title": "扩展 AssetProbe",
+          "goal": "注册项目的资源操作"
+        },
+        {
+          "number": "23",
+          "file": "UPilot-custom-mcp-tool.md",
+          "title": "开发 Unity MCP 工具",
+          "goal": "贯通注册与 Unity 执行"
+        },
+        {
+          "number": "24",
+          "file": "UPilot-plugin-architecture.md",
+          "title": "插件架构与生命周期",
+          "goal": "隔离依赖和清理资源"
+        }
+      ]
+    },
+    {
+      "title": "第六卷　Flow 测试套件与综合工程实战",
+      "summary": "从 UPilot 现有套件读起，在同一商店工程完成编写、UI 回归与 CI。",
+      "reading": "按 **25 → 30** 依次完成。只想验证现有套件时读 **25、27、28**。",
+      "download": "files/upilot-engineering.zip",
+      "chapters": [
+        {
+          "number": "25",
+          "file": "UPilot-runner-practice.md",
+          "title": "Flow Runner 与现有回归",
+          "goal": "扫描、选择、运行和读报告"
+        },
+        {
+          "number": "26",
+          "file": "UPilot-suite-practice.md",
+          "title": "从 Case 到业务回归套件",
+          "goal": "用数据组织复用和反例"
+        },
+        {
+          "number": "27",
+          "file": "UPilot-runtime-ui-practice.md",
+          "title": "uGUI 与 UI Toolkit 运行时回归",
+          "goal": "验证手势和商店结果"
+        },
+        {
+          "number": "28",
+          "file": "UPilot-editor-ui-practice.md",
+          "title": "UI Toolkit 与 IMGUI 编辑器回归",
+          "goal": "验证窗口输入和保存"
+        },
+        {
+          "number": "29",
+          "file": "UPilot-shop-practice.md",
+          "title": "背包和商店综合交付",
+          "goal": "复现并定位业务缺陷"
+        },
+        {
+          "number": "30",
+          "file": "UPilot-flow-ci.md",
+          "title": "Flow CI 与工程交付",
+          "goal": "保留报告和续查原任务"
+        }
+      ]
+    }
+  ]
+}

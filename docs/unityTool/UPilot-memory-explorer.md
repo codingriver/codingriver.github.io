@@ -12,6 +12,27 @@ tags:
 
 # Unity 内存排查实战：用 UPilot Memory Explorer 追踪谁还持有资源
 
+<!-- series-nav:start -->
+
+> **UPilot 工程实践 · 第三卷**　**可观测性与工程诊断**
+>
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+>
+> 沿对象、CPU、渲染、资源、内存和画面分别取证。
+>
+> - [11　UI 属性与调用追踪](UPilot-ui-tracer.md) · 找出属性变化来源
+> - [12　Profiler 与性能采集](UPilot-profiler.md) · 对照工作量与采样
+> - [13　Frame Debugger 与渲染诊断](UPilot-frame-debugger.md) · 解释绘制变化
+> - [14　AssetProbe 资源审计](UPilot-assetprobe.md) · 确认精确引用
+> - **15　Memory Explorer 内存分析 · 区分引用与持有（当前篇）**
+> - [16　视觉验证与基线管理](UPilot-visual-regression.md) · 比较截图并定位差异
+>
+> **阅读建议**　先确定需要哪种证据。调用看 **11**，性能看 **12 → 13**，资源与内存看 **14 → 15**，视觉比较看 **16**。
+>
+> [上一篇](UPilot-assetprobe.md) · [下一篇](UPilot-visual-regression.md) · [下载示例工程](files/upilot-engineering.zip)
+
+<!-- series-nav:end -->
+
 背包界面打开一次，内存涨了。关掉后没有完全降下来，再打开又涨了一点。该先查图集，还是查背包脚本里的事件订阅？
 
 我会先把最容易回答的问题拿出来。**每次关闭背包以后，上一轮的背包对象还剩几个？** 如果连这一点都没弄清楚，只盯着进程占用，很难区分缓存、分配器保留的空间和依然可达的对象。
@@ -119,6 +140,8 @@ public void Close()
 
 [分析器的边界](https://github.com/codingriver/upilot/blob/v0.3.78/Editor/MemoryExplorer/README.md) 值得单独看。部分嵌套值类型引用可能缺失，根搜索只返回有界的最短路径子集。没搜到路径，不能证明对象不可达。发现两份内容相同的纹理，也不能直接把其中一份的大小算进“可节省内存”。最后仍要回到持有代码，做一次能够重复的改动和复测。
 
----
+## 当前开发版导读
 
-[上一篇 · Sprite 引用替换](UPilot-assetprobe.md) · [UPilot 系列 9/12](UPilot-introduction.md#upilot-series) · [下一篇 · Domain Reload 与超时](UPilot-domain-reload.md)
+对商店关窗后仍在内存中的图标，先通过 AssetProbe 确认序列化引用，再用已有调用事件追踪谁加载了它。快照用于调查当前持有链。对照改动前后同样的场景和采集边界，注明快照类型、实际覆盖和未检查的对象。
+
+> **Agent 规则模板**　用可比较的快照检查对象、持有引用和搜索覆盖，分开报告运行时证据与静态引用。

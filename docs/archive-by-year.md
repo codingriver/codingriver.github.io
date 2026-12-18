@@ -11,9 +11,9 @@ next: false
 
 [按栏目](all-articles.md) · **按年份**
 
-共 257 篇文章。
+共 276 篇文章。
 
-- [2026（41 篇）](#2026)
+- [2026（60 篇）](#2026)
 - [2025（3 篇）](#2025)
 - [2024（8 篇）](#2024)
 - [2023（7 篇）](#2023)
@@ -23,6 +23,25 @@ next: false
 
 ## 2026
 
+- [UPilot 架构设计：Unity AI 自动化的运行边界](unityTool/UPilot-architecture.md)
+- [资源工具扩展：把项目校验接入 AssetProbe](unityTool/UPilot-assetprobe-extension.md)
+- [开发一个 Unity MCP 工具：从注册到主线程回读](unityTool/UPilot-custom-mcp-tool.md)
+- [自定义 Flow Step：把业务契约接入执行器](unityTool/UPilot-custom-step.md)
+- [动态执行与工程调试：Reflection、C# Eval 与临时模块](unityTool/UPilot-dynamic-execution.md)
+- [编辑器自动化实战：UI Toolkit 与 IMGUI 工具回归](unityTool/UPilot-editor-ui-practice.md)
+- [UPilot：Unity AI 自动化框架设计与工程实践](unityTool/UPilot-engineering.md)
+- [Flow CI 与工程交付：从原任务到可信报告](unityTool/UPilot-flow-ci.md)
+- [Flow 自动化编排：用例、套件与执行生命周期](unityTool/UPilot-flow-orchestration.md)
+- [UPilot 插件架构：程序集隔离与生命周期管理](unityTool/UPilot-plugin-architecture.md)
+- [Unity 工程分析与编辑：场景、资源和依赖](unityTool/UPilot-project-analysis.md)
+- [可靠执行架构：任务身份、权限与恢复](unityTool/UPilot-reliable-execution.md)
+- [Flow Runner 实战：运行并读懂 UPilot 现有测试套件](unityTool/UPilot-runner-practice.md)
+- [游戏 UI 自动化实战：uGUI 与 UI Toolkit 运行时回归](unityTool/UPilot-runtime-ui-practice.md)
+- [从需求到交付：用 UPilot 验收背包与商店](unityTool/UPilot-shop-practice.md)
+- [测试套件工程化：从单个 Case 到可复用回归](unityTool/UPilot-suite-practice.md)
+- [Unity UI 工程自动化：UGUI 布局与 Prefab 编辑](unityTool/UPilot-ugui-layout.md)
+- [Unity UI 自动化架构：控件定位、输入与焦点](unityTool/UPilot-ui-architecture.md)
+- [视觉验证体系：截图、基线与差异分析](unityTool/UPilot-visual-regression.md)
 - [AI Agent 工程实践：面向复杂软件系统的智能开发架构](ai-programming/00-agent-engineering.md)
 - [软件变更治理：Agent 的决策边界、设计约束与缺陷管理](ai-programming/06-change-governance.md)
 - [需求记忆架构：从决策溯源到功能知识的持续维护](ai-programming/07-requirement-memory.md)

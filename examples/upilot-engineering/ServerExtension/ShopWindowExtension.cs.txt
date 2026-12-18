@@ -1,0 +1,76 @@
+using System;
+using UnityEditor;
+using UnityEngine;
+
+namespace CodingRiver.UPilot
+{
+    // Example for a dedicated UPilot source checkout, under Editor/Core/Plugins.
+    [InitializeOnLoad]
+    internal sealed class ShopWindowExtension : IUPilotEditorExtension
+    {
+        internal const string EnabledKey = "UPilot.Lessons.ShopDiagnostics";
+        private const string Menu = "UPilot Lessons/Toggle Shop diagnostics";
+        private static readonly IDisposable Registration;
+        private static readonly ShopWindowExtension Module = new ShopWindowExtension();
+        private EditorWindow window;
+        private bool enabled;
+
+        static ShopWindowExtension()
+        {
+            if (AssetDatabase.IsAssetImportWorkerProcess()) return;
+            Registration = UPilotEditorExtensions.Register(Module);
+            AssemblyReloadEvents.beforeAssemblyReload += Dispose;
+            EditorApplication.quitting += Dispose;
+        }
+
+        public string Id => "lesson-shop-diagnostics";
+
+        public EditorExtensionSnapshot Observe() => new EditorExtensionSnapshot(
+            Id, true, true, enabled, false, window != null, false,
+            statusText: enabled ? "Enabled" : "Disabled");
+
+        public void SetEnabled(bool value)
+        {
+            enabled = value;
+            if (!enabled) Shutdown();
+        }
+
+        public void Open()
+        {
+            if (!enabled) return;
+            if (window == null)
+            {
+                window = ScriptableObject.CreateInstance<ShopDiagnosticsWindow>();
+                window.titleContent = new GUIContent("Shop Diagnostics");
+                window.ShowUtility();
+            }
+            window.Focus();
+        }
+
+        public void Shutdown()
+        {
+            if (window != null) window.Close();
+            window = null;
+        }
+
+        [MenuItem(Menu)]
+        private static void Toggle()
+        {
+            bool next = !EditorPrefs.GetBool(EnabledKey, false);
+            EditorPrefs.SetBool(EnabledKey, next);
+            UPilotEditorExtensions.ApplySavedPreferences(UPilotUserPreferences.Current);
+            if (next) UPilotEditorExtensions.Open(Module.Id);
+        }
+
+        private static void Dispose() => Registration?.Dispose();
+    }
+
+    internal sealed class ShopDiagnosticsWindow : EditorWindow
+    {
+        private void OnGUI()
+        {
+            EditorGUILayout.LabelField("Shop Diagnostics", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("This window is owned by the tutorial extension.");
+        }
+    }
+}

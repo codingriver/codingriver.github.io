@@ -50,7 +50,7 @@ jobs:
         id: check_changes
         run: |
           git add -- README.md docs/all-articles.md docs/archive-by-year.md docs/index.md \
-            ':(glob)docs/ai-programming/[0-9][0-9]-*.md'
+            ':(glob)docs/ai-programming/[0-9][0-9]-*.md' ':(glob)docs/unityTool/UPilot-*.md'
           if git diff --cached --quiet; then
             echo "changed=false" >> $GITHUB_OUTPUT
           else

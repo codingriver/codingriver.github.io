@@ -404,7 +404,7 @@ def main():
         try:
             outputs.update(render_series(chain.from_iterable(articles.values())))
         except (OSError, ValueError, KeyError, TypeError) as error:
-            raise SystemExit(f'site/agent-series.json: {error}') from error
+            raise SystemExit(str(error)) from error
 
     stale = []
     for path, expected in outputs.items():

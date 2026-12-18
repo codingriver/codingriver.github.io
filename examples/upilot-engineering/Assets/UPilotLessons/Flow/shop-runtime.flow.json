@@ -1,0 +1,351 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "runtime-shop",
+  "subtitle": "运行时商店 UI 回归",
+  "budget": {
+    "totalMs": 1800000
+  },
+  "requirements": {
+    "editorModes": [
+      "EditMode"
+    ],
+    "requiresReady": true
+  },
+  "caseDefinitions": [
+    {
+      "caseId": "ugui/runtime",
+      "subtitle": "uGUI 商店",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "ugui/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "ugui/scene",
+            "stepId": "upilot.open_scene",
+            "arguments": {
+              "scenePath": "Assets/UPilotLessons/DemoScenes/ShopUgui.unity"
+            },
+            "timeoutMs": 120000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ugui/play",
+            "stepId": "upilot.enter_play_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ugui/list",
+            "stepId": "upilot.runtime_ui_wait",
+            "arguments": {
+              "backend": "ugui",
+              "target": {
+                "scenePath": "Assets/UPilotLessons/DemoScenes/ShopUgui.unity",
+                "hierarchy": [
+                  "ShopCanvas",
+                  "ShopList"
+                ]
+              },
+              "condition": "exists"
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ugui/locate",
+            "stepId": "upilot.runtime_ui_scroll_to",
+            "arguments": {
+              "backend": "ugui",
+              "target": {
+                "scenePath": "Assets/UPilotLessons/DemoScenes/ShopUgui.unity",
+                "hierarchy": [
+                  "ShopCanvas",
+                  "ShopList"
+                ]
+              },
+              "mode": "item",
+              "alignment": "center",
+              "itemTarget": {
+                "scenePath": "Assets/UPilotLessons/DemoScenes/ShopUgui.unity",
+                "hierarchy": [
+                  "ShopCanvas",
+                  "ShopList",
+                  "Viewport",
+                  "Content",
+                  "Goods30"
+                ]
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ugui/ready",
+            "stepId": "upilot.runtime_ui_wait",
+            "arguments": {
+              "backend": "ugui",
+              "target": {
+                "scenePath": "Assets/UPilotLessons/DemoScenes/ShopUgui.unity",
+                "hierarchy": [
+                  "ShopCanvas",
+                  "ShopList",
+                  "Viewport",
+                  "Content",
+                  "Goods30"
+                ]
+              },
+              "condition": "interactable"
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ugui/sell",
+            "stepId": "upilot.runtime_ui_click",
+            "arguments": {
+              "backend": "ugui",
+              "target": {
+                "scenePath": "Assets/UPilotLessons/DemoScenes/ShopUgui.unity",
+                "hierarchy": [
+                  "ShopCanvas",
+                  "ShopList",
+                  "Viewport",
+                  "Content",
+                  "Goods30"
+                ]
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ugui/receipt",
+            "stepId": "upilot.runtime_ui_wait",
+            "arguments": {
+              "backend": "ugui",
+              "target": {
+                "scenePath": "Assets/UPilotLessons/DemoScenes/ShopUgui.unity",
+                "hierarchy": [
+                  "ShopCanvas",
+                  "receipt"
+                ]
+              },
+              "condition": "text",
+              "op": "eq",
+              "expected": "Stock 7 · Coins 112 · Receipts 1"
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ugui/screenshot",
+            "stepId": "upilot.fast_capture",
+            "arguments": {
+              "Targets": [
+                {
+                  "Kind": "gameView",
+                  "Width": 960,
+                  "Height": 540
+                }
+              ]
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "ugui/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "ugui/edit",
+            "stepId": "upilot.enter_edit_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "toolkit/runtime",
+      "subtitle": "UI Toolkit 商店",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "toolkit/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "toolkit/scene",
+            "stepId": "upilot.open_scene",
+            "arguments": {
+              "scenePath": "Assets/UPilotLessons/DemoScenes/ShopToolkit.unity"
+            },
+            "timeoutMs": 120000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "toolkit/play",
+            "stepId": "upilot.enter_play_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "toolkit/list",
+            "stepId": "upilot.runtime_ui_wait",
+            "arguments": {
+              "backend": "uitoolkit",
+              "target": {
+                "scenePath": "Assets/UPilotLessons/DemoScenes/ShopToolkit.unity",
+                "hierarchy": [
+                  "ShopUIDocument"
+                ]
+              },
+              "elementName": "ShopList",
+              "condition": "exists"
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "toolkit/locate",
+            "stepId": "upilot.runtime_ui_scroll_to",
+            "arguments": {
+              "backend": "uitoolkit",
+              "target": {
+                "scenePath": "Assets/UPilotLessons/DemoScenes/ShopToolkit.unity",
+                "hierarchy": [
+                  "ShopUIDocument"
+                ]
+              },
+              "elementName": "ShopList",
+              "mode": "item",
+              "alignment": "center",
+              "itemElementName": "Goods30"
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "toolkit/ready",
+            "stepId": "upilot.runtime_ui_wait",
+            "arguments": {
+              "backend": "uitoolkit",
+              "target": {
+                "scenePath": "Assets/UPilotLessons/DemoScenes/ShopToolkit.unity",
+                "hierarchy": [
+                  "ShopUIDocument"
+                ]
+              },
+              "elementName": "Goods30",
+              "condition": "interactable"
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "toolkit/sell",
+            "stepId": "upilot.runtime_ui_click",
+            "arguments": {
+              "backend": "uitoolkit",
+              "target": {
+                "scenePath": "Assets/UPilotLessons/DemoScenes/ShopToolkit.unity",
+                "hierarchy": [
+                  "ShopUIDocument"
+                ]
+              },
+              "elementName": "Goods30"
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "toolkit/receipt",
+            "stepId": "upilot.runtime_ui_wait",
+            "arguments": {
+              "backend": "uitoolkit",
+              "target": {
+                "scenePath": "Assets/UPilotLessons/DemoScenes/ShopToolkit.unity",
+                "hierarchy": [
+                  "ShopUIDocument"
+                ]
+              },
+              "elementName": "receipt",
+              "condition": "text",
+              "op": "eq",
+              "expected": "Stock 7 · Coins 112 · Receipts 1"
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "toolkit/screenshot",
+            "stepId": "upilot.fast_capture",
+            "arguments": {
+              "Targets": [
+                {
+                  "Kind": "gameView",
+                  "Width": 960,
+                  "Height": 540
+                }
+              ]
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "toolkit/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "toolkit/edit",
+            "stepId": "upilot.enter_edit_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      }
+    }
+  ],
+  "suite": {
+    "group": "商店界面",
+    "items": [
+      {
+        "selectionId": "ugui/sale",
+        "caseId": "ugui/runtime",
+        "inputs": {},
+        "tier": 1000
+      },
+      {
+        "selectionId": "toolkit/sale",
+        "caseId": "toolkit/runtime",
+        "inputs": {},
+        "tier": 1000
+      }
+    ]
+  }
+}

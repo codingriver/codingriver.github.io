@@ -1,0 +1,5 @@
+{
+  "name": "UPilotLessons.Shop",
+  "rootNamespace": "UPilotLessons.Shop",
+  "references": ["Unity.ugui"]
+}

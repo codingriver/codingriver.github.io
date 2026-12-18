@@ -12,6 +12,26 @@ tags:
 
 # 从零理解 Unity MCP：AI 是如何控制 Unity Editor 的
 
+<!-- series-nav:start -->
+
+> **UPilot 工程实践 · 第一卷**　**框架架构与设计原理**
+>
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+>
+> 从系统分层走到真实请求，理解工程身份、主线程和任务归属。
+>
+> - [01　UPilot 架构设计](UPilot-architecture.md) · 读懂框架分层
+> - [02　安装、配置与 Agent 集成](UPilot-introduction.md) · 接通并核对工程
+> - **03　Unity MCP 调用架构 · 追踪跨端请求（当前篇）**
+> - [04　生命周期与异步调度](UPilot-domain-reload.md) · 定位重载和等待
+> - [05　可靠执行与任务所有权](UPilot-reliable-execution.md) · 判断任务与结果
+>
+> **阅读建议**　先读 **01 → 03**。排查就绪与重连看 **04**，设计工具的执行边界看 **05**。
+>
+> [上一篇](UPilot-introduction.md) · [下一篇](UPilot-domain-reload.md) · [下载示例工程](files/upilot-engineering.zip)
+
+<!-- series-nav:end -->
+
 场景里明明有一盏 Directional Light，AI 却告诉我灯光数量是 0。
 
 这个现象用 Unity 的默认场景就能复现。给 [UPilot](UPilot-introduction.md) 的 `unity_scene_summary` 传一个参数 `maxNodes=1`。我在 Unity 6.3 里试了一次，工具调用成功，`lights` 果然返回了 0。去掉这个参数，结果又变成了 1。
@@ -20,7 +40,7 @@ tags:
 
 ## 壹、 客户端先知道能调用什么
 
-安装和连接步骤见[第一篇](UPilot-introduction.md)。连接建立后，MCP 客户端通过 `tools/list` 获取工具名、描述和参数结构。模型决定要看场景时，客户端可以发出下面这条 JSON-RPC 请求。这里省去了初始化和 HTTP 会话信息。
+安装和连接步骤见[安装与配置](UPilot-introduction.md)。连接建立后，MCP 客户端通过 `tools/list` 获取工具名、描述和参数结构。模型决定要看场景时，客户端可以发出下面这条 JSON-RPC 请求。这里省去了初始化和 HTTP 会话信息。
 
 ```json
 {
@@ -118,6 +138,8 @@ def describe_lights(data):
 
 调试时可以沿着上面的图逐段缩小范围。工具列表里没有名字，先核对客户端连接和工具注册。能发请求却收不到结果，查内部 ID 对应的分发与主线程执行记录。结果回来但结论奇怪，先看覆盖范围。本文这盏灯，在第三步就找到了。
 
----
+## 当前开发版导读
 
-[上一篇 · 追踪 UI 属性](UPilot-ui-tracer.md) · [UPilot 系列 4/12](UPilot-introduction.md#upilot-series) · [下一篇 · YAML 登录测试](UPilot-flow-automation.md)
+当前能力视图将已注册工具按任务归类，并通过真实工具目录展示。直调从 FastMCP 的公开 handler 进入，代理使用元数据查找已注册的叶操作。两者最终应使用同一业务入口和 schema。关于如何添加只读命令，见 [双端工具开发](UPilot-custom-mcp-tool.md)。
+
+> **Agent 规则模板**　区分公开工具名、内部命令名与请求关联 ID。保留现场查询的预算和覆盖范围。

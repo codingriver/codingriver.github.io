@@ -12,6 +12,27 @@ tags:
 
 # Unity 批量替换 Sprite：用 AssetProbe 找出嵌套 Prefab 里的引用
 
+<!-- series-nav:start -->
+
+> **UPilot 工程实践 · 第三卷**　**可观测性与工程诊断**
+>
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+>
+> 沿对象、CPU、渲染、资源、内存和画面分别取证。
+>
+> - [11　UI 属性与调用追踪](UPilot-ui-tracer.md) · 找出属性变化来源
+> - [12　Profiler 与性能采集](UPilot-profiler.md) · 对照工作量与采样
+> - [13　Frame Debugger 与渲染诊断](UPilot-frame-debugger.md) · 解释绘制变化
+> - **14　AssetProbe 资源审计 · 确认精确引用（当前篇）**
+> - [15　Memory Explorer 内存分析](UPilot-memory-explorer.md) · 区分引用与持有
+> - [16　视觉验证与基线管理](UPilot-visual-regression.md) · 比较截图并定位差异
+>
+> **阅读建议**　先确定需要哪种证据。调用看 **11**，性能看 **12 → 13**，资源与内存看 **14 → 15**，视觉比较看 **16**。
+>
+> [上一篇](UPilot-frame-debugger.md) · [下一篇](UPilot-memory-explorer.md) · [下载示例工程](files/upilot-engineering.zip)
+
+<!-- series-nav:end -->
+
 美术给了一张新的金币图标，要求把旧图标全部换掉。搜索引用后，找到四处 SpriteRenderer，最后 Git 里只改动了一个 Prefab。漏了三处吗？
 
 这次我用 UPilot 的 [Sprite 替换测试](https://github.com/codingriver/upilot/blob/v0.3.78/Tests~/UPilot.Tests/Tests/Editor/AssetProbe/SpriteReplaceServiceTests.cs) 做了个对照。预览里确实有四行，保存计数是 1。重新加载三个 Prefab，四个位置又确实都换对了。
@@ -112,6 +133,8 @@ flowchart TD
 
 这轮结果 **7 通过，0 失败，0 跳过**，测试清理已完成。它们验证的是替换和回读规则。正式工程里还要看 Git 差异和实际界面，尤其留意新图的边距与九宫格设置。引用完全正确，按钮仍可能因为切片参数变化而变形。
 
----
+## 当前开发版导读
 
-[上一篇 · Frame Debugger 合批分析](UPilot-frame-debugger.md) · [UPilot 系列 8/12](UPilot-introduction.md#upilot-series) · [下一篇 · 内存与引用路径](UPilot-memory-explorer.md)
+引用编辑前补一轮覆盖核对。标出依赖查询属于文件级还是序列化字段级，错误或部分扫描保留原因。项目特有规则可以在 [项目动作与字段 Provider](UPilot-assetprobe-extension.md) 中按稳定 ID 扩展。
+
+> **Agent 规则模板**　使用冻结预览确认目标和子资源身份。保存后重新加载并核对受影响字段，保留失败与部分结果。

@@ -12,6 +12,27 @@ tags:
 
 # Unity 到底是谁修改了我的 UI 属性？使用 UPilot Tracer 追踪调用来源
 
+<!-- series-nav:start -->
+
+> **UPilot 工程实践 · 第三卷**　**可观测性与工程诊断**
+>
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+>
+> 沿对象、CPU、渲染、资源、内存和画面分别取证。
+>
+> - **11　UI 属性与调用追踪 · 找出属性变化来源（当前篇）**
+> - [12　Profiler 与性能采集](UPilot-profiler.md) · 对照工作量与采样
+> - [13　Frame Debugger 与渲染诊断](UPilot-frame-debugger.md) · 解释绘制变化
+> - [14　AssetProbe 资源审计](UPilot-assetprobe.md) · 确认精确引用
+> - [15　Memory Explorer 内存分析](UPilot-memory-explorer.md) · 区分引用与持有
+> - [16　视觉验证与基线管理](UPilot-visual-regression.md) · 比较截图并定位差异
+>
+> **阅读建议**　先确定需要哪种证据。调用看 **11**，性能看 **12 → 13**，资源与内存看 **14 → 15**，视觉比较看 **16**。
+>
+> [上一篇](UPilot-ui-architecture.md) · [下一篇](UPilot-profiler.md) · [下载示例工程](files/upilot-engineering.zip)
+
+<!-- series-nav:end -->
+
 背包里给一个格子换了图标。断点停在 `image.sprite = icon`，看见赋值成功。继续跑，图标又变回去了。
 
 项目里搜 `.sprite =` 会找到几十处赋值。对象池复用格子时，同一行代码还可能给几百个 Image 换图。要把范围缩小，我会把问题里的主语换一下。**这一个 Image，最近两次是谁给它写的值？**
@@ -106,6 +127,8 @@ UPilotUiTraceAcceptanceFixture.Change
 
 最后调用 `unity_monohook_tracing_ui_stop`，读回本次会话的 `stopped` 和 `retainedHandleCount=0`，再销毁临时对象。我这次清理后回读到了 `cleaned=true`。要看追踪点怎么接到 setter 上，可以接着读[自定义 Provider 的实现](UPilot-monohook.md)。
 
----
+## 当前开发版导读
 
-[上一篇 · 编译与测试](UPilot-ai-programming.md) · [UPilot 系列 3/12](UPilot-introduction.md#upilot-series) · [下一篇 · MCP 调用链](UPilot-mcp-architecture.md)
+现在 Flow 也可以围绕单个 Case 安装临时探针，按同一会话读调用次数或计时附件。全局 UI 属性事件主要用于定位变化来源。已有追踪事件、单 Case 计数与帧性能采样回答不同问题。实操扩展见 [Provider](UPilot-monohook.md) 和 [Flow 套件](UPilot-suite-practice.md)。
+
+> **Agent 规则模板**　限定点位、原对象和采样时段。记录已观察到的调用及丢弃数量，明确覆盖与卸载。

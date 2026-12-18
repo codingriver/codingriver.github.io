@@ -12,6 +12,24 @@ tags:
 
 # UPilot Flow 源码解析：一份 YAML 如何变成可执行的自动化测试
 
+<!-- series-nav:start -->
+
+> **UPilot 工程实践 · 第四卷**　**Flow 自动化测试框架设计**
+>
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+>
+> 从来源与目录走到唯一执行器，理解用例、测试项、预算和清理。
+>
+> - [17　Flow 入门与 YAML 示例](UPilot-flow-automation.md) · 导入并验证来源
+> - **18　Flow 编译器与执行器 · 跟踪计划和运行身份（当前篇）**
+> - [19　Flow 编排和测试模型](UPilot-flow-orchestration.md) · 组织 Case 与 Suite
+>
+> **阅读建议**　先跑通 **17**，需要读内部执行转 **18**，编写套件前读 **19**。
+>
+> [上一篇](UPilot-flow-automation.md) · [下一篇](UPilot-flow-orchestration.md) · [下载示例工程](files/upilot-engineering.zip)
+
+<!-- series-nav:end -->
+
 [登录测试](UPilot-flow-automation.md)里，YAML 写了 5 个动作，CSV 有两行。按直觉，报告里应该刚好找到 10 条 Step 记录。我打开正常运行的 JSONL，发现每个 Case 都有 6 条。
 
 多出来的两条从哪里来？这次就沿着 Bob 那一行，从文件一直跟到报告。读源码时可以把 [Flow 目录](https://github.com/codingriver/upilot/tree/v0.3.78/Editor/Flow) 放在旁边。
@@ -114,7 +132,7 @@ Python 端可以从 [flow_native_yaml.py](https://github.com/codingriver/upilot/
   expected: "{{ expected }}"
 ```
 
-这是另一个示例。第 5 篇实际跑的是五个内置动作。读这个自定义 Step 时，我会先跳到 `NextPhase()`，再回头看 `ExecuteCommittedPhase`。
+这是另一个示例。Flow 入门篇实际跑的是五个内置动作。读这个自定义 Step 时，我会先跳到 `NextPhase()`，再回头看 `ExecuteCommittedPhase`。
 
 ```text
 prepare
@@ -143,6 +161,8 @@ prepare
 
 暂停不会延长原来的总预算。发生重载时，客户端保留原 `operationId` 和 Suite 运行身份，恢复后查询已经提交的记录。对原动作是否发生没有把握时，把“不确定”留在结果里，别让 AI 根据 YAML 再从第一行点一遍。
 
----
+## 当前开发版导读
 
-[上一篇 · Domain Reload 与超时](UPilot-domain-reload.md) · [UPilot 系列 11/12](UPilot-introduction.md#upilot-series) · [下一篇 · MonoHook 与自定义追踪](UPilot-monohook.md)
+原生 JSON、原生 YAML 和 C# 计划源最终进入同一个编译和执行模型。对象 Step 的 Arguments 视图将静态参数、声明绑定和默认值合并成每次 occurrence 的冻结值。把正常业务动作、Finally、技术释放和报告分别核对。
+
+> **Agent 规则模板**　追踪同一个计划、Case 与 occurrence。按冻结参数重建视图，并验证业务状态和清理证据。

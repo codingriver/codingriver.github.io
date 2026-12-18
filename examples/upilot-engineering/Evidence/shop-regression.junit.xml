@@ -1,0 +1,7 @@
+<testsuites>
+  <testsuite name="shop-regression" tests="3" failures="0" errors="0">
+    <testcase classname="shop-regression" name="shop/sale[shop/normal]" />
+    <testcase classname="shop-regression" name="shop/sale[shop/low-stock]" />
+    <testcase classname="shop-regression" name="shop/sale[shop/duplicate]" />
+  </testsuite>
+</testsuites>

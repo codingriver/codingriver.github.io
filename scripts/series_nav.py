@@ -1,4 +1,4 @@
-"""把 AI Agent 工程实践的分卷目录写入 GitHub 和公开站共用的 Markdown。"""
+"""把分卷目录写入 GitHub 和公开站共用的 Markdown。"""
 
 import json
 import re
@@ -43,7 +43,8 @@ def overview(config, files, order):
     links = ['[阅读导论正文](#intro)']
     if complete:
         links.append(f'[下载完整工程]({complete})')
-    links.append(f"[下载公共 Skill]({intro['skills']})")
+    if intro.get('skills'):
+        links.append(f"[下载公共 Skill]({intro['skills']})")
     lines = [
         f"> **{config['title']} · 系列总目录**", '>',
         f"> {intro['summary']}", '>',
@@ -82,29 +83,53 @@ def volume_navigation(config, volume, files, order, index):
 
 
 def render_series(articles):
-    config = json.loads(Path('site/agent-series.json').read_text(encoding='utf-8'))
-    volumes = config['volumes']
-    files = {}
-    for article in articles:
-        match = re.fullmatch(r'ai-programming/([0-9]{2})-.*\.md', article.docs_path)
-        if match:
-            number = match[1]
-            if number in files:
-                raise ValueError(f'重复的文章编号 {number}: {files[number]}, {article.docs_path}')
-            files[number] = article.docs_path.split('/', 1)[1]
+    articles = {article.docs_path for article in articles}
+    outputs = {}
+    for conf_path in sorted(Path('site').glob('*-series.json')):
+        try:
+            config = json.loads(conf_path.read_text(encoding='utf-8'))
+            rendered = render_config(config, articles)
+            if outputs.keys() & rendered.keys():
+                raise ValueError('同一篇文章不能同时登记在多个系列')
+            outputs.update(rendered)
+        except (KeyError, TypeError, ValueError, OSError) as error:
+            raise ValueError(f'{conf_path}: {error}') from error
+    return outputs
 
+
+def render_config(config, articles):
+    volumes = config['volumes']
+    directory = config.get('directory', 'ai-programming')
+    root = Path('docs') / directory
+    files = {}
     if not volumes or any(not volume['chapters'] for volume in volumes):
         raise ValueError('每卷至少需要一篇正式文章')
-    order = ['00'] + [chapter['number'] for volume in volumes for chapter in volume['chapters']]
-    if order != sorted(set(order)):
+    chapters = [chapter for volume in volumes for chapter in volume['chapters']]
+    order = ['00'] + [chapter['number'] for chapter in chapters]
+    if order != [f'{i:02d}' for i in range(len(order))]:
         raise ValueError('00 为导论，分卷篇目从 01 起按编号递增排列，不能重复')
+    if 'file' in config['intro']:
+        for number, chapter in zip(order, [config['intro'], *chapters]):
+            filename = chapter['file']
+            if not re.fullmatch(r'[^/\\]+\.md', filename) or f'{directory}/{filename}' not in articles:
+                raise ValueError(f'找不到正式文章 {number}: {directory}/{filename}')
+            files[number] = filename
+        if len(set(files.values())) != len(files):
+            raise ValueError('同一篇文章重复登记')
+    else:
+        for article in sorted(articles):
+            match = re.fullmatch(rf'{re.escape(directory)}/([0-9]{{2}})-[^/]+\.md', article)
+            if match:
+                number = match[1]
+                if number in files:
+                    raise ValueError(f'重复的文章编号 {number}: {files[number]}, {article}')
+                files[number] = article.split('/', 1)[1]
     if set(order) != files.keys():
         missing = set(order) - files.keys()
         extra = files.keys() - set(order)
         raise ValueError(f'找不到正式文章 {sorted(missing)}，未登记的文章 {sorted(extra)}')
 
-    root = Path('docs/ai-programming')
-    if not (root / config['intro']['skills']).is_file():
+    if config['intro'].get('skills') and not (root / config['intro']['skills']).is_file():
         raise ValueError(f"公共技能合集不存在: {config['intro']['skills']}")
     for volume in volumes:
         download = volume.get('download')

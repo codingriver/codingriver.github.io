@@ -12,6 +12,26 @@ tags:
 
 # Unity AI 编程实战：让 AI 自己编译、排错和验证代码
 
+<!-- series-nav:start -->
+
+> **UPilot 工程实践 · 第二卷**　**Unity 工程自动化能力**
+>
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+>
+> 按日常开发任务选择编辑器能力，理解写入、回读和输入的边界。
+>
+> - [06　工程分析与编辑](UPilot-project-analysis.md) · 从工程清单定位依赖
+> - **07　Unity AI 编程与验证 · 关联编译与测试结果（当前篇）**
+> - [08　动态执行与工程调试](UPilot-dynamic-execution.md) · 选择反射或临时诊断
+> - [09　UGUI 布局与 Prefab 编辑](UPilot-ugui-layout.md) · 核对预览、保存和回读
+> - [10　Unity UI 自动化架构](UPilot-ui-architecture.md) · 匹配控件、驱动与焦点
+>
+> **阅读建议**　工程巡检读 **06**，代码交付读 **07**，动态调试看 **08**，UI 工程读 **09 → 10**。
+>
+> [上一篇](UPilot-project-analysis.md) · [下一篇](UPilot-dynamic-execution.md) · [下载示例工程](files/upilot-engineering.zip)
+
+<!-- series-nav:end -->
+
 一只怪物有 100 点血，挨了 120 点伤害。策划的要求很简单，血条归零，发一次死亡通知。怪物倒地时，之前飞出去的第二颗火球又命中了。还要不要再发一次通知？
 
 我把这个小需求交给 AI，用 [UPilot](UPilot-introduction.md) 连上 Unity 6.3，让它自己看编译错误、查 Console、跑 EditMode 测试。最有意思的是，**第一轮测试六项全红，原因出在我搭的测试环境里。**
@@ -186,6 +206,8 @@ namespace Lessons
 
 工具参数可以对照 [UPilot 原生测试说明](https://github.com/codingriver/upilot/blob/v0.3.78/skills/upilot-mcp/references/native-tests-builds.md)。
 
----
+## 当前开发版导读
 
-[上一篇 · 入门与安装](UPilot-introduction.md) · [UPilot 系列 2/12](UPilot-introduction.md#upilot-series) · [下一篇 · 追踪 UI 属性](UPilot-ui-tracer.md)
+构建验证也须单独取证。原生测试使用原 runGuid，构建使用当前槽位和实际输出路径，编译使用其原批次。当前槽位的状态需关联工具请求与实际输出，在观察归属不明确时保留该限制。商店回归的例子见 [综合交付](UPilot-shop-practice.md)。
+
+> **Agent 规则模板**　脚本写入后保留编译批次。按明确范围选择原生测试和业务用例，分别报告编译错误、失败断言和输出产物。
