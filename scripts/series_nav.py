@@ -41,6 +41,8 @@ def overview(config, files, order):
     intro, volumes = config['intro'], config['volumes']
     complete = next((v['download'] for v in reversed(volumes) if v.get('download')), None)
     links = ['[阅读导论正文](#intro)']
+    if config.get('repository'):
+        links.append(f"[开源仓库]({config['repository']})")
     if complete:
         links.append(f'[下载完整工程]({complete})')
     if intro.get('skills'):
@@ -65,9 +67,12 @@ def volume_navigation(config, volume, files, order, index):
     heading = f"> **{config['title']} · {part}**"
     if topic:
         heading += f"　**{topic}**"
+    references = [f"[00　{config['intro']['title']} · 全系列目录]({files['00']}#series)"]
+    if config.get('repository'):
+        references.append(f"[开源仓库]({config['repository']})")
     lines = [
         heading, '>',
-        f"> [00　{config['intro']['title']} · 全系列目录]({files['00']}#series)", '>',
+        '> ' + ' · '.join(references), '>',
         f"> {volume['summary']}", '>',
     ]
     lines.extend(chapter_list(volume['chapters'], files, order[index]))

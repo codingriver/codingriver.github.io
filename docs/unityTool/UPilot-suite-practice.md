@@ -14,7 +14,7 @@ tags:
 
 > **UPilot 工程实践 · 第六卷**　**Flow 测试套件与综合工程实战**
 >
-> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series) · [开源仓库](https://github.com/codingriver/upilot)
 >
 > 从 UPilot 现有套件读起，在同一商店工程完成编写、UI 回归与 CI。
 >

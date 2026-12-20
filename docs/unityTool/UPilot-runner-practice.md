@@ -14,7 +14,7 @@ tags:
 
 > **UPilot 工程实践 · 第六卷**　**Flow 测试套件与综合工程实战**
 >
-> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series) · [开源仓库](https://github.com/codingriver/upilot)
 >
 > 从 UPilot 现有套件读起，在同一商店工程完成编写、UI 回归与 CI。
 >
@@ -41,7 +41,7 @@ Flow Runner 的来源、Case 和测试项各有用途。一个文件可以声明
 | `Tests/Flow/Suites` 的 JSON/YAML | 18 | 56 | 58 |
 | 共计 | 69 | 179 | 192 |
 
-另外有 38 份 StepGroup、16 份 Job 和 3 个 C# 来源声明。此表来自静态文件。实际 Runner 根据目录、类型、编译环境、依赖与筛选显示来源。原生 NUnit 和 Python 回归另行发现。
+公开提交 `3a948379` 还有 38 份 StepGroup、16 份 Job 和 3 个 C# 来源声明。此表来自静态文件。实际 Runner 根据目录、类型、编译环境、依赖与筛选显示来源。原生 NUnit 和 Python 回归另行发现。[Flow 测试入口](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/UPILOT_FLOW_TEST.md) · [测试源码](https://github.com/codingriver/upilot/tree/3a948379f404999c06981cc063f0ccda542adde2/Tests~/UPilot.Tests/Tests/Flow)
 
 在 UPilot 仓库测试工程中，打开 **UPilot → Flow Runner**，根目录选择 `Packages/io.github.codingriver.upilot.tests/Tests/Flow`。普通安装可改选教学工程的 `Assets/UPilotLessons/Flow`。新增、移动或删除文件后点 **扫描用例**，已知源原地修改后用 **刷新**。在 Case 和 Suite 视图中核对测试项、来源与组。
 

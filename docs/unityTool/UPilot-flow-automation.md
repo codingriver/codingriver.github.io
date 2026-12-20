@@ -16,7 +16,7 @@ tags:
 
 > **UPilot 工程实践 · 第四卷**　**Flow 自动化测试框架设计**
 >
-> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series) · [开源仓库](https://github.com/codingriver/upilot)
 >
 > 从来源与目录走到唯一执行器，理解用例、测试项、预算和清理。
 >
@@ -38,15 +38,15 @@ tags:
 
 ## 壹、 先准备一个真的可以点的窗口
 
-用 Unity 6.3 或更高版本，安装 [UPilot](UPilot-introduction.md)。基础 Flow 和普通 UI Toolkit 编辑器自动化内置，官方驱动和对应依赖按实际样例核对。去 [UPilotFlow 示例目录](https://github.com/codingriver/upilot/tree/v0.3.78/Samples~/UPilotFlow) 取这几份文件。
+用 Unity 6.3 或更高版本，安装 [UPilot](UPilot-introduction.md)。基础 Flow 和普通 UI Toolkit 编辑器自动化内置，官方驱动和对应依赖按实际样例核对。去 [UPilotFlow 示例目录](https://github.com/codingriver/upilot/tree/3a948379f404999c06981cc063f0ccda542adde2/Samples~/UPilotFlow) 取这几份文件。
 
 1. 把 `Editor` 目录整体复制到 `Assets/FlowDemo/Editor`，保留里面的 asmdef。它有 `UNITY_6000_3_OR_NEWER` 约束。
-2. 将 [02-data-driven-csv.flow.yaml](https://github.com/codingriver/upilot/blob/v0.3.78/Samples~/UPilotFlow/Yaml/02-data-driven-csv.flow.yaml) 和 [users.csv](https://github.com/codingriver/upilot/blob/v0.3.78/Samples~/UPilotFlow/Yaml/users.csv) 放进同一个 `Assets/FlowDemo/Cases` 目录。
+2. 将 [02-data-driven-csv.flow.yaml](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Samples~/UPilotFlow/Yaml/02-data-driven-csv.flow.yaml) 和 [users.csv](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Samples~/UPilotFlow/Yaml/users.csv) 放进同一个 `Assets/FlowDemo/Cases` 目录。
 3. 等脚本编译完，保持 EditMode，关闭自己手动打开的同类示例窗口。本例让 Flow 管理窗口，`reopen_if_open: false`。
 
 仓库里的 `Samples~` 默认不会直接编译。本文采用公开示例的类型名。我采集时用的是开发工程已经编译好的测试宿主，命名空间是 `CodingRiver.UPilot.Acceptance`。普通安装用下面 YAML 里的 `CodingRiver.UPilot.Flow.Examples` 即可。
 
-[窗口源码](https://github.com/codingriver/upilot/blob/v0.3.78/Samples~/UPilotFlow/Editor/UPilotEditorAutomationWindows.cs) 里有个细节。按钮收到 `MouseUpEvent` 后，用户名或密码为空就显示 `Missing credentials`，否则拼出欢迎语。这个例子测的是窗口交互，没有连接账号服务器。
+[窗口源码](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Samples~/UPilotFlow/Editor/UPilotEditorAutomationWindows.cs) 里有个细节。按钮收到 `MouseUpEvent` 后，用户名或密码为空就显示 `Missing credentials`，否则拼出欢迎语。这个例子测的是窗口交互，没有连接账号服务器。
 
 ## 贰、 一份动作，两行数据
 

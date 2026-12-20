@@ -16,7 +16,7 @@ tags:
 
 > **UPilot 工程实践 · 第三卷**　**可观测性与工程诊断**
 >
-> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series) · [开源仓库](https://github.com/codingriver/upilot)
 >
 > 沿对象、CPU、渲染、资源、内存和画面分别取证。
 >
@@ -35,7 +35,7 @@ tags:
 
 美术给了一张新的金币图标，要求把旧图标全部换掉。搜索引用后，找到四处 SpriteRenderer，最后 Git 里只改动了一个 Prefab。漏了三处吗？
 
-这次我用 UPilot 的 [Sprite 替换测试](https://github.com/codingriver/upilot/blob/v0.3.78/Tests~/UPilot.Tests/Tests/Editor/AssetProbe/SpriteReplaceServiceTests.cs) 做了个对照。预览里确实有四行，保存计数是 1。重新加载三个 Prefab，四个位置又确实都换对了。
+这次我用 UPilot 的 [Sprite 替换测试](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Tests~/UPilot.Tests/Tests/Editor/AssetProbe/SpriteReplaceServiceTests.cs) 做了个对照。预览里确实有四行，保存计数是 1。重新加载三个 Prefab，四个位置又确实都换对了。
 
 ## 壹、 两种 ID 解决两个问题
 
@@ -81,7 +81,7 @@ flowchart TD
 
 在测试工程里，`outer.prefab` 嵌套两份 base，`variant.prefab` 是 base 的变体。三个位置都沿用源属性。它们看到同一张图，但用户在预览里要能区分左右两个实例，还要知道改哪一个文件会影响它们。
 
-这就用到了第二种身份。预览的 `itemId` 标记一条具体结果，记录对象、实例和属性的上下文。可以从 [SpriteReplaceIdentity.cs](https://github.com/codingriver/upilot/blob/v0.3.78/Editor/AssetProbe/Features/Editing/SpriteReplace/SpriteReplaceIdentity.cs) 的 `FileIdentity` 读起。只拿子物体名字拼路径，遇到两个同名实例就很容易混淆。
+这就用到了第二种身份。预览的 `itemId` 标记一条具体结果，记录对象、实例和属性的上下文。可以从 [SpriteReplaceIdentity.cs](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Editor/AssetProbe/Features/Editing/SpriteReplace/SpriteReplaceIdentity.cs) 的 `FileIdentity` 读起。只拿子物体名字拼路径，遇到两个同名实例就很容易混淆。
 
 ## 贰、 先做一次只读预览
 

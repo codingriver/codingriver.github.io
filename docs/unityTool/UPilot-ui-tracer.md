@@ -16,7 +16,7 @@ tags:
 
 > **UPilot 工程实践 · 第三卷**　**可观测性与工程诊断**
 >
-> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series) · [开源仓库](https://github.com/codingriver/upilot)
 >
 > 沿对象、CPU、渲染、资源、内存和画面分别取证。
 >
@@ -39,7 +39,7 @@ tags:
 
 ## 壹、 先把问题复现出来
 
-我用 UPilot 的 [UI 追踪测试对象](https://github.com/codingriver/upilot/blob/v0.3.78/Tests~/UPilot.Tests/Tests/Editor/Optional/MonoHook.Tracing/UPilotUiTraceAcceptanceFixture.cs) 做了个小实验。Unity 6000.3.30f1，编辑模式，场景是临时的 Preview Scene。脚本把一张 8 × 8 的纹理从中间切开，左右各创建一个 Sprite，开始时显示左半张。
+我用 UPilot 的 [UI 追踪测试对象](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Tests~/UPilot.Tests/Tests/Editor/Optional/MonoHook.Tracing/UPilotUiTraceAcceptanceFixture.cs) 做了个小实验。Unity 6000.3.30f1，编辑模式，场景是临时的 Preview Scene。脚本把一张 8 × 8 的纹理从中间切开，左右各创建一个 Sprite，开始时显示左半张。
 
 连续执行两次 `Change()`，每次同时改四个属性。下面是对象回读和 Tracer 事件里对应的值。
 

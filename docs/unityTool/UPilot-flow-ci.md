@@ -14,7 +14,7 @@ tags:
 
 > **UPilot 工程实践 · 第六卷**　**Flow 测试套件与综合工程实战**
 >
-> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series) · [开源仓库](https://github.com/codingriver/upilot)
 >
 > 从 UPilot 现有套件读起，在同一商店工程完成编写、UI 回归与 CI。
 >
@@ -43,7 +43,7 @@ tags:
 | Flow CI | 以完整计划提交 Flow，收集 JUnit、报告与退出码 |
 | 构建 | 检查固定目标与实际输出，记录自己的结果身份 |
 
-仓库内部四条 Runner 日常冒烟与 `Tests~/SmokeTests.json` 里的两组各八条 Flow CI 冒烟采用各自的选择集合。UI 常规则由三份派生 Job 执行，runtime-ui 3 条、editor-toolkit 5 条、editor-imgui 2 条。`build_ui_jobs.py --check` 核对派生文件与主 Suite。
+仓库内部四条 Runner 日常冒烟与 `Tests~/SmokeTests.json` 里的两组各八条 Flow CI 冒烟采用各自的选择集合。UI 常规则由三份派生 Job 执行，runtime-ui 3 条、editor-toolkit 5 条、editor-imgui 2 条。`build_ui_jobs.py --check` 核对派生文件与主 Suite。[冒烟清单](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Tests~/SmokeTests.json) · [派生脚本](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Tests~/UPilot.Tests/Tests/Flow/Jobs/build_ui_jobs.py)
 
 ## 贰、 保持 Job 与选择一致
 
@@ -68,6 +68,6 @@ $flowExit = $LASTEXITCODE
 
 ## 叁、 续查原观察
 
-开发版 `--resume` 采用原回执和同一 Job，将续查结果写到新目录。它继续观察原任务，沿用原期限。缺失或不一致的 Start 回执返回未验证。交付时记录原业务失败、证据失败及下一次定向验证应选择的测试项。
+公开提交的 CLI 提供 `--resume`，采用原回执和同一 Job，将续查结果写到新目录。它继续观察原任务，沿用原期限。缺失或不一致的 Start 回执返回未验证。交付时记录原业务失败、证据失败及下一次定向验证应选择的测试项。[Flow CI 源码](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/upilotserver~/src/upilot_mcp/flow_ci.py) · [Flow CI 操作说明](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/skills/upilot-flow/references/flow-ci-reports.md)
 
 > **Agent 规则模板**　交付原测试选择、执行身份、清理和报告。保留失败退出码与原回执。续查时比对同一工程、Job 和期限，新提交需要独立任务依据。

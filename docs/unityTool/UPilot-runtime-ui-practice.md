@@ -14,7 +14,7 @@ tags:
 
 > **UPilot 工程实践 · 第六卷**　**Flow 测试套件与综合工程实战**
 >
-> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series) · [开源仓库](https://github.com/codingriver/upilot)
 >
 > 从 UPilot 现有套件读起，在同一商店工程完成编写、UI 回归与 CI。
 >
@@ -37,14 +37,14 @@ tags:
 
 | 套件 | 常规/全量 | 对应源码 |
 | --- | ---: | --- |
-| UGUI | 2 / 6 | `Suites/UGUI/UGUI.flow.json`。布局歧义、缺失、TMP 和无效果点击可专项验证 |
-| UIToolkit Runtime | 1 / 3 | `Suites/UIToolkit/UIToolkit-Runtime.flow.json`。另有 RenderTexture 和无效果点击 |
-| UIToolkit Editor | 5 / 9 | 窗口表单、字段、指针、跨窗、截图等 |
-| IMGUI Editor | 2 / 4 | 保存、原生表单和按需指针、键盘 |
+| UGUI | 2 / 6 | 编辑器布局、Overlay 交互、Camera 和 World Space 画布投放。另有歧义路径、缺失、TMP 和无效果点击。[套件源码](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Tests~/UPilot.Tests/Tests/Flow/Suites/UGUI/UGUI.flow.json) |
+| UIToolkit Runtime | 1 / 3 | 屏幕 UIDocument 和同 Panel 跨文档投放。另有 RenderTexture 和无效果点击。[套件源码](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Tests~/UPilot.Tests/Tests/Flow/Suites/UIToolkit/UIToolkit-Runtime.flow.json) |
+| UIToolkit Editor | 5 / 9 | 窗口表单、字段、指针、跨窗和截图。[套件源码](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Tests~/UPilot.Tests/Tests/Flow/Suites/UIToolkit/UIToolkit-Editor.flow.json) |
+| IMGUI Editor | 2 / 4 | 保存、原生表单和按需指针、键盘。[套件源码](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Tests~/UPilot.Tests/Tests/Flow/Suites/IMGUI/IMGUI-Editor.flow.json) |
 
-两个运行时主 Case 各有 15 个页签。每个 Case 一次进入 PlayMode，按步骤切页并确认独立接收者。共有 states、click、input、fast-input、focus、values、drag、swipe、wheel、horizontal、position、viewport、hold、double、checkout。某一页硬失败时，后面的页保留为未执行。
+公开源码将原有的 15 个测试场景归入 `form`、`list`、`gestures`、`checkout` 四个共享页签。每个主 Case 进入一次 PlayMode，每个页签首次真实点击进入，同页场景由夹具复位。某个场景硬失败时，后续场景保留为未执行。[公开覆盖表与验收记录](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Tests~/UPilot.Tests/UI-Automation-Coverage.md)
 
-本次在 Unity 6000.3.30f1 分别运行了 `ugui/runtime/default` 和 `uitoolkit/runtime/default`。原 Operation 为成功，用时约 116.6 秒和 105.7 秒，清理和证据均已核验。这组数据来自单选两个主 Case。
+2026-12-18 文章实验在 Unity 6000.3.30f1 分别运行了 `ugui/runtime/default` 和 `uitoolkit/runtime/default`。当时按 15 个页签组织，用时约 116.6 秒和 105.7 秒，原 Operation 成功，清理和证据均已核验。
 
 ## 贰、 拆开 checkout 的验证过程
 
@@ -58,11 +58,11 @@ flowchart LR
     F --> G["回读 equipped 与一次投放"]
 ```
 
-打开两个后端的 `checkout.stepgroup.json`。uGUI 到具体控件的层级，UITK 到 UIDocument 再到元素名。两端均在步骤执行后读实际接收端。`scroll_to` 负责将商品移到视口，手势覆盖看 `swipe` 或 `wheel` 页。无效果点击反例核对保存次数为零、另一个按钮收到一次事件、原值仍在，再用 `RUNTIME_UI_ASSERT_FAILED` 验证断言能抓出问题。
+打开两个后端的 `checkout.stepgroup.json`。uGUI 到具体控件的层级，UITK 到 UIDocument 再到元素名。两端均在步骤执行后读实际接收端。`scroll_to` 负责将商品移到视口，手势覆盖看列表页的 `swipe` 或 `wheel` 场景。无效果点击反例核对保存次数为零、另一个按钮收到一次事件、原值仍在，再用 `RUNTIME_UI_ASSERT_FAILED` 验证断言能抓出问题。[uGUI 步骤组](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Tests~/UPilot.Tests/Tests/Flow/StepGroups/UGUI/checkout.stepgroup.json) · [UI Toolkit 步骤组](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Tests~/UPilot.Tests/Tests/Flow/StepGroups/UIToolkitRuntime/checkout.stepgroup.json)
 
 ## 叁、 把同样的验证移到教学商店
 
-在共享测试工程运行现成的 15 页路径时，先确认后端、依赖和可见的 Game 视图。教学包另提供自己的商店列表。打开 **UPilot Lessons** 菜单创建 uGUI 和 UITK 场景，再从 Flow Runner 选择 `shop-runtime.flow.json` 下的相应测试项。该例复用同一商店模型，在每次进入 PlayMode 时重新准备订单和列表。
+在共享测试工程运行主 Case 时，先确认后端、依赖和可见的 Game 视图。教学包另提供自己的商店列表。打开 **UPilot Lessons** 菜单创建 uGUI 和 UITK 场景，再从 Flow Runner 选择 `shop-runtime.flow.json` 下的相应测试项。该例复用同一商店模型，在每次进入 PlayMode 时重新准备订单和列表。
 
 1. 等列表和目标出现，用当前后端支持的策略让第 30 行进入视口。
 2. 读取 `interactable`，以原目标派发点击。

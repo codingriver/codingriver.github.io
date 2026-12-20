@@ -16,7 +16,7 @@ tags:
 
 > **UPilot 工程实践 · 第四卷**　**Flow 自动化测试框架设计**
 >
-> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series) · [开源仓库](https://github.com/codingriver/upilot)
 >
 > 从来源与目录走到唯一执行器，理解用例、测试项、预算和清理。
 >
@@ -32,7 +32,7 @@ tags:
 
 [登录测试](UPilot-flow-automation.md)里，YAML 写了 5 个动作，CSV 有两行。按直觉，报告里应该刚好找到 10 条 Step 记录。我打开正常运行的 JSONL，发现每个 Case 都有 6 条。
 
-多出来的两条从哪里来？这次就沿着 Bob 那一行，从文件一直跟到报告。读源码时可以把 [Flow 目录](https://github.com/codingriver/upilot/tree/v0.3.78/Editor/Flow) 放在旁边。
+多出来的两条从哪里来？这次就沿着 Bob 那一行，从文件一直跟到报告。读源码时可以把 [Flow 目录](https://github.com/codingriver/upilot/tree/3a948379f404999c06981cc063f0ccda542adde2/Editor/Flow) 放在旁边。
 
 ![UPilot Flow Runner 左边是用例清单，右边是用例详情，底部显示执行器空闲](image/UPilot-flow-internals/flow.png)
 
@@ -54,7 +54,7 @@ flowchart TD
 
 这两种 YAML 有不同的入口。原生计划直接描述 `caseDefinitions` 和 `suite`。简洁动作格式允许 `action: click`、`from_csv`、`{{ expected }}`，需要先展开。
 
-Python 端可以从 [flow_native_yaml.py](https://github.com/codingriver/upilot/blob/v0.3.78/upilotserver~/src/upilot_mcp/flow_native_yaml.py) 里的 `_import_ui_yaml` 读起。请求里的 YAML 和外部数据各自带原始字节与 SHA256。Unity 侧在 [Yaml 目录](https://github.com/codingriver/upilot/tree/v0.3.78/Editor/Flow/Yaml) 做解析和转换，客户端再核对返回的来源、冻结数据和计划身份。
+Python 端可以从 [flow_native_yaml.py](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/upilotserver~/src/upilot_mcp/flow_native_yaml.py) 里的 `_import_ui_yaml` 读起。请求里的 YAML 和外部数据各自带原始字节与 SHA256。Unity 侧在 [Yaml 目录](https://github.com/codingriver/upilot/tree/3a948379f404999c06981cc063f0ccda542adde2/Editor/Flow/Yaml) 做解析和转换，客户端再核对返回的来源、冻结数据和计划身份。
 
 为什么需要同时保留文件和数据行？我把 CSV 第二行预期从 `Welcome bob` 改成 `Welcome alice`，YAML 一个字没动。如果用 YAML 文件摘要给这两轮测试命名，两次看上去是同一份输入。检查 `frozenDataJson` 才能看出实际交给断言的值变了。
 
@@ -93,9 +93,9 @@ Python 端可以从 [flow_native_yaml.py](https://github.com/codingriver/upilot/
 
 ## 叁、 编译计划时能查出多少错误
 
-[FlowPlanCompiler.cs](https://github.com/codingriver/upilot/blob/v0.3.78/Editor/Flow/Core/FlowPlanCompiler.cs) 和注册的 Step 一起检查结构及参数。静态能推导的值可以提前拒绝。依赖运行时输出的值，要等绑定完成才能检查。
+[FlowPlanCompiler.cs](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Editor/Flow/Core/FlowPlanCompiler.cs) 和注册的 Step 一起检查结构及参数。静态能推导的值可以提前拒绝。依赖运行时输出的值，要等绑定完成才能检查。
 
-比如[内存导入用例](https://github.com/codingriver/upilot/blob/v0.3.78/Tests~/UPilot.Tests/Tests/Editor/MemoryExplorer/memory-import.flow.json)里，第二个动作实际要读的文件名由第一个动作创建。它的绑定长这样。
+比如[内存导入用例](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Tests~/UPilot.Tests/Tests/Editor/MemoryExplorer/memory-import.flow.json)里，第二个动作实际要读的文件名由第一个动作创建。它的绑定长这样。
 
 ```json
 {
@@ -115,7 +115,7 @@ Python 端可以从 [flow_native_yaml.py](https://github.com/codingriver/upilot/
 
 ## 肆、 自己写一个登录 Step，要把动作拆到多细
 
-包里还有一份 [自定义登录示例](https://github.com/codingriver/upilot/blob/v0.3.78/Samples~/UPilotFlow/Editor/UPilotFlow.CustomLoginStep.cs)。它把两次输入和一次点击封装成 `sample.flow.custom_login`。配套 [05-custom-action-and-json.flow.yaml](https://github.com/codingriver/upilot/blob/v0.3.78/Samples~/UPilotFlow/Yaml/05-custom-action-and-json.flow.yaml) 这样用它。
+包里还有一份 [自定义登录示例](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Samples~/UPilotFlow/Editor/UPilotFlow.CustomLoginStep.cs)。它把两次输入和一次点击封装成 `sample.flow.custom_login`。配套 [05-custom-action-and-json.flow.yaml](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Samples~/UPilotFlow/Yaml/05-custom-action-and-json.flow.yaml) 这样用它。
 
 ```yaml
 - name: Run custom login
@@ -148,7 +148,7 @@ prepare
 
 ## 伍、 最后两条记录的来历
 
-打开 [V2Actions](https://github.com/codingriver/upilot/blob/v0.3.78/Editor/Flow/Core/FlowStepExecutor.V2Actions.cs)、[Deadlines](https://github.com/codingriver/upilot/blob/v0.3.78/Editor/Flow/Core/FlowStepExecutor.Deadlines.cs) 和 [V2Finalization](https://github.com/codingriver/upilot/blob/v0.3.78/Editor/Flow/Core/FlowStepExecutor.V2Finalization.cs)，分别看动作回调、期限和结果收尾。单个 Step 的 Cleanup 负责释放自己持有的资源。Case 的 Finally 则是计划里另一段可以包含动作的流程。
+打开 [V2Actions](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Editor/Flow/Core/FlowStepExecutor.V2Actions.cs)、[Deadlines](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Editor/Flow/Core/FlowStepExecutor.Deadlines.cs) 和 [V2Finalization](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Editor/Flow/Core/FlowStepExecutor.V2Finalization.cs)，分别看动作回调、期限和结果收尾。单个 Step 的 Cleanup 负责释放自己持有的资源。Case 的 Finally 则是计划里另一段可以包含动作的流程。
 
 这次导入器在两个 Case 的 Finally 里都安排了 `upilot.flow.failure_snapshot`。正常数据的结果如下。
 

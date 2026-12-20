@@ -16,7 +16,7 @@ tags:
 
 > **UPilot 工程实践 · 第三卷**　**可观测性与工程诊断**
 >
-> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series) · [开源仓库](https://github.com/codingriver/upilot)
 >
 > 沿对象、CPU、渲染、资源、内存和画面分别取证。
 >
@@ -50,11 +50,11 @@ tags:
 
 如果 A 在关闭状态，B 却在背包显示时采集，多出来的格子和贴图原本就应该活着。另一个常见干扰是只在 B 前面手动做了一次 `UnloadUnusedAssets`。这些条件都要跟着报告保存。
 
-Memory Explorer 是可选插件，代码源自 Peter Schraut 的 Heap Explorer 4.0.0，沿用 [MIT 许可](https://github.com/codingriver/upilot/blob/v0.3.78/Editor/MemoryExplorer/LICENSE.HeapExplorer.md)。先查 `unity_memory_capabilities`。我在 Unity 6000.3.30f1 里读到 `canCapture=true`，同时 `captureVerification=unverified`。这只表明可以请求采集。
+Memory Explorer 是可选插件，代码源自 Peter Schraut 的 Heap Explorer 4.0.0，沿用 [MIT 许可](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Editor/MemoryExplorer/LICENSE.HeapExplorer.md)。先查 `unity_memory_capabilities`。我在 Unity 6000.3.30f1 里读到 `canCapture=true`，同时 `captureVerification=unverified`。这只表明可以请求采集。
 
 ## 贰、 从差值里挑一个对象
 
-先按类型比较数量和大小。两个方向都要看。我用 Unity Test Framework 跑了 [MemoryExplorerTests](https://github.com/codingriver/upilot/blob/v0.3.78/Tests~/UPilot.Tests/Tests/Editor/MemoryExplorer/MemoryExplorerTests.cs) 里的三个参数化用例，下面直接列出输入与通过的断言。数值是测试构造的字节数和对象数。
+先按类型比较数量和大小。两个方向都要看。我用 Unity Test Framework 跑了 [MemoryExplorerTests](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Tests~/UPilot.Tests/Tests/Editor/MemoryExplorer/MemoryExplorerTests.cs) 里的三个参数化用例，下面直接列出输入与通过的断言。数值是测试构造的字节数和对象数。
 
 | A → B 的总字节 | A → B 的数量 | 大小差 | 数量差 |
 | --- | --- | ---: | ---: |
@@ -134,11 +134,11 @@ public void Close()
 
 ## 伍、 这次在测试工程里实际验证了什么
 
-我跑了[离线导入 Flow](https://github.com/codingriver/upilot/blob/v0.3.78/Tests~/UPilot.Tests/Tests/Editor/MemoryExplorer/memory-import.flow.json)。第一步创建临时 `fixture.heap`，第二步把上一步输出的路径交给 `upilot.memory.analyze`，最后恢复环境。整轮 3319 毫秒，生成 `snapshot.upmem`，三个动作的清理都是 `Verified`。导入结果同时写着 `coverage=partial`。
+我跑了[离线导入 Flow](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Tests~/UPilot.Tests/Tests/Editor/MemoryExplorer/memory-import.flow.json)。第一步创建临时 `fixture.heap`，第二步把上一步输出的路径交给 `upilot.memory.analyze`，最后恢复环境。整轮 3319 毫秒，生成 `snapshot.upmem`，三个动作的清理都是 `Verified`。导入结果同时写着 `coverage=partial`。
 
 另外 8 项定向 EditMode 测试全部通过，包括上面的差值、类型区分、64 位大小和损坏数据检查。这些实测覆盖的是离线导入与分析规则。背包是帮助读者定位问题的代码示例，本次没有采集真实游戏堆，也没有测出可回收的背包内存。
 
-[分析器的边界](https://github.com/codingriver/upilot/blob/v0.3.78/Editor/MemoryExplorer/README.md) 值得单独看。部分嵌套值类型引用可能缺失，根搜索只返回有界的最短路径子集。没搜到路径，不能证明对象不可达。发现两份内容相同的纹理，也不能直接把其中一份的大小算进“可节省内存”。最后仍要回到持有代码，做一次能够重复的改动和复测。
+[分析器的边界](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Editor/MemoryExplorer/README.md) 值得单独看。部分嵌套值类型引用可能缺失，根搜索只返回有界的最短路径子集。没搜到路径，不能证明对象不可达。发现两份内容相同的纹理，也不能直接把其中一份的大小算进“可节省内存”。最后仍要回到持有代码，做一次能够重复的改动和复测。
 
 ## 当前开发版导读
 

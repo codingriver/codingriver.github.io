@@ -16,7 +16,7 @@ tags:
 
 > **UPilot 工程实践 · 第二卷**　**Unity 工程自动化能力**
 >
-> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series) · [开源仓库](https://github.com/codingriver/upilot)
 >
 > 按日常开发任务选择编辑器能力，理解写入、回读和输入的边界。
 >
@@ -204,7 +204,7 @@ namespace Lessons
 
 最终 Unity 6000.3.30f1 的 EditMode 结果是 **6 通过，0 失败，0 跳过**。`resultAuthoritative=true`，清理完成，`cleanupSucceeded=true`。这组断言覆盖了扣血和事件次数。怪物倒地动画、掉落和网络同步，还需要各自的场景测试。
 
-工具参数可以对照 [UPilot 原生测试说明](https://github.com/codingriver/upilot/blob/v0.3.78/skills/upilot-mcp/references/native-tests-builds.md)。
+工具参数可以对照 [UPilot 原生测试说明](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/skills/upilot-mcp/references/native-tests-builds.md)。
 
 ## 当前开发版导读
 

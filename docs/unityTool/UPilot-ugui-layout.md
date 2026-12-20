@@ -14,7 +14,7 @@ tags:
 
 > **UPilot 工程实践 · 第二卷**　**Unity 工程自动化能力**
 >
-> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series) · [开源仓库](https://github.com/codingriver/upilot)
 >
 > 按日常开发任务选择编辑器能力，理解写入、回读和输入的边界。
 >
@@ -48,7 +48,7 @@ Prefab Stage 的 Auto Save 会影响编辑结果。可按 `editOnly` 要求禁�
 
 ## 叁、 把布局用例纳入 Flow
 
-开发版的 `upilot.ugui.resolve_targets` 在稳定 EditMode 中按一个场景标识与精确层级列表解析目标。结果 `/targetIds` 按请求的顺序发布。把它绑定到预览；接下来的 Apply 使用本次预览的输出，最后用 `upilot.ugui.assert_rect` 读回矩形。运行前用编译目录确认解析 Step 与可用插件，参照 UGUI 套件中的布局、重名和缺失三个用例。
+公开源码中的 `upilot.ugui.resolve_targets` 在稳定 EditMode 中按一个场景标识与精确层级列表解析目标。结果 `/targetIds` 按请求的顺序发布。把它绑定到预览，接下来的 Apply 使用本次预览的输出，最后用 `upilot.ugui.assert_rect` 读回矩形。运行前用编译目录确认解析 Step 与可用插件，参照 UGUI 套件中的布局、重名和缺失三个用例。[目标解析 Step](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Editor/Optional/UGUILayout.Flow/UGUILayoutResolveTargetsStep.cs) · [UGUI 套件](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Tests~/UPilot.Tests/Tests/Flow/Suites/UGUI/UGUI.flow.json)
 
 ```text
 场景身份与精确层级 → 目标 ID → 预览 → 提交 → 矩形断言与截图证据

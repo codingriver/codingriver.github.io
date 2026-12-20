@@ -16,7 +16,7 @@ tags:
 
 > **UPilot 工程实践 · 第三卷**　**可观测性与工程诊断**
 >
-> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series) · [开源仓库](https://github.com/codingriver/upilot)
 >
 > 沿对象、CPU、渲染、资源、内存和画面分别取证。
 >
@@ -96,10 +96,10 @@ C 组分了三页才读完。三组都只取了最后一条匹配事件的详细
 
 如果实际项目里 A 组就出现了几十条事件，我会先在相邻两条的详情里比较纹理、材质和裁剪状态，再看它们之间是否插入了必须保持顺序的透明图形。先找出第一处分开的地方，改一个条件后回到同一个镜头复查。
 
-换成场景里的大量相同模型，还可以用 [Rendering Diagnostics 示例](https://github.com/codingriver/upilot/blob/v0.3.78/Samples~/RenderingDiagnostics/README.md) 对照普通渲染、静态合批和实例化。示例的每组工作量是 100 个三角形，预热 60 帧，采集 300 帧，重复三轮。那是另一套实验，先检查当前渲染管线能否提供指定计数器。耗时变化可以参考[Profiler 的逐帧采集方法](UPilot-profiler.md)。
+换成场景里的大量相同模型，还可以用 [Rendering Diagnostics 示例](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Samples~/RenderingDiagnostics/README.md) 对照普通渲染、静态合批和实例化。示例的每组工作量是 100 个三角形，预热 60 帧，采集 300 帧，重复三轮。那是另一套实验，先检查当前渲染管线能否提供指定计数器。耗时变化可以参考[Profiler 的逐帧采集方法](UPilot-profiler.md)。
 
 ## 当前开发版导读
 
-本地标签后的源码增加了 Frame Debugger MCP 工具。版本判断看当前工具目录、模块开关和渲染能力。隔离实验依次固定场景工作量、预热、帧数、轮数，表格同时给出管线和可用计数器。每轮读原始测量后再比较，缺少计数器时保留缺失状态。
+公开源码已包含 Frame Debugger MCP 工具。使用前查看当前工具目录、模块开关与渲染能力。隔离实验依次固定场景工作量、预热、帧数、轮数，表格同时给出管线和可用计数器。每轮读原始测量后再比较，缺少计数器时保留缺失状态。[工具注册源码](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/upilotserver~/src/upilot_mcp/mcp_tools/rendering_diagnostics_tools.py)
 
 > **Agent 规则模板**　先核对当前管线与可用指标，再记录帧事件、计数范围和渲染耗时。

@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "io.github.codingriver.upilot": "https://github.com/codingriver/upilot.git#v0.3.78",
+    "io.github.codingriver.upilot": "https://github.com/codingriver/upilot.git#3a948379f404999c06981cc063f0ccda542adde2",
     "com.unity.test-framework": "1.7.0",
     "com.unity.ugui": "2.5.0",
     "com.unity.modules.imgui": "1.0.0",

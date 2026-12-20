@@ -16,7 +16,7 @@ tags:
 
 > **UPilot 工程实践 · 第一卷**　**框架架构与设计原理**
 >
-> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series) · [开源仓库](https://github.com/codingriver/upilot)
 >
 > 从系统分层走到真实请求，理解工程身份、主线程和任务归属。
 >
@@ -89,7 +89,7 @@ BuildSnapshot(settings);
 
 ### 1. 让需要 Editor 的部分跟着 Editor 更新
 
-本地开发版加了 `EditorUpdateTask`，对配置读取、快照返回和 ACK 后进程校验等等待点做了加固。下面是其中的控制关系，省略泛型、异常传播和注销细节。
+这轮实验所用的 `EditorUpdateTask` 已能在公开仓库中查阅。它对配置读取、快照返回和 ACK 后进程校验等等待点做了加固。下面是其中的控制关系，省略泛型、异常传播和注销细节。[EditorUpdateTask 源码](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Editor/Core/EditorUpdateTask.cs)
 
 ```text
 从 Editor 线程开始等待
@@ -141,7 +141,7 @@ BuildSnapshot(settings);
 3. 如果超时发生在改脚本后，回到[原写入批次](UPilot-ai-programming.md)查。`compiler_finished` 只是编译器回调完成，重载、恢复和错误核对可能仍在进行。看同一批次的终态和关联证据。
 4. 如果测试已经取得 `runGuid`，按原 ID 查询结果。当前 Runner 空闲，不能说明上一轮测试通过了。
 
-公开版可以从 [Bridge 握手](https://github.com/codingriver/upilot/blob/v0.3.78/Editor/Core/UPilotBridge.Handshake.cs) 和 [Readiness](https://github.com/codingriver/upilot/blob/v0.3.78/Editor/Core/UPilotBridge.Readiness.cs) 看基础流程。本文的 `OnEditorUpdate` 和阶段日志来自后续本地改动，公开标签 `v0.3.78` 中的实现与这里有差异。
+从 Bridge 握手和 Readiness 可以追到公开提交中的连接与准入逻辑。本文的阶段日志来自当时的实验环境，实际排查可按当前的编译、重载与就绪事件对照。[Bridge 握手](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Editor/Core/UPilotBridge.Handshake.cs) · [Readiness](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Editor/Core/UPilotBridge.Readiness.cs)
 
 ## 当前开发版导读
 

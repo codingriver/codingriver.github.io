@@ -14,7 +14,7 @@ tags:
 
 > **UPilot 工程实践 · 第二卷**　**Unity 工程自动化能力**
 >
-> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series) · [开源仓库](https://github.com/codingriver/upilot)
 >
 > 按日常开发任务选择编辑器能力，理解写入、回读和输入的边界。
 >
@@ -46,7 +46,7 @@ tags:
 
 ## 贰、 选输入策略时写清覆盖
 
-开发版 Runtime UI 支持 `keyboard`、`focus_set`、`set`。文本替换和追加是另外的模式。逐键过滤需要组件键事件，普通表单可以整串写入再独立回读。Runtime 组件事件无法给出桌面输入法覆盖。对延迟提交的 TextField，分别检查编辑文本与已提交值。
+公开源码的 Runtime UI 支持 `keyboard`、`focus_set`、`set`。文本替换和追加是另外的模式。逐键过滤需要组件键事件，普通表单可以整串写入再独立回读。Runtime 组件事件无法给出桌面输入法覆盖。对延迟提交的 TextField，分别检查编辑文本与已提交值。[运行时 UI 契约](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/skills/upilot-flow/references/flow-runtime-ui.md)
 
 | 验证目标 | 状态或动作 |
 | --- | --- |
@@ -56,10 +56,10 @@ tags:
 | 滚轮和滑动路径 | `scroll`、`swipe` |
 | 把目标放到视口内 | `scroll_to` 后验证视口和目标可用性 |
 
-最后六项属于标签后的运行时 UI 扩展。完整手势范围看当前后端。TMP 适配器不承诺 uGUI 与 UITK 所支持的手势集合。
+完整手势范围取决于当前后端。TMP 适配器主要提供点击、输入和受支持的状态观察。uGUI 与 UI Toolkit 的拖放和滚动限制可对照各自的公开测试套件。[UI 能力覆盖表](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Tests~/UPilot.Tests/UI-Automation-Coverage.md)
 
 ## 叁、 遮挡和错误接收者
 
-测试故意把遮挡层放在商品按钮之前。先观察按钮存在和可见，再尝试原定点击。开发版失败动作可记录 `checkpointJson.clickFailure`。比较 `admission` 与 `latest` 的帧、坐标、阶段和命中。 `noHit` 和 `occluded` 分别表示无命中与被其他对象遮挡。点击派发之后用库存、交易记录或独立 UI 状态判断业务效果。第 27 篇直接拆解两个运行时套件的同一组动作。
+测试故意把遮挡层放在商品按钮之前。先观察按钮存在和可见，再尝试原定点击。失败动作可记录 `checkpointJson.clickFailure`。比较 `admission` 与 `latest` 的帧、坐标、阶段和命中。`noHit` 和 `occluded` 分别表示无命中与被其他对象遮挡。点击派发之后用库存、交易记录或独立 UI 状态判断业务效果。第 27 篇直接拆解两个运行时套件的同一组动作。[点击证据源码](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Editor/Core/RuntimeUiClickEvidence.cs)
 
 > **Agent 规则模板**　先从正式目录匹配已编译的驱动、目标和焦点需求。报告控件状态、实际接收者与业务断言。部分派发或结果未知时保留当前动作证据。

@@ -14,7 +14,7 @@ tags:
 
 > **UPilot 工程实践 · 第一卷**　**框架架构与设计原理**
 >
-> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series) · [开源仓库](https://github.com/codingriver/upilot)
 >
 > 从系统分层走到真实请求，理解工程身份、主线程和任务归属。
 >

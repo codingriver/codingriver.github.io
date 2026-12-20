@@ -14,7 +14,7 @@ tags:
 
 > **UPilot 工程实践 · 第五卷**　**框架扩展与二次开发**
 >
-> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series) · [开源仓库](https://github.com/codingriver/upilot)
 >
 > 在项目中实现 Step、Provider 和资源动作，再沿双端源码实现命名工具与插件。
 >
@@ -54,7 +54,7 @@ Python 工具模块由 Server 显式导入。以 `resource_tools.py` 末尾注�
 
 ## 贰、 跑在独立的源码副本
 
-教学包的 `ServerExtension` 提供给定基线的 Python 和 C# 更改。使用单独的 UPilot 源码副本和配套 Server，测试工程中的包地址指向同一副本。项目自定义 Flow Step 可以直接在 Assets 里发现。独立命名的 UPilot MCP 工具需要 Python 公开注册与实际部署，对项目域中的程序集发现是另一套入口。
+教学包的 `ServerExtension` 提供给定基线的 Python 和 C# 更改。按示例说明克隆公开库并固定提交，先运行脚本检查插入位置和 Python 语法。测试工程中的包地址与配套 Server 指向同一源码副本。项目自定义 Flow Step 可以直接在 Assets 里发现。独立命名的 UPilot MCP 工具需要 Python 公开注册与实际部署。[公开源码基线](https://github.com/codingriver/upilot/commit/3a948379f404999c06981cc063f0ccda542adde2) · [教学补丁说明](https://github.com/codingriver/codingriver.github.io/tree/master/examples/upilot-engineering/ServerExtension)
 
 对照原 `unity_scene_summary` 首先确认两端连通，在测试场景建立 `Goods1` 与 `Goods2`，然后执行以下实验。
 

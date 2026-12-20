@@ -16,6 +16,8 @@ comments: false
 
 ### UPilot 工程实践
 
+- [UPilot 开源仓库](https://github.com/codingriver/upilot)
+
 - [系列导论、能力索引与全 31 篇目录](UPilot-engineering.md#series)
 - [Flow Runner 与现有测试套件](UPilot-runner-practice.md)
 - [背包与商店综合交付](UPilot-shop-practice.md)

@@ -14,7 +14,7 @@ tags:
 
 > **UPilot 工程实践 · 第五卷**　**框架扩展与二次开发**
 >
-> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series) · [开源仓库](https://github.com/codingriver/upilot)
 >
 > 在项目中实现 Step、Provider 和资源动作，再沿双端源码实现命名工具与插件。
 >

@@ -16,7 +16,7 @@ tags:
 
 > **UPilot 工程实践 · 第一卷**　**框架架构与设计原理**
 >
-> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series) · [开源仓库](https://github.com/codingriver/upilot)
 >
 > 从系统分层走到真实请求，理解工程身份、主线程和任务归属。
 >
@@ -69,13 +69,13 @@ flowchart TD
 
 ### 1. Python 负责把问题送过去
 
-先打开 [resource_tools.py](https://github.com/codingriver/upilot/blob/v0.3.78/upilotserver~/src/upilot_mcp/mcp_tools/resource_tools.py)，搜 `unity_scene_summary`。它把 `maxNodes` 转成 Python 参数 `max_nodes`，交给门面层。接着在 [resource_service.py](https://github.com/codingriver/upilot/blob/v0.3.78/upilotserver~/src/upilot_mcp/domain/resource_service.py) 里搜 `scene_summary`。
+先打开 [resource_tools.py](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/upilotserver~/src/upilot_mcp/mcp_tools/resource_tools.py)，搜 `unity_scene_summary`。它把 `maxNodes` 转成 Python 参数 `max_nodes`，交给门面层。接着在 [resource_service.py](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/upilotserver~/src/upilot_mcp/domain/resource_service.py) 里搜 `scene_summary`。
 
 这里有两个值得记住的字符串。`new_id("req")` 给内部请求分配 ID，`resource.sceneSummary` 是发给 Unity 的命令名。上面 JSON-RPC 的 `17` 由客户端选定。查 Bridge 日志时，应该找内部请求或命令的关联记录。
 
 ### 2. Unity 注册同名命令
 
-拿 `resource.sceneSummary` 在 Editor 目录搜索，会找到 [UPilotResourceService.cs](https://github.com/codingriver/upilot/blob/v0.3.78/Editor/Core/UPilotResourceService.cs) 里的注册语句。
+拿 `resource.sceneSummary` 在 Editor 目录搜索，会找到 [UPilotResourceService.cs](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Editor/Core/UPilotResourceService.cs) 里的注册语句。
 
 ```csharp
 _bridge.Router.Register("resource.sceneSummary", HandleSceneSummaryAsync);
@@ -100,13 +100,13 @@ await _bridge.SendResultAsync(id, "resource.sceneSummary",
                               await completion.Task, token);
 ```
 
-把 `EnqueueTracked` 当成分界线看。收到网络消息时可以先解析参数。到了 [Bridge](https://github.com/codingriver/upilot/blob/v0.3.78/Editor/Core/UPilotBridge.cs) 在编辑器更新中处理队列的时机，才访问 Unity 对象。等待中的处理函数通过 `completion.Task` 收到结果或异常。
+把 `EnqueueTracked` 当成分界线看。收到网络消息时可以先解析参数。到了 [Bridge](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Editor/Core/UPilotBridge.cs) 在编辑器更新中处理队列的时机，才访问 Unity 对象。等待中的处理函数通过 `completion.Task` 收到结果或异常。
 
 这里如果在主线程上用 `.Result` 卡住，队列又需要下一次编辑器更新才能执行，就会形成互相等待。把函数声明成 `async` 也不会自动解决主线程调度问题。
 
 ## 叁、 灯光在哪一步消失了
 
-[UPilotSceneSummaryService.cs](https://github.com/codingriver/upilot/blob/v0.3.78/Editor/Core/UPilotSceneSummaryService.cs) 拿到加载中的场景，按照节点和时间预算遍历。场景可以还没存盘，返回的相机示例里 `scenePath` 就是空字符串。
+[UPilotSceneSummaryService.cs](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Editor/Core/UPilotSceneSummaryService.cs) 拿到加载中的场景，按照节点和时间预算遍历。场景可以还没存盘，返回的相机示例里 `scenePath` 就是空字符串。
 
 我在同一场景连续做了两次查询，默认预算为 2000 个节点、100 毫秒、最多 12 个示例。
 

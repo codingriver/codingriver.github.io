@@ -14,7 +14,7 @@ tags:
 
 > **UPilot 工程实践 · 第四卷**　**Flow 自动化测试框架设计**
 >
-> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series) · [开源仓库](https://github.com/codingriver/upilot)
 >
 > 从来源与目录走到唯一执行器，理解用例、测试项、预算和清理。
 >

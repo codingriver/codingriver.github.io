@@ -146,7 +146,7 @@ static int Main()
 | 发布 1 次，回调 2 次，显示 2 次 | 订阅生命周期和接收者数量 |
 | 发布 1 次，回调 1 次，显示 2 次 | 回调之后的 UI 调用路径 |
 
-这张表是**排查假设**。统计前要确保编号一致、日志没有被过滤，还要把延迟回调算进观察窗口。想看一个具体的工具调用如何抵达编辑器，可以接着读[从零理解 Unity MCP](../unityTool/UPilot-mcp-architecture.md)。
+这张表是**排查假设**。统计前要确保编号一致、日志没有被过滤，还要把延迟回调算进观察窗口。想看一个具体的工具调用如何抵达编辑器，可以接着读调用架构，并对照公开的 Python 服务和 Unity Bridge 实现。[从零理解 Unity MCP](../unityTool/UPilot-mcp-architecture.md) · [UPilot 开源仓库](https://github.com/codingriver/upilot)
 
 ## 肆、 什么时候值得分给 SubAgent
 

@@ -14,7 +14,7 @@ tags:
 
 > **UPilot 工程实践 · 第六卷**　**Flow 测试套件与综合工程实战**
 >
-> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series) · [开源仓库](https://github.com/codingriver/upilot)
 >
 > 从 UPilot 现有套件读起，在同一商店工程完成编写、UI 回归与 CI。
 >
@@ -40,7 +40,7 @@ tags:
 | UIToolkit Editor | 表单、字段、指针、跨窗口、截图 | 官方菜单、组合输入、显式焦点、失败截图 |
 | IMGUI Editor | 通用保存、原生表单 | 指针滚动、焦点键盘 |
 
-从共享测试包的 `Suites/UIToolkit/UIToolkit-Editor.flow.json` 和 `Suites/IMGUI/IMGUI-Editor.flow.json` 选择一项。完整 UITK 编辑器验收使用 Unity 6000.3、UI Test Framework 6.3 和 Input System 1.19。公开高级菜单 Sample 另有 6.4 宿主要求。强焦点用例使用可见的独立实验桌面。
+从共享测试包的两个 Editor 套件中选择一项。完整 UITK 编辑器验收使用 Unity 6000.3、UI Test Framework 6.3 和 Input System 1.19。公开高级菜单 Sample 另有 6.4 宿主要求。强焦点用例使用可见的独立实验桌面。[UIToolkit Editor 套件](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Tests~/UPilot.Tests/Tests/Flow/Suites/UIToolkit/UIToolkit-Editor.flow.json) · [IMGUI Editor 套件](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Tests~/UPilot.Tests/Tests/Flow/Suites/IMGUI/IMGUI-Editor.flow.json) · [覆盖表](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Tests~/UPilot.Tests/UI-Automation-Coverage.md)
 
 本次在 Unity 6000.3.30f1 定向运行两个套件各自的 `form/default`。UITK 用时约 15.1 秒，IMGUI 用时约 22.0 秒。两轮业务通过，清理和证据已核验。
 

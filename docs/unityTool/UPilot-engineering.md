@@ -20,7 +20,7 @@ tags:
 >
 > **共 6 卷 · 31 篇文章**
 >
-> [阅读导论正文](#intro) · [下载完整工程](files/upilot-engineering.zip)
+> [阅读导论正文](#intro) · [开源仓库](https://github.com/codingriver/upilot) · [下载完整工程](files/upilot-engineering.zip)
 >
 > **导论**
 > - **00　框架与能力导论 · 选择阅读和实验路线（当前篇）**
@@ -75,6 +75,8 @@ tags:
 
 Unity 编译结束时，代码和 Agent 看到的现场可能已经属于不同的编辑器域。测试按钮收到点击时，商品也可能还没入包。UPilot 把这些现场放进一套可以查询、执行和验证的工具体系。这个系列从架构讲起，最后用同一个背包与商店项目完成回归。
 
+UPilot 已在 GitHub 公开。Unity 包、Python MCP Server、Flow 样例、共享测试包和 Agent Skill 都可从源码获取。项目采用 MIT 许可证，随附第三方组件的许可见仓库声明。[UPilot 开源仓库](https://github.com/codingriver/upilot) · [许可证](https://github.com/codingriver/upilot/blob/main/LICENSE.md) · [第三方声明](https://github.com/codingriver/upilot/blob/main/NOTICE.md) · [报告问题](https://github.com/codingriver/upilot/issues)
+
 ## 壹、 连接、执行和取证
 
 ```mermaid
@@ -94,7 +96,7 @@ Agent 通过 MCP 发现工具。Python 处理请求契约和跨端调度。Unity
 
 ## 贰、 能力索引
 
-当前源码的 MCP 工具视图定义 **18 个具名分组**及“其他 MCP 工具”。表中是入口类型和要取的结果。在目标工程用 `unity_mcp_status` 核对身份，再查 `unity_tools_find` 和实际能力。插件的安装、启用、所需依赖和当前模式决定执行范围。
+公开源码的 MCP 工具视图定义 **18 个具名分组**及“其他 MCP 工具”。表中是入口类型和要取的结果。在目标工程用 `unity_mcp_status` 核对身份，再查 `unity_tools_find` 和实际能力。插件的安装、启用、所需依赖和当前模式决定执行范围。[工具目录源码](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/upilotserver~/src/upilot_mcp/tool_inventory.py)
 
 | 分组 | 入口与证据 | 深入阅读 |
 | --- | --- | --- |
@@ -117,7 +119,7 @@ Agent 通过 MCP 发现工具。Python 处理请求契约和跨端调度。Unity
 | UGUI Layout | 对齐、Prefab 文档、离屏图与显式回写 | [布局](UPilot-ugui-layout.md) |
 | Rendering Diagnostics | 渲染事实、管线限制及隔离实验 | [渲染诊断](UPilot-frame-debugger.md) |
 
-Flow 内置目录在本次源码核对中有 **163 个 Step ID**。它们是编排计划的动作，MCP 分组是客户端能发现的工具。查 Step 用 `unity_automation_tests_catalog`。Runner 是来源和测试项的操作界面，四个 UI 套件的 10 个常规项和 22 个全量项见第 25～28 篇。
+公开源码的 Flow 内置目录有 **163 个 Step ID**。它们是编排计划的动作，MCP 分组是客户端能发现的工具。查 Step 用 `unity_automation_tests_catalog`。Runner 是来源和测试项的操作界面，四个 UI 套件的 10 个常规项和 22 个全量项见第 25～28 篇。[内置 Step 索引](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/skills/upilot-flow/references/builtin-step-index.md)
 
 ## 叁、 Agent 如何选择 Skill
 
@@ -130,17 +132,13 @@ Flow 内置目录在本次源码核对中有 **163 个 Step ID**。它们是编�
 | `upilot-tracer` | 配置全局点位、读取实际调用或编写 Provider |
 | `upilot-assetprobe` | 查资源引用、冻结变更范围和审核保存结果 |
 
-项目自己的 Agent Rules 决定需求和改动边界。包分发的规则告诉 Agent 到哪里找工具和证据。UPilot 源码仓库另有开发与验收规则。想把这套分工推广到其他工具，可结合 [AI Agent 工程实践导论](../ai-programming/00-agent-engineering.md#series) 阅读。
+项目自己的 Agent Rules 决定需求和改动边界。包分发的规则告诉 Agent 到哪里找工具和证据。UPilot 源码仓库另有开发与验收规则。想把这套分工推广到其他工具，可结合 AI Agent 工程实践导论阅读。[分发 Skill 源码](https://github.com/codingriver/upilot/tree/3a948379f404999c06981cc063f0ccda542adde2/skills) · [AI Agent 工程实践导论](../ai-programming/00-agent-engineering.md#series)
 
 ## 肆、 版本和实验来源
 
-| 标记 | 来源 | 读法 |
-| --- | --- | --- |
-| 标签基线 | `v0.3.78`，分发规则 109、Skill 包 169 | 适合核对安装命令与旧文源码链接 |
-| 标签后阶段 | `5b0b68ce`，分发规则 110、Skill 包 173 | 可查 Frame Debugger 工具和运行时手势的提交 |
-| 本次开发版 | 本地 `ca2618d1`，分发规则 111、Skill 包 178 | 整串输入、点击失败证据、布局目标解析及 CI 续查。运行前核对已部署服务与编译目录 |
+截至 2026-12-20，公开仓库的默认分支是 `main`，暂无 Git 标签或 GitHub Release。核对的公开提交是 `3a948379`，包版本字段为 `0.3.78`，Agent 规则和 Skill 包版本分别为 111、179。安装教程和教学包固定到该提交，便于获取同一份源码。[公开提交](https://github.com/codingriver/upilot/commit/3a948379f404999c06981cc063f0ccda542adde2) · [版本清单](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/skills/upilot-mcp/template-manifest.json) · [发布记录](https://github.com/codingriver/upilot/releases)
 
-三者的包版本字段都为 `0.3.78`。文中历史数据沿用当时的运行环境。新增实验报告标记本次 Editor、实际来源和证据。测试包内部夹具、包内公开 Samples 和本系列商店教学源码各有独立的安装步骤。
+文中的截图、运行时长和通过数沿用各自的实验环境。复现实验时核对 Unity 版本、包来源、已启动的 MCP Server 和实际工具目录。仓库的共享测试夹具、包内 Samples 和本系列的商店教学源码各有独立入口。[共享测试包](https://github.com/codingriver/upilot/tree/3a948379f404999c06981cc063f0ccda542adde2/Tests~/UPilot.Tests) · [包内 Samples](https://github.com/codingriver/upilot/tree/3a948379f404999c06981cc063f0ccda542adde2/Samples~) · [教学工程源码](https://github.com/codingriver/codingriver.github.io/tree/master/examples/upilot-engineering)
 
 <a id="lab"></a>
 

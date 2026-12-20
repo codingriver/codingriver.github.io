@@ -16,7 +16,7 @@ tags:
 
 > **UPilot 工程实践 · 第三卷**　**可观测性与工程诊断**
 >
-> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series) · [开源仓库](https://github.com/codingriver/upilot)
 >
 > 沿对象、CPU、渲染、资源、内存和画面分别取证。
 >
@@ -159,7 +159,7 @@ print(len(diff), statistics.median(diff))
 
 如果真实场景只有几十个候选对象，我会先在实际技能代码外再套一层 Marker，确认找目标这一步占了多少。若真正贵的是遍历全部敌人，先减少候选数量更值得试。最终把改动放回目标设备，用同一段战斗回放比较整帧时间和卡顿帧。
 
-UPilot 的 [Profiler 采集实现](https://github.com/codingriver/upilot/blob/v0.3.78/Editor/Core/UPilotRuntimeDiagnosticsService.cs) 用 ProfilerRecorder 读取聚合数据。要进一步解释某一帧为何出现峰值，还需要在 Unity Profiler 的 Timeline 中看线程和调用关系。
+UPilot 的 [Profiler 采集实现](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Editor/Core/UPilotRuntimeDiagnosticsService.cs) 用 ProfilerRecorder 读取聚合数据。要进一步解释某一帧为何出现峰值，还需要在 Unity Profiler 的 Timeline 中看线程和调用关系。
 
 ## 当前开发版导读
 

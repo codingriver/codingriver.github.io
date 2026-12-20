@@ -16,7 +16,7 @@ tags:
 
 > **UPilot 工程实践 · 第五卷**　**框架扩展与二次开发**
 >
-> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series) · [开源仓库](https://github.com/codingriver/upilot)
 >
 > 在项目中实现 Step、Provider 和资源动作，再沿双端源码实现命名工具与插件。
 >
@@ -40,7 +40,7 @@ tags:
 
 ## 壹、 怎样证明追踪没有改变原方法
 
-我从 [UPilotUiTraceTests.cs](https://github.com/codingriver/upilot/blob/v0.3.78/Tests~/UPilot.Tests/Tests/Editor/Optional/MonoHook.Tracing/UPilotUiTraceTests.cs) 里单独选了 `ManagedCallsPreserveSameValueCallCountExceptionAndOriginalAfterStop`。Unity Test Framework 返回 1 通过、0 失败，清理完成。这个测试关闭了差值采样，只开托管调用和调用栈。
+我从 [UPilotUiTraceTests.cs](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Tests~/UPilot.Tests/Tests/Editor/Optional/MonoHook.Tracing/UPilotUiTraceTests.cs) 里单独选了 `ManagedCallsPreserveSameValueCallCountExceptionAndOriginalAfterStop`。Unity Test Framework 返回 1 通过、0 失败，清理完成。这个测试关闭了差值采样，只开托管调用和调用栈。
 
 | 操作 | 原方法累计调用 | 当前会话累计事件 |
 | --- | ---: | ---: |
@@ -66,7 +66,7 @@ Assert.That(actual, Is.SameAs(expected));
 
 这是测试工程导入自定义示例前的窗口。开了总开关，下面的生命周期方法仍显示未安装。实际排查先开需要的一项，尤其别一口气给所有高频 Update 开调用栈。
 
-[完整示例](https://github.com/codingriver/upilot/blob/v0.3.78/Samples~/MonoHookTracing/Editor/CustomValueHookPoint.cs) 的 asmdef 只面向 Editor，引用 `UPilot.MonoHook.Tracing.Contracts.Editor`，带有 `!UPILOT_DISABLE_MONOHOOK_TRACING` 条件。实现类使用 `UPilotMonoHookPoint` 特性，显式指定稳定 ID `sample.custom.value`。
+[完整示例](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Samples~/MonoHookTracing/Editor/CustomValueHookPoint.cs) 的 asmdef 只面向 Editor，引用 `UPilot.MonoHook.Tracing.Contracts.Editor`，带有 `!UPILOT_DISABLE_MONOHOOK_TRACING` 条件。实现类使用 `UPilotMonoHookPoint` 特性，显式指定稳定 ID `sample.custom.value`。
 
 | 角色 | 示例方法 | 职责 |
 | --- | --- | --- |
@@ -142,7 +142,7 @@ private static int SetValueReplacement(int value)
 
 ### 3. 让基类管理安装和卸载
 
-[公开扩展契约](https://github.com/codingriver/upilot/blob/v0.3.78/Editor/Optional/MonoHook.Tracing.Contracts/UPilotMonoHookProvider.cs) 里，基类遍历绑定，保存安装句柄，卸载时逆序释放。重写 `UninstallCore` 时先调用基类，再清理自己的事件接收器。示例声明 `PassThrough`，不支持拦截。
+[公开扩展契约](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Editor/Optional/MonoHook.Tracing.Contracts/UPilotMonoHookProvider.cs) 里，基类遍历绑定，保存安装句柄，卸载时逆序释放。重写 `UninstallCore` 时先调用基类，再清理自己的事件接收器。示例声明 `PassThrough`，不支持拦截。
 
 对于没有可用托管方法体的入口、开放泛型、已被占用的物理入口，先看 Unsupported 或 Skipped 的原因。遇到不支持的 UI 属性，还可以回到变化采样，但要保留“调用者未知”这个限制。
 

@@ -14,7 +14,7 @@ tags:
 
 > **UPilot 工程实践 · 第二卷**　**Unity 工程自动化能力**
 >
-> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series) · [开源仓库](https://github.com/codingriver/upilot)
 >
 > 按日常开发任务选择编辑器能力，理解写入、回读和输入的边界。
 >

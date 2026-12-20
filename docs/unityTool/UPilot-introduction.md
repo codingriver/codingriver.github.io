@@ -17,7 +17,7 @@ tags:
 
 > **UPilot 工程实践 · 第一卷**　**框架架构与设计原理**
 >
-> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series)
+> [00　框架与能力导论 · 全系列目录](UPilot-engineering.md#series) · [开源仓库](https://github.com/codingriver/upilot)
 >
 > 从系统分层走到真实请求，理解工程身份、主线程和任务归属。
 >
@@ -42,6 +42,8 @@ tags:
 我在改动前后各让 AI 问了 Unity 一次。两次返回的 `Cube_00` 实例 ID 都是 `4294964214`，坐标从 `(-4, 0.6, -4)` 变成了 `(7, 0.6, 0)`。另外 24 个也可以逐一核对。这就是我开发 [UPilot](https://github.com/codingriver/upilot) 想解决的问题。AI 操作完编辑器，还能回到同一个工程里检查自己做得对不对。
 
 这是 UPilot 系列的安装与上手篇。下面从安装讲到第一次操作，最后回到 Unity 核对这 25 个方块。
+
+UPilot 已公开源码，采用 MIT 许可证。仓库里可以查看 Unity 包、MCP Server、Flow、分发 Skill 和示例。遇到安装或运行问题时，可在 Issues 附上 Unity 版本、包来源以及脱敏后的错误摘要。[UPilot 开源仓库](https://github.com/codingriver/upilot) · [许可证](https://github.com/codingriver/upilot/blob/main/LICENSE.md) · [问题反馈](https://github.com/codingriver/upilot/issues)
 
 ## 壹、 我为什么要做 UPilot
 
@@ -75,12 +77,12 @@ tags:
 3. 输入下面的地址，点 **Add**，等待 Unity 导入并完成编译。
 
 ```text
-https://github.com/codingriver/upilot.git#v0.3.78
+https://github.com/codingriver/upilot.git#3a948379f404999c06981cc063f0ccda542adde2
 ```
 
 ![Unity Package Manager 左侧选中 Codingriver 下的 UPilot，右侧显示包名和版本 0.3.78](image/UPilot-introduction/package-manager.png)
 
-我在开发工程里直接引用本地源码，所以图中带有 `Local` 标记。通过上面的 Git 地址安装时，核对包名 `io.github.codingriver.upilot` 和版本即可。地址末尾的标签把版本固定在 [v0.3.78](https://github.com/codingriver/upilot/tree/v0.3.78)，方便大家对着同一版代码看。
+截图里的 `Local` 表示当时引用的是本地源码。通过 Git 地址安装后，核对包名 `io.github.codingriver.upilot` 和版本字段 `0.3.78`。截至 2026-12-20，公开仓库暂无 Git 标签或 Release，上面的完整提交号用于固定源码。想跟随默认分支可以使用 `https://github.com/codingriver/upilot.git#main`，复现实验时建议保留固定提交号。[固定源码提交](https://github.com/codingriver/upilot/commit/3a948379f404999c06981cc063f0ccda542adde2) · [公开包清单](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/package.json)
 
 ## 肆、 配置 Agent，先认准工程
 
@@ -213,7 +215,7 @@ sequenceDiagram
 
 AI 客户端通过面板上的 HTTP 地址访问本地 Python 服务。服务再通过 WebSocket 与 Unity 里的 Bridge 通信。Unity 的场景 API 需要在主线程调用，所以 Bridge 收到这条查询后，会把工作放进队列，等编辑器更新时再执行。
 
-想顺着源码读，可以先看 Python 端的 [unity_scene_summary](https://github.com/codingriver/upilot/blob/v0.3.78/upilotserver~/src/upilot_mcp/mcp_tools/resource_tools.py)，再看 Unity 端的 [HandleSceneSummaryAsync](https://github.com/codingriver/upilot/blob/v0.3.78/Editor/Core/UPilotResourceService.cs)。在后者里能看到 `EnqueueTracked` 和 `SceneManager.GetSceneAt`。这也解释了为什么刚创建、还没保存的临时场景能出现在结果里。
+想顺着源码读，可以先看 Python 端的 [unity_scene_summary](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/upilotserver~/src/upilot_mcp/mcp_tools/resource_tools.py)，再看 Unity 端的 [HandleSceneSummaryAsync](https://github.com/codingriver/upilot/blob/3a948379f404999c06981cc063f0ccda542adde2/Editor/Core/UPilotResourceService.cs)。在后者里能看到 `EnqueueTracked` 和 `SceneManager.GetSceneAt`。这也解释了为什么刚创建、还没保存的临时场景能出现在结果里。
 
 场景大了，一次查询可能只遍历一部分节点。本文读到 29 个节点时，返回的 `coverageComplete` 为 `true`。遇到它为 `false` 的情况，先检查扫描范围，别急着把已访问的数量当成整个场景的总数。
 
@@ -225,9 +227,9 @@ AI 客户端通过面板上的 HTTP 地址访问本地 Python 服务。服务再
 
 这样只需对照一次 Hierarchy，就能知道它连的是哪个工程，查到的是哪个按钮。[编译和测试实战](UPilot-ai-programming.md)把这套方法用到代码修改上，从一条编译错误开始，一直跟到 Unity 测试给出结果。
 
-[UPilot 开源仓库](https://github.com/codingriver/upilot) · [安装与配置说明](https://github.com/codingriver/upilot#readme) · [反馈问题](https://github.com/codingriver/upilot/issues)
+[官方配置说明](https://github.com/codingriver/upilot#首次配置教程) · [变更记录](https://github.com/codingriver/upilot/blob/main/CHANGELOG.md)
 
-本文使用本地开发版 UPilot 0.3.78，基于提交 `49569541`，包含本地的 Bridge 重连改动。安装示例和源码链接固定到公开标签 `v0.3.78`。立方体实验在 Unity 6000.3.30f1、URP 17.6.0 的 Editor PlayMode 中完成。文中的提示词经过整理，截图、实例 ID 和坐标来自实际运行。
+立方体实验使用当时的 UPilot 0.3.78 本地开发源码，在 Unity 6000.3.30f1、URP 17.6.0 的 Editor PlayMode 中完成。截图、实例 ID 和坐标来自该轮运行。公开源码链接作为现在安装与阅读实现的入口。
 
 <a id="upilot-series"></a>
 
@@ -239,6 +241,6 @@ AI 客户端通过面板上的 HTTP 地址访问本地 Python 服务。服务再
 
 从导论开始，可以按任务选择安装与配置、工具能力、Flow、扩展开发和测试套件。本文的立方体实验保留了当时的 Editor 与部署环境。
 
-安装后先核对实际包路径、当前 Python Server 的版本与工程身份，再查看 Agent 本地安装的规则和 Skill 是否已同步。同名工程可以共存，核对完整工程路径及对应的端点。总览的版本表说明了标签、已提交源码和本地开发版之间的区别。
+安装后先核对实际包路径、当前 Python Server 的版本与工程身份，再查看 Agent 本地安装的规则和 Skill 是否已同步。同名工程可以共存，核对完整工程路径及对应的端点。系列导论记录了公开提交、包版本和历史实验环境。
 
 > **Agent 规则模板**　先确认工程、端点与 Skill 版本。只读查询时保留现场，明确请求的改动完成后按原对象身份回读。

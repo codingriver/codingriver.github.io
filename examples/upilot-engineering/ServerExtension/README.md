@@ -2,7 +2,15 @@
 
 ## 命名 MCP 工具
 
-以 `v0.3.78` 或本地提交 `5b0b68ce` 的独立源码副本为起点。先运行 `python wire_extension.py --root D:/Lessons/upilot-source` 检查定位与 Python 语法，再给同一副本加上 `--apply` 应用。脚本用三个小片段修改当前的公开工具、Domain 服务与 Unity 路由。它在一次进程内先准备并检查全部文本，再保存各文件。运行示例前用 Git 核对差异。
+在独立目录克隆 UPilot，然后切换到本教学工程固定的公开提交。
+
+```powershell
+git clone https://github.com/codingriver/upilot.git upilot-source
+git -C upilot-source checkout --detach 3a948379f404999c06981cc063f0ccda542adde2
+python wire_extension.py --root upilot-source
+```
+
+以上命令在教学包的 `ServerExtension` 目录执行。最后一条只检查定位与 Python 语法，给同一条命令加上 `--apply` 才会写入教学改动。三个片段分别接入公开工具、Domain 服务与 Unity 路由。运行示例前用 Git 核对差异。[固定源码提交](https://github.com/codingriver/upilot/commit/3a948379f404999c06981cc063f0ccda542adde2)
 
 将 Unity 项目和 Python Server 都指向该副本。连接实际端点，确认 `unity_shop_summary` 在 `tools/list` 与 `unity_tools_find` 中可见。在测试场景用 `prefix="Goods", maxNodes=500` 查询，再以 `maxNodes=1` 查看截断。对照 `unity_tool_call(toolName="unity_shop_summary", args={"prefix":"Goods","maxNodes":500})`。Python 参数与 C# 处理器单独检查边界。该示例以已加载场景的节点为查询范围。
 
