@@ -109,7 +109,7 @@ next: false
 - [世界地图合批优化实战分享](u3d/世界地图合批优化实战分享.md)
 - [DOTS笔记](ANote/DOTS笔记.md)
 - [jenkins记录](ANote/jenkins记录.md)
-- [Unity 网络消息反序列化优化：缓冲区复用与对象池](ANote/Unity-Sproto-buffer-pooling.md)
+- [Unity 网络消息反序列化优化：缓冲区复用与对象池](u3d/Unity-Sproto-buffer-pooling.md)
 - [IGG性能分析笔记](ANote/IGG性能分析笔记.md)
 - [EOC项目笔记](ANote/EOC项目笔记.md)
 
