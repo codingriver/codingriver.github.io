@@ -133,7 +133,7 @@ next: false
 - [SRPBatcher和GPUInstance](ANote/SRPBatcher和GPUInstance.md)
 - [Shader笔记](ANote/Shader笔记.md)
 - [unity编辑器笔记](ANote/unity编辑器笔记.md)
-- [包体大小优化笔记](ANote/包体大小优化笔记.md)
+- [Unity AssetBundle 包体优化实践](u3d/Unity-AssetBundle-size-optimization.md)
 - [Unity渲染顺序](u3d/Unity渲染顺序.md)
 - [MeshRenderer在Inspector设置SorttingLayerName和SorttingOrder](unity-editor/MeshRenderer在Inspector设置SorttingLayerName和SorttingOrder.md)
 - [PBR笔记](ANote/PBR笔记.md)

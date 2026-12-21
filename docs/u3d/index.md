@@ -38,6 +38,7 @@ comments: false
 - [Unity-Texture2D的SetPiexl严重耗时的优化方案](Unity-Texture2D的SetPiexl严重耗时的优化方案.md)
 - [Unity-使用Android-Splash](Unity-使用Android-Splash.md)
 - [Unity-性能优化相关知识(转)](<Unity-性能优化相关知识(转).md>)
+- [Unity AssetBundle 包体优化实践](Unity-AssetBundle-size-optimization.md)
 - [Unity-日志文件的存放](Unity-日志文件的存放.md)
 - [Unity切入后台，切入前台，获取焦点，失去焦点等](Unity切入后台，切入前台，获取焦点，失去焦点等.md)
 - [Unity判断机型是否为iPhoneX等](Unity判断机型是否为iPhoneX等.md)
