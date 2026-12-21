@@ -17,7 +17,13 @@ tableOfContents:
 
 一个角色有几千个顶点。它从站立变成跑步时，动画纹理要为每个顶点存一个新位置吗？骨骼蒙皮利用了网格本身已有的信息。顶点在绑定姿势下的位置、影响它的骨骼及权重都可以复用。每帧变化的是骨骼姿势。把各帧的骨骼变换写进纹理，顶点着色器就能用同一份网格算出当前姿势。两个角色共享这份数据时，也可以各选各的帧。
 
-下面用一个顶点把整条链路走一遍。先在纸上算出它的位置，再看编辑器把哪几个数写进纹理，最后跟着 Shader 把同一个位置读回来。真实角色使用 Skel 的跑步动画验算。实现以 Unity 2022.3、URP 14、GPUSkin 0.1.0（提交 `7c19914`）为准，源码路径相对于包根目录。
+下面用一个顶点把整条链路走一遍。先在纸上算出它的位置，再看编辑器把哪几个数写进纹理，最后跟着 Shader 把同一个位置读回来。真实角色使用 Skel 的跑步动画验算。本文讲解对应 GPUSkin 0.1.0 的 [`7c19914`](https://github.com/codingriver/gpuskin/commit/7c19914160b8175fc52a3102d1161ae0beb9de68) 提交，源码链接也指向该版本。
+
+> **源码与安装**
+>
+> GPUSkin 源码已公开。在 Unity 2022.3 LTS、URP 14 工程中打开 **Window → Package Manager → + → Add package from git URL**，输入 `https://github.com/codingriver/gpuskin.git`。
+>
+> 安装后打开 **Window → GPUSkin → 示例 → 角色特效**，等待示例资产生成，再进入 Play Mode，即可看到两只 Skel 同步跑步。[GPUSkin 源码仓库](https://github.com/codingriver/gpuskin) · [模型烘焙与播放操作手册](https://github.com/codingriver/gpuskin/blob/main/Documentation~/QuickStart.md)
 
 ## 壹、 骨骼蒙皮的数学原理<a name="壹骨骼蒙皮的数学原理"></a><a id="壹--骨骼蒙皮的数学原理"></a>
 
@@ -131,7 +137,7 @@ $$
 
 ## 贰、 编辑器烘焙：从 FBX 动画到骨骼纹理<a id="_4"></a><a name="贰编辑器烘焙从-fbx-动画到骨骼纹理"></a><a id="贰--编辑器烘焙从-fbx-动画到骨骼纹理"></a>
 
-`Editor/Baking/GpuSkinBaker.cs` 在预览场景中实例化模型。烘焙器先遍历网格，建立固定的编号和权重，再逐动作、逐帧采样骨骼。图中的两条路径最终汇入同一个 `GpuSkinData` 资产。
+`Editor/Baking/GpuSkinBaker.cs` 在预览场景中实例化模型。烘焙器先遍历网格，建立固定的编号和权重，再逐动作、逐帧采样骨骼。图中的两条路径最终汇入同一个 `GpuSkinData` 资产。[GpuSkinBaker.cs](https://github.com/codingriver/gpuskin/blob/7c19914160b8175fc52a3102d1161ae0beb9de68/Editor/Baking/GpuSkinBaker.cs) · [BakeSkeleton.cs](https://github.com/codingriver/gpuskin/blob/7c19914160b8175fc52a3102d1161ae0beb9de68/Editor/Baking/BakeSkeleton.cs)
 
 ```mermaid
 ---
@@ -248,7 +254,7 @@ for (int row = 0; row < 3; row++, pixel++)
 
 ### 1. CPU 根据播放时间选帧
 
-`BakedClip.FrameAt` 先计算 `floor(max(0, 播放秒数) × fps)`。循环动作对 `frameCount` 取余，非循环动作停在最后一个采样帧，再加 `startFrame`。`GpuSkinPlayer` 将得到的整数帧号写入 `_SkinFrames`。这条路径直接选择离散帧，低采样率会体现在动作的步进感上。
+`BakedClip.FrameAt` 先计算 `floor(max(0, 播放秒数) × fps)`。循环动作对 `frameCount` 取余，非循环动作停在最后一个采样帧，再加 `startFrame`。`GpuSkinPlayer` 将得到的整数帧号写入 `_SkinFrames`。这条路径直接选择离散帧，低采样率会体现在动作的步进感上。[GpuSkinData.cs](https://github.com/codingriver/gpuskin/blob/7c19914160b8175fc52a3102d1161ae0beb9de68/Runtime/Data/GpuSkinData.cs) · [GpuSkinPlayer.cs](https://github.com/codingriver/gpuskin/blob/7c19914160b8175fc52a3102d1161ae0beb9de68/Runtime/Components/GpuSkinPlayer.cs)
 
 ```mermaid
 ---
@@ -285,7 +291,7 @@ flowchart TB
 
 ![全局帧固定为 1。Shader 读取像素 72 至 74，算出槽 2 的顶点 (1,1,0)；再读取像素 75 至 77，算出槽 3 的顶点 (2,0,0)。两点按 0.75 和 0.25 加权得到模型坐标 (1.25,0.75,0)。](image/Unity-GPUSkin-bone-animation-texture/shader-vertex-readback.gif)
 
-`Runtime/Shaders/Includes/Skin.hlsl` 用整数像素坐标和固定 LOD 0 取矩阵行。下面节选自 `ReadRow` 与 `SkinVertex`，保留了写入端同样的乘三、取余和整除。`v.positionOS.w` 为 1，因此每行的 A 通道自然加进平移量。
+`Runtime/Shaders/Includes/Skin.hlsl` 用整数像素坐标和固定 LOD 0 取矩阵行。下面节选自 `ReadRow` 与 `SkinVertex`，保留了写入端同样的乘三、取余和整除。`v.positionOS.w` 为 1，因此每行的 A 通道自然加进平移量。[Skin.hlsl](https://github.com/codingriver/gpuskin/blob/7c19914160b8175fc52a3102d1161ae0beb9de68/Runtime/Shaders/Includes/Skin.hlsl)
 
 ```hlsl
 // ReadRow
@@ -326,7 +332,7 @@ $$
 
 ![两只 Skel 播放同一段 Running_A。左侧角色叠加火焰，右侧角色使用基础材质，可对照腿和手臂的摆动。](image/Unity-GPUSkin-bone-animation-texture/skel-running.gif)
 
-`GPUSkinTest` 中的示例源文件是 `Packages/io.github.codingriver.gpuskin/Samples/Skel/Models/Skel.fbx`。在 **Window → GPUSkin → 示例 → 烘焙示例模型** 生成 `Assets/GPUSkinSamples/CrowdBenchmark/Generated/Skeleton_Warrior/Skeleton_Warrior.asset`。这份资产的 LOD0 有 9 个网格，采用 30 FPS、123 个骨骼槽。七个动作共用一张 512 × 256 的 RGBAHalf 纹理。
+包内的示例源文件是 `Samples/Skel/Models/Skel.fbx`。在 **Window → GPUSkin → 示例 → 烘焙示例模型** 生成 `Assets/GPUSkinSamples/CrowdBenchmark/Generated/Skeleton_Warrior/Skeleton_Warrior.asset`。本文用这份资产验算。它的 LOD0 有 9 个网格，采用 30 FPS、123 个骨骼槽。七个动作共用一张 512 × 256 的 RGBAHalf 纹理。[Skel 示例说明](https://github.com/codingriver/gpuskin/blob/7c19914160b8175fc52a3102d1161ae0beb9de68/Samples/Skel/README.md)
 
 | 动作 | 起始帧 | 帧数 | 烘焙的循环标记 |
 | --- | ---: | ---: | --- |
@@ -368,7 +374,7 @@ Vector3 reference = instance.transform.InverseTransformPoint(world);
 
 ### 1. Animator、SRP 与 Instancing<a id="1_4"></a>
 
-共享纹理解决了动作数据复用。如何把角色提交给渲染管线，还取决于绘制路径。在 `GpuSkinPlayer.Submit` 中，**GPUSkin SRP** 给每个播放器的材质实例设置当前帧，再逐网格、逐子网格调用 `Graphics.DrawMesh`。SRP Batcher 可以降低兼容绘制之间的状态切换开销。**GPUSkin Instancing** 把网格、子网格、材质、图层、阴影设置等条件相容的提交分组，给每个实例上传自己的变换和帧参数。以下节选来自 `Runtime/Rendering/GpuSkinDraw.cs` 的 `Flush`。单批数组容量为 1023，场景的总 Draw Calls 还受网格、材质和实际渲染 Pass 影响。[SRP Batcher 和 GPU Instancing](../ANote/SRPBatcher和GPUInstance.md)
+共享纹理解决了动作数据复用。如何把角色提交给渲染管线，还取决于绘制路径。在 `GpuSkinPlayer.Submit` 中，**GPUSkin SRP** 给每个播放器的材质实例设置当前帧，再逐网格、逐子网格调用 `Graphics.DrawMesh`。SRP Batcher 可以降低兼容绘制之间的状态切换开销。**GPUSkin Instancing** 把网格、子网格、材质、图层、阴影设置等条件相容的提交分组，给每个实例上传自己的变换和帧参数。以下节选来自 `Runtime/Rendering/GpuSkinDraw.cs` 的 `Flush`。单批数组容量为 1023，场景的总 Draw Calls 还受网格、材质和实际渲染 Pass 影响。[GpuSkinDraw.cs](https://github.com/codingriver/gpuskin/blob/7c19914160b8175fc52a3102d1161ae0beb9de68/Runtime/Rendering/GpuSkinDraw.cs) · [SRP Batcher 和 GPU Instancing](../ANote/SRPBatcher和GPUInstance.md)
 
 ```csharp
 batch.properties.SetVectorArray(GpuSkinPlayer.FrameProperty, batch.frames);
@@ -397,8 +403,8 @@ Graphics.DrawMeshInstanced(key.mesh, key.sub, key.mat, batch.matrices, batch.cou
 | Draw Calls 中位数 | 18,005 | 9,005 | 23 |
 | SetPass 中位数 | 19 | 12 | 6 |
 
-数据来自 2026-12-10 的 `GPUSkinTest`，场景对应 GPUSkin 提交 `466e352`。测试机为 Windows 10、i7-6700K、GTX 970、D3D11，使用 Unity 2022.3.62f3c1 **Editor PlayMode**、URP 14.0.12 High Fidelity，Game 视图 1080 × 1920，关闭 VSync，帧率上限为 -1。每种模式预热至少 5 秒，第一轮按表格顺序采集，第二轮反向。每轮跳过开头 10 个样本，取随后连续 300 帧。表中分位数用每种模式合并后的 600 帧计算，P95 表示 95% 的采样帧耗时在该值以内。
+数据来自 2026-12-10 的 `GPUSkinTest`，场景对应 GPUSkin 提交 [`466e352`](https://github.com/codingriver/gpuskin/commit/466e35253417ab07923e49643424f9f67af117d9)。测试机为 Windows 10、i7-6700K、GTX 970、D3D11，使用 Unity 2022.3.62f3c1 **Editor PlayMode**、URP 14.0.12 High Fidelity，Game 视图 1080 × 1920，关闭 VSync，帧率上限为 -1。每种模式预热至少 5 秒，第一轮按表格顺序采集，第二轮反向。每轮跳过开头 10 个样本，取随后连续 300 帧。表中分位数用每种模式合并后的 600 帧计算，P95 表示 95% 的采样帧耗时在该值以内。[复现步骤与逐轮结果](https://github.com/codingriver/gpuskin/blob/7c19914160b8175fc52a3102d1161ae0beb9de68/Documentation~/Benchmarks/Skel-1000.md) · [1,800 帧原始数据 CSV](https://github.com/codingriver/gpuskin/blob/7c19914160b8175fc52a3102d1161ae0beb9de68/Documentation~/Benchmarks/skel-1000-frames.csv)
 
 从 Animator 切到 GPUSkin SRP，同时更换了动画求值、蒙皮和绘制路径，两列之差包含多项成本。两条 GPUSkin 路径使用相同的骨骼纹理和着色器蒙皮算法，绘制提交从逐实例切换为分组实例化，Draw Calls 中位数从 9005 降到 23。图中测量的是 Unity Profiler 的 `CPU Total Frame Time`，其中包含等待。Instancing 两轮各自的 P95 为 23.8 和 62.1 ms，Editor 慢帧有明显波动。评估手机上的收益时，还需要在目标 Player 上分别采 CPU、GPU 时间。
 
-Skel 模型和原始调色板来自 Kay Lousberg 的 *KayKit Character Pack: Skeletons*，采用 CC0。示例裁剪了动作集合，跑步动图中的火焰通过附加材质绘制。它和骨骼动画各自使用自己的纹理。[KayKit Skeletons](https://kaylousberg.itch.io/kaykit-skeletons) · [CC0 许可](https://creativecommons.org/publicdomain/zero/1.0/)
+Skel 模型和原始调色板来自 Kay Lousberg 的 *KayKit Character Pack: Skeletons*，采用 CC0。示例裁剪了动作集合，跑步动图中的火焰通过附加材质绘制。它和骨骼动画各自使用自己的纹理。GPUSkin 代码的许可说明见仓库 README。[KayKit Skeletons](https://kaylousberg.itch.io/kaykit-skeletons) · [CC0 许可](https://creativecommons.org/publicdomain/zero/1.0/) · [GPUSkin 素材与许可](https://github.com/codingriver/gpuskin#素材与许可)
