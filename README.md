@@ -329,7 +329,6 @@
 - **2022-03-06** - [矩阵笔记](docs/ANote/矩阵笔记.md)
 - **2022-02-12** - [caddy笔记](docs/ANote/caddy笔记.md)
 - **2021-12-22** - [Unity-URP笔记](docs/ANote/Unity-URP笔记.md)
-- **2021-12-20** - [00-Test](docs/ANote/00-Test.md)
 - **2021-08-15** - [CSharp记录](docs/ANote/CSharp记录.md)
 - **2021-08-15** - [Unity记录](docs/ANote/Unity记录.md)
 - **2021-08-15** - [其他记录](docs/ANote/其他记录.md)

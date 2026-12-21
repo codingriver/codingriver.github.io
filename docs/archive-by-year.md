@@ -11,14 +11,14 @@ next: false
 
 [按栏目](all-articles.md) · **按年份**
 
-共 278 篇文章。
+共 277 篇文章。
 
 - [2026（62 篇）](#2026)
 - [2025（3 篇）](#2025)
 - [2024（8 篇）](#2024)
 - [2023（7 篇）](#2023)
 - [2022（30 篇）](#2022)
-- [2021（81 篇）](#2021)
+- [2021（80 篇）](#2021)
 - [2020（87 篇）](#2020)
 
 ## 2026
@@ -158,7 +158,6 @@ next: false
 - [Shader光照模型-高光反射](shader/Shader光照模型-高光反射.md)
 - [边缘光和流光特效](shader/边缘光和流光特效.md)
 - [边缘光特效](shader/边缘光特效.md)
-- [00-Test](ANote/00-Test.md)
 - [DirectX环境搭建](Graphics/DirectX环境搭建.md)
 - [Xcode查看真机app沙盒内容，查看app缓存（Cache）文件](IOS/Xcode查看真机app沙盒内容，查看app缓存（Cache）文件.md)
 - [xcode接sdk时报错Undefined-symbols-for-architecture-arm64-](IOS/xcode接sdk时报错Undefined-symbols-for-architecture-arm64-.md)

@@ -8,7 +8,7 @@ comments: false
 
 **按栏目** · [按年份](archive-by-year.md)
 
-按栏目浏览全部 278 篇文章。每个栏目按发布日期从新到旧排列。
+按栏目浏览全部 277 篇文章。每个栏目按发布日期从新到旧排列。
 
 ## AI编程
 
@@ -327,7 +327,6 @@ comments: false
 - **2022-03-06** - [矩阵笔记](ANote/矩阵笔记.md)
 - **2022-02-12** - [caddy笔记](ANote/caddy笔记.md)
 - **2021-12-22** - [Unity-URP笔记](ANote/Unity-URP笔记.md)
-- **2021-12-20** - [00-Test](ANote/00-Test.md)
 - **2021-08-15** - [CSharp记录](ANote/CSharp记录.md)
 - **2021-08-15** - [Unity记录](ANote/Unity记录.md)
 - **2021-08-15** - [其他记录](ANote/其他记录.md)
