@@ -113,7 +113,7 @@ $$
 ## 验证
 
 - 在仓库根目录运行 `python scripts/check_docs.py --strict`，检查文件可读性和 YAML 文档头。有图片时运行 `python scripts/normalize_images.py --check`。
-- 更新索引后运行 `python scripts/generate_readme.py --check`，核对三个生成索引与文章源码一致。若正式文章未出现在「全部文章」，检查它是否直接位于栏目目录下、是否带有 `draft: true`，以及生成索引是否已更新。
+- 更新索引后运行 `python scripts/generate_readme.py --check`，核对 README 栏目入口、首页文章列表、文章归档的栏目与年份视图，以及系列篇首目录是否与源码和配置一致。若正式文章未出现在「全部文章」，检查它是否直接位于栏目目录下、是否带有 `draft: true`，以及生成索引是否已更新。
 
 ### 双端验收
 
