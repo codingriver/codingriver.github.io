@@ -19,7 +19,7 @@ export default defineConfig({
     processor: unified({
       smartypants: false,
       remarkPlugins: [remarkMath, [blogMarkdown, content]],
-      rehypePlugins: [rehypeKatex, [blogHeadingIds, content]],
+      rehypePlugins: [rehypeKatex, blogHeadingIds],
     }),
   },
   integrations: [

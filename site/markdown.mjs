@@ -1,7 +1,7 @@
 import { relative, posix } from 'node:path';
 import { visit } from 'unist-util-visit';
-import { categoryName, docsDir } from './content.mjs';
-import { categoryAnchor, categoryPath, docPath, sourceCategory, urlPath } from './paths.mjs';
+import { docsDir } from './content.mjs';
+import { docPath, urlPath } from './paths.mjs';
 
 const legacyLanguages = { 'c#': 'cs', csharp: 'cs', oc: 'objective-c', gitignore: 'text' };
 
@@ -57,8 +57,7 @@ export function blogMarkdown({ documents, assets }) {
         if (documents.get(target).draft === true && documents.get(source).draft !== true) {
           throw new Error(`Published document links to a draft: docs/${source} → docs/${target}`);
         }
-        const category = sourceCategory(target);
-        node.url = category ? categoryPath(category, suffix.split('#', 1)[0]) : `${docPath(target)}${suffix}`;
+        node.url = `${docPath(target)}${suffix}`;
       } else if (assets.has(target)) {
         node.url = `${urlPath(target)}${suffix}`;
       } else if (node.type === 'image' || /\.md$/i.test(decoded)) {
@@ -112,12 +111,7 @@ function decorateChapterHeading(node, text) {
   );
 }
 
-export function blogHeadingIds({ documents }) {
-  const anchors = new Map();
-  for (const filename of documents.keys()) {
-    const directory = sourceCategory(filename);
-    if (directory) anchors.set(categoryName(directory), categoryAnchor(directory));
-  }
+export function blogHeadingIds() {
   return (tree, file) => {
     const source = file.path && relative(docsDir, file.path);
     const isArticleIndex = source === 'all-articles.md';
@@ -132,9 +126,7 @@ export function blogHeadingIds({ documents }) {
       for (let suffix = 1; !id || ids.has(id); suffix++) id = `${base}_${suffix}`;
       ids.add(id);
       node.properties.id = id;
-      if (isArticleIndex && node.tagName === 'h2' && anchors.has(text)) {
-        node.children.unshift({ type: 'element', tagName: 'span', properties: { id: anchors.get(text) }, children: [] });
-      } else if (node.tagName === 'h2') {
+      if (!isArticleIndex && node.tagName === 'h2') {
         decorateChapterHeading(node, text);
       }
       if (firstHeading && node.tagName === 'h1' && text.trim() === file.data.astro?.frontmatter?.title) {

@@ -10,6 +10,8 @@ comments: false
 
 按栏目浏览全部 275 篇文章。每个栏目按发布日期从新到旧排列。
 
+<a id="category-ai-programming"></a>
+
 ## AI编程
 
 - **2026-12-16** - [AI Agent 工程实践：面向复杂软件系统的智能开发架构](ai-programming/00-agent-engineering.md)
@@ -34,11 +36,15 @@ comments: false
 - **2026-12-14** - [Agent 协作架构：能力分解、MCP 工具调用与多智能体编排](ai-programming/04-agent-tools.md)
 - **2026-12-14** - [Agent 能力路由：意图识别、Skill 选择与组合执行](ai-programming/05-skill-routing.md)
 
+<a id="category-Android"></a>
+
 ## Android 开发
 
 - **2020-12-13** - [Android-App内打开自带浏览器](Android/Android-App内打开自带浏览器.md)
 - **2020-12-13** - [Android　分享App-Icon透明图片到微信变黑的问题](Android/Android　分享App-Icon透明图片到微信变黑的问题.md)
 - **2020-12-13** - [Android，iOS-通过浏览器打开app](Android/Android，iOS-通过浏览器打开app.md)
+
+<a id="category-csharp"></a>
 
 ## C# 语言与工程
 
@@ -58,10 +64,14 @@ comments: false
 - **2020-12-13** - [中文和unicode互转](csharp/中文和unicode互转.md)
 - **2020-12-13** - [客户端开发CSharp命名规范手册](csharp/客户端开发CSharp命名规范手册.md)
 
+<a id="category-lua"></a>
+
 ## Lua 语言
 
 - **2021-04-07** - [lua中类的实现](lua/lua中类的实现.md)
 - **2021-04-07** - [lua闭包和and-or操作符及其它的说明](lua/lua闭包和and-or操作符及其它的说明.md)
+
+<a id="category-shader"></a>
 
 ## Shader 与图形学
 
@@ -84,6 +94,8 @@ comments: false
 - **2020-12-13** - [Shader法线纹理](shader/Shader法线纹理.md)
 - **2020-12-13** - [Shader法线贴图](shader/Shader法线贴图.md)
 - **2020-12-13** - [Shader法线贴图（世界空间）](shader/Shader法线贴图（世界空间）.md)
+
+<a id="category-unityTool"></a>
 
 ## Unity 工具
 
@@ -128,6 +140,8 @@ comments: false
 - **2020-12-13** - [ProfilerHelper辅助工具](unityTool/ProfilerHelper辅助工具.md)
 - **2020-12-13** - [URLHelper-URL编码解码工具](unityTool/URLHelper-URL编码解码工具.md)
 - **2020-12-13** - [ZipHelper压缩工具](unityTool/ZipHelper压缩工具.md)
+
+<a id="category-u3d"></a>
 
 ## Unity 开发
 
@@ -198,6 +212,8 @@ comments: false
 - **2020-12-13** - [使用TexturePacker命令行的一个坑](u3d/使用TexturePacker命令行的一个坑.md)
 - **2020-12-13** - [苹果内购](u3d/苹果内购.md)
 
+<a id="category-unity-editor"></a>
+
 ## Unity 编辑器扩展
 
 - **2026-12-16** - [Unity 关卡编辑器 LevelForge 的设计与实现](unity-editor/LevelForge-level-editor-design.md)
@@ -206,6 +222,8 @@ comments: false
 - **2021-12-20** - [SerializedObject获取所有属性](unity-editor/SerializedObject获取所有属性.md)
 - **2021-04-07** - [Unity编辑器扩展菜单项](unity-editor/Unity编辑器扩展菜单项.md)
 - **2020-12-13** - [unity编辑器-自定义Inspector面板](unity-editor/unity编辑器-自定义Inspector面板.md)
+
+<a id="category-IOS"></a>
 
 ## iOS 开发
 
@@ -221,9 +239,13 @@ comments: false
 - **2020-12-13** - [ios-配置ItunesConnect添加应用](IOS/ios-配置ItunesConnect添加应用.md)
 - **2020-12-13** - [ios配置开发者证书及添加AppID](IOS/ios配置开发者证书及添加AppID.md)
 
+<a id="category-Graphics"></a>
+
 ## 图形学
 
 - **2021-12-20** - [DirectX环境搭建](Graphics/DirectX环境搭建.md)
+
+<a id="category-other"></a>
 
 ## 工具与系统
 
@@ -253,6 +275,8 @@ comments: false
 - **2020-12-13** - [win7安装Vs2015失败的解决方案(安装vs多个版本的问题)](other/win7安装Vs2015失败的解决方案(安装vs多个版本的问题).md)
 - **2020-12-13** - [用astash 画UML类图](other/用astash%20画UML类图.md)
 
+<a id="category-math"></a>
+
 ## 数学与图形学基础
 
 - **2024-03-13** - [透视校正差值](math/透视校正差值.md)
@@ -268,6 +292,8 @@ comments: false
 - **2021-04-07** - [微分和积分数学公式大全](math/微分和积分数学公式大全.md)
 - **2020-12-13** - [线性代数的本质](math/线性代数的本质.md)
 
+<a id="category-datastruct"></a>
+
 ## 数据结构与算法
 
 - **2021-04-07** - [AVL树详解](datastruct/AVL树详解.md)
@@ -277,9 +303,13 @@ comments: false
 - **2021-04-07** - [十大经典排序算法及比较与分析](datastruct/十大经典排序算法及比较与分析.md)
 - **2021-04-07** - [树和二叉树基本讲解](datastruct/树和二叉树基本讲解.md)
 
+<a id="category-datastructbase"></a>
+
 ## 数据结构基础
 
 - **2021-04-07** - [浮点数的内存存储和运算](datastructbase/浮点数的内存存储和运算.md)
+
+<a id="category-basesystem"></a>
 
 ## 系统基础
 
@@ -292,6 +322,8 @@ comments: false
 - **2020-12-13** - [位运算实现加减乘除](basesystem/位运算实现加减乘除.md)
 - **2020-12-13** - [十进制和二进制互相转换](basesystem/十进制和二进制互相转换.md)
 - **2020-12-13** - [原码、反码、补码和移码详解](basesystem/原码、反码、补码和移码详解.md)
+
+<a id="category-ANote"></a>
 
 ## 项目记录与随笔
 

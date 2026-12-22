@@ -133,8 +133,7 @@ def check_build(args):
     records = [record for group in groups.values() for record in group]
     articles = {article_route(record.docs_path) for record in records}
     require(len(articles) == len(records), 'Multiple source articles share the same output route')
-    directories = {record.directory for record in records}
-    column_ids = {f'category-{directory}' for directory in directories if (Path('docs') / directory / 'index.md').is_file()}
+    column_ids = {f'category-{directory}' for directory in groups}
     files = {path.relative_to(args.dist).as_posix() for path in args.dist.rglob('*.html')}
 
     def read(route):

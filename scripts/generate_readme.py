@@ -22,9 +22,10 @@ import re
 from pathlib import Path
 from collections import defaultdict
 from datetime import date, datetime
+from html import escape
 from itertools import chain, groupby
 from typing import NamedTuple
-from urllib.parse import unquote
+from urllib.parse import quote, unquote
 
 import yaml
 from front_matter import load_front_matter
@@ -39,9 +40,7 @@ CATEGORY_NAMES = json.loads(
 class Article(NamedTuple):
     title: str
     display_date: str
-    readme_path: str
     docs_path: str
-    directory: str
     published_date: date | None
 
 
@@ -152,7 +151,7 @@ def get_article_info(filepath):
 # ──────────────────────────────────────────────
 
 def scan_docs():
-    """返回按栏目分组的文章，以及跳过的文章和草稿。"""
+    """返回按栏目目录分组的文章，以及跳过的文章和草稿。"""
     docs_dir = Path('docs').resolve()
     repo_root = docs_dir.parent
     articles = defaultdict(list)
@@ -167,9 +166,8 @@ def scan_docs():
         if not category_dir.is_dir() or category_dir.name.startswith('.'):
             continue
         dir_name = category_dir.name
-        category_name = CATEGORY_NAMES.get(dir_name, dir_name)
         for md_file in sorted(category_dir.glob('*.md'), key=lambda path: path.name):
-            if md_file.name == 'index.md':
+            if md_file.name == 'index.md' or md_file.name.startswith(('.', '_')):
                 continue
             info = get_article_info(md_file)
             if info is None:
@@ -182,13 +180,16 @@ def scan_docs():
             title = info['title']
             date = info['date']
 
-            readme_path = md_file.relative_to(repo_root).as_posix().replace(' ', '%20')
             docs_path = md_file.relative_to(docs_dir).as_posix().replace(' ', '%20')
 
-            entry = Article(title, date, readme_path, docs_path, dir_name, info['published_date'])
-            articles[category_name].append(entry)
+            entry = Article(title, date, docs_path, info['published_date'])
+            articles[dir_name].append(entry)
 
     return articles, skipped_files, skipped_draft_files
+
+
+def archive_columns(articles):
+    return sorted((CATEGORY_NAMES.get(directory, directory), directory) for directory in articles)
 
 
 # ──────────────────────────────────────────────
@@ -196,14 +197,14 @@ def scan_docs():
 # ──────────────────────────────────────────────
 
 def generate_readme_section(articles):
-    lines = ['## \U0001f4da 完整文章索引\n']
-    for category in sorted(articles.keys()):
-        items = articles[category]
-        lines.append('\n### ' + category + '\n')
-        for article in sorted(items, key=lambda item: item.display_date, reverse=True):
-            lines.append(f'- **{article.display_date}** - [{article.title}]({article.readme_path})')
-    lines.append('\n### 项目记录与随笔\n')
-    lines.append('详见 [ANote 栏目](docs/ANote/index.md)\n')
+    lines = [
+        '## \U0001f4da 完整文章索引',
+        '',
+        '[按栏目浏览全部文章](docs/all-articles.md) · [按年份浏览](docs/archive-by-year.md)',
+        '',
+    ]
+    lines.extend(f'- [{category}](docs/all-articles.md#category-{quote(directory, safe="")})'
+                 for category, directory in archive_columns(articles))
     return '\n'.join(lines)
 
 
@@ -240,9 +241,9 @@ def generate_all_articles_page(articles):
         f'按栏目浏览全部 {sum(map(len, articles.values()))} 篇文章。每个栏目按发布日期从新到旧排列。',
         '',
     ]
-    for category in sorted(articles.keys()):
-        items = articles[category]
-        lines.append('## ' + category + '\n')
+    for category, directory in archive_columns(articles):
+        items = articles[directory]
+        lines.extend([f'<a id="category-{escape(directory)}"></a>', '', f'## {category}', ''])
         for article in sorted(items, key=lambda item: item.display_date, reverse=True):
             lines.append(f'- **{article.display_date}** - [{article.title}]({article.docs_path})')
         lines.append('')

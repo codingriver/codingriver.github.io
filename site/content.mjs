@@ -3,7 +3,7 @@ import { copyFile, mkdir, writeFile } from 'node:fs/promises';
 import { dirname, extname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
-import { categoryPath, docPath, docSlug, repoUrl, siteUrl, sourceCategory, urlPath } from './paths.mjs';
+import { docPath, docSlug, repoUrl, siteUrl, urlPath } from './paths.mjs';
 
 export const docsDir = fileURLToPath(new URL('../docs/', import.meta.url));
 const categories = JSON.parse(readFileSync(new URL('./categories.json', import.meta.url), 'utf8'));
@@ -38,7 +38,7 @@ export function readSiteContent() {
   for (const name of files()) {
     const extension = extname(name).toLowerCase();
     if (assetTypes.has(extension)) assets.add(name);
-    if (extension !== '.md' || posix.basename(name).startsWith('_')) continue;
+    if (extension !== '.md' || posix.basename(name).startsWith('_') || name.endsWith('/index.md')) continue;
     const source = readFileSync(join(docsDir, name), 'utf8');
     const header = source.match(/^\uFEFF?---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
     const data = header ? parse(header[1]) : {};
@@ -60,7 +60,7 @@ export function buildSidebar(documents) {
   const upilotItems = [];
   for (const [filename, data] of documents) {
     const [directory, name] = filename.split('/');
-    if (!name || sourceCategory(filename) || data.draft === true) continue;
+    if (!name || data.draft === true) continue;
     const items = groups.get(directory) ?? [];
     const item = { label: data.title, slug: docSlug(filename) };
     const upilotNumber = upilotChapters.get(filename);
@@ -99,12 +99,8 @@ export function oldSitePaths({ documents, assets }) {
     ['博客维护说明.html', `${repoUrl}/blob/master/AGENTS.md`],
   ]);
   for (const [filename, data] of documents) {
-    if (data.draft === true || filename === '404.md') continue;
-    const category = sourceCategory(filename);
-    if (category) redirects.set(filename.replace(/\.md$/i, '.html'), categoryPath(category));
-    else if (posix.basename(filename) !== 'index.md') {
-      redirects.set(filename.replace(/\.md$/i, '.html'), docPath(filename));
-    }
+    if (data.draft === true || filename === '404.md' || filename === 'index.md') continue;
+    redirects.set(filename.replace(/\.md$/i, '.html'), docPath(filename));
   }
 
   return {
