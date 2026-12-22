@@ -8,7 +8,7 @@ comments: false
 
 **按栏目** · [按年份](archive-by-year.md)
 
-按栏目浏览全部 277 篇文章。每个栏目按发布日期从新到旧排列。
+按栏目浏览全部 275 篇文章。每个栏目按发布日期从新到旧排列。
 
 ## AI编程
 
@@ -301,11 +301,9 @@ comments: false
 - **2024-07-22** - [NAS笔记](ANote/NAS笔记.md)
 - **2024-07-18** - [cloudflare反向代理工具](ANote/cloudflare反向代理工具.md)
 - **2024-07-05** - [Shell笔记](ANote/Shell笔记.md)
-- **2024-03-13** - [UI笔记](ANote/UI笔记.md)
 - **2024-01-26** - [Linux笔记](ANote/Linux笔记.md)
 - **2023-08-14** - [DOTS笔记](ANote/DOTS笔记.md)
 - **2023-07-28** - [jenkins记录](ANote/jenkins记录.md)
-- **2023-04-03** - [IGG性能分析笔记](ANote/IGG性能分析笔记.md)
 - **2023-01-05** - [EOC项目笔记](ANote/EOC项目笔记.md)
 - **2022-10-11** - [视频处理](ANote/视频处理.md)
 - **2022-09-01** - [设计模式笔记](ANote/设计模式笔记.md)

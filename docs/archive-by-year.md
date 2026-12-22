@@ -11,12 +11,12 @@ next: false
 
 [按栏目](all-articles.md) · **按年份**
 
-共 277 篇文章。
+共 275 篇文章。
 
 - [2026（62 篇）](#2026)
 - [2025（3 篇）](#2025)
-- [2024（8 篇）](#2024)
-- [2023（7 篇）](#2023)
+- [2024（7 篇）](#2024)
+- [2023（6 篇）](#2023)
 - [2022（30 篇）](#2022)
 - [2021（80 篇）](#2021)
 - [2020（87 篇）](#2020)
@@ -98,7 +98,6 @@ next: false
 - [cloudflare反向代理工具](ANote/cloudflare反向代理工具.md)
 - [Shell笔记](ANote/Shell笔记.md)
 - [Nodejs初始化配置](other/nodejs初始化配置.md)
-- [UI笔记](ANote/UI笔记.md)
 - [透视校正差值](math/透视校正差值.md)
 - [Gamma和Linear及sRGB说明](shader/Gamma和Linear及sRGB说明.md)
 - [Linux笔记](ANote/Linux笔记.md)
@@ -110,7 +109,6 @@ next: false
 - [DOTS笔记](ANote/DOTS笔记.md)
 - [jenkins记录](ANote/jenkins记录.md)
 - [Unity 网络消息反序列化优化：缓冲区复用与对象池](u3d/Unity-Sproto-buffer-pooling.md)
-- [IGG性能分析笔记](ANote/IGG性能分析笔记.md)
 - [EOC项目笔记](ANote/EOC项目笔记.md)
 
 ## 2022

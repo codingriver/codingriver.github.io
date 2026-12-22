@@ -174,7 +174,17 @@ comments: true
 - 禁用不必要的raycastTarget。
 - 实现一个UICircleImage来替代用Mask实现的圆形遮罩裁剪。一般64个点就可以形成圆形。外部再罩一个边框图，就可以消除边缘锯齿。
 
+<a id="ui-overdraw"></a>
 
+#### 全屏透明边框的 Overdraw 对照
+
+全屏边框虽然只在四周有可见颜色，网格仍可能覆盖整个屏幕。在一组 Unity 场景的 Overdraw 视图里，优化前染色覆盖了边框和中央区域，优化后只在四周有染色。
+
+![优化前的 Overdraw 视图，矩形中央和边框区域都被标出](image/unity性能优化总结/edge-overdraw-before.png)
+
+![优化后的 Overdraw 视图，只有边框四周被标出](image/unity性能优化总结/edge-overdraw-after.png)
+
+遇到类似全屏贴图时，先在 Overdraw 视图确认透明中心是否仍被绘制。若中心确实不需要内容，可以用只覆盖四边的网格，再比较画面、边框动画和目标设备上的 GPU 时间。这组历史截图记录了覆盖区域的变化。
 
 ### 程序代码优化
 - 删除空的脚本和不需要的默认方法（例如Update，Start）
