@@ -13,6 +13,7 @@ description: 构建、预览或发布 codingriver.github.io 的 Astro Starlight 
 - 发布前检查工作区和目标变更。依赖未安装或锁文件变更时运行 `pnpm install --frozen-lockfile`。
 - 文章清单、标题、日期或栏目有变动时，运行 `python scripts/generate_readme.py --target all`。发布前用 `python scripts/generate_readme.py --check` 确认首页文章列表、文章归档和 README 与源码一致，再运行 `python scripts/check_docs.py --strict` 和 `python scripts/normalize_images.py --check`。
 - 运行 `pnpm build`，然后用 `python scripts/check_site.py build` 核对构建产物中的文章、栏目锚点、草稿排除和旧索引跳转。
+- 改动涉及草稿或其附件时，在现有发布检查中核对本次推送会公开的源码和附件，并在 `dist/` 中核对附件是否按预期随站点发布。草稿排除检查覆盖文章页面。[草稿源码与附件的公开范围](../blog-write-article/SKILL.md#草稿源码与附件的公开范围)
 
 ## 判断哪条工作流负责
 
