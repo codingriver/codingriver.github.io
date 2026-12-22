@@ -1,6 +1,6 @@
 {
   "title": "UPilot 工程实践",
-  "directory": "unityTool",
+  "directory": "upilot",
   "repository": "https://github.com/codingriver/upilot",
   "intro": {
     "file": "UPilot-engineering.md",

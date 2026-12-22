@@ -117,4 +117,6 @@
 /docs/ai-programming/files/*.zip binary !filter !merge
 /docs/unityTool/files/upilot-engineering.zip binary !filter !merge
 /docs/unityTool/image/UPilot-shop-practice/shop-sale.mp4 binary !filter !merge
+/docs/upilot/files/upilot-engineering.zip binary !filter !merge
+/docs/upilot/image/UPilot-shop-practice/shop-sale.mp4 binary !filter !merge
 /public/downloads/ugui-multiimage.zip binary !filter !merge

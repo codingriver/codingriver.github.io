@@ -57,7 +57,6 @@ export function buildSidebar(documents) {
     { label: '文章归档', slug: 'all-articles' },
   ];
   const groups = new Map();
-  const upilotItems = [];
   for (const [filename, data] of documents) {
     const [directory, name] = filename.split('/');
     if (!name || data.draft === true) continue;
@@ -66,18 +65,13 @@ export function buildSidebar(documents) {
     const upilotNumber = upilotChapters.get(filename);
     const seriesNumber = upilotNumber ?? filename.match(/^ai-programming\/(\d{2})-/)?.[1];
     if (seriesNumber) item.badge = { text: seriesNumber, class: 'blog-series-number' };
-    if (upilotNumber !== undefined) {
-      upilotItems.push(item);
-      continue;
-    }
     items.push(item);
     groups.set(directory, items);
   }
   for (const directory of new Set([...Object.keys(categories), ...groups.keys()])) {
     const items = groups.get(directory) ?? [];
-    if (directory === upilotSeries.directory && upilotItems.length) {
-      upilotItems.sort((a, b) => a.badge.text.localeCompare(b.badge.text));
-      items.unshift({ label: upilotSeries.title, collapsed: true, items: upilotItems });
+    if (directory === upilotSeries.directory) {
+      items.sort((a, b) => (a.badge?.text ?? '99').localeCompare(b.badge?.text ?? '99'));
     }
     if (items?.length) sidebar.push({ label: categoryName(directory), collapsed: true, items });
   }
@@ -99,8 +93,17 @@ export function oldSitePaths({ documents, assets }) {
     ['博客维护说明.html', `${repoUrl}/blob/master/AGENTS.md`],
   ]);
   for (const [filename, data] of documents) {
-    if (data.draft === true || filename === '404.md' || filename === 'index.md') continue;
-    redirects.set(filename.replace(/\.md$/i, '.html'), docPath(filename));
+    const html = filename.replace(/\.md$/i, '.html');
+    if (data.redirectTo !== undefined) {
+      const target = documents.get(data.redirectTo);
+      if (data.draft !== true || !target || target.draft === true) {
+        throw new Error(`Invalid article redirect: ${filename} → ${data.redirectTo}`);
+      }
+      redirects.set(`${docSlug(filename)}/index.html`, docPath(data.redirectTo));
+      redirects.set(html, docPath(data.redirectTo));
+    } else if (data.draft !== true && filename !== '404.md' && filename !== 'index.md') {
+      redirects.set(html, docPath(filename));
+    }
   }
 
   return {

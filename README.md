@@ -18,6 +18,7 @@
 - [C# 语言与工程](docs/all-articles.md#category-csharp)
 - [Lua 语言](docs/all-articles.md#category-lua)
 - [Shader 与图形学](docs/all-articles.md#category-shader)
+- [UPilot 工程实践](docs/all-articles.md#category-upilot)
 - [Unity 工具](docs/all-articles.md#category-unityTool)
 - [Unity 开发](docs/all-articles.md#category-u3d)
 - [Unity 编辑器扩展](docs/all-articles.md#category-unity-editor)

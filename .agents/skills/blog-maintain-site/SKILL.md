@@ -11,6 +11,7 @@ description: 维护 codingriver.github.io 的 Astro Starlight 主题和站点行
 - **首页与导航。** 首页文章列表由[索引生成器](../../../scripts/generate_readme.py)写入[首页源码](../../../docs/index.md)的 `home-articles` 标记。侧栏入口、栏目分组和默认折叠状态在 [site/content.mjs](../../../site/content.mjs)，显示名在[栏目配置](../../../site/categories.json)。桌面侧栏分隔线和首页列表布局在[主题样式](../../../src/styles/blog.css)。
 - **主题与文章交互。** 从 [Astro 配置](../../../astro.config.mjs) 查 Starlight 的语言、样式、Markdown 插件和组件覆盖。图片放大、长代码折叠和 Mermaid 渲染在[正文客户端脚本](../../../src/components/article-client.ts)。文章日期、贡献者与 Giscus 的匹配值在[页脚组件](../../../src/components/BlogFooter.astro)。
 - **路由与旧链接。** [路径规则](../../../site/paths.mjs)定义文章 URL，[内容集合](../../../src/content.config.ts)决定哪些 Markdown 渲染成公开页面，[Markdown 转换](../../../site/markdown.mjs)处理相对链接和标题锚点。旧地址兼容由 [site/content.mjs](../../../site/content.mjs) 在开发和生产构建时提供。移动文章时把原目录式入口和原 `.html` 入口都指向新页面，并核对已有片段链接。栏目入口统一使用索引生成器在「全部文章」中生成的 `category-<目录名>` 锚点。
+  - 原 Markdown 路径可保留迁移提示，写入 `draft: true` 和 `redirectTo: upilot/UPilot-engineering.md`，其中 `redirectTo` 为相对于 `docs/` 的正式文章路径。提示正文提供新 Markdown 的相对链接。构建会从旧目录式和 `.html` 地址直接跳到新正文，并保留查询参数及片段。
 
 ## 按改动验收
 

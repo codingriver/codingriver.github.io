@@ -104,9 +104,9 @@ def check_pages(home, index, archive):
     return columns
 
 
-def check_redirect(page, route):
-    require(page.refresh == ARTICLE_INDEX and urlsplit(page.canonical or '').path == ARTICLE_INDEX,
-            f'{route}: expected a redirect to {ARTICLE_INDEX}')
+def check_redirect(page, route, destination=ARTICLE_INDEX):
+    require(unquote(page.refresh or '') == destination and unquote(urlsplit(page.canonical or '').path) == destination,
+            f'{route}: expected a redirect to {destination}')
 
 
 def changed_article_sample(previous, revision, articles):
@@ -126,7 +126,7 @@ def changed_article_sample(previous, revision, articles):
 
 
 def check_build(args):
-    from generate_readme import archive_sections, home_article_lists, scan_docs
+    from generate_readme import archive_sections, home_article_lists, parse_front_matter, scan_docs
 
     groups, skipped, drafts = scan_docs()
     require(not skipped, 'Markdown scan skipped: ' + ', '.join(skipped))
@@ -160,12 +160,23 @@ def check_build(args):
     require(list(archive.sections.items()) == expected_sections, 'Year archive: incorrect grouping or article order')
     for route in articles:
         require(route.lstrip('/') + 'index.html' in files, f'Article output missing: {route}')
+    redirects = 0
     for filename in drafts:
-        require(article_route(filename[5:]).lstrip('/') + 'index.html' not in files, f'Draft was published: {filename}')
+        source = Path(filename)
+        data = parse_front_matter(source, source.read_text(encoding='utf-8'))
+        route = article_route(filename[5:])
+        if 'redirectTo' not in data:
+            require(route.lstrip('/') + 'index.html' not in files, f'Draft was published: {filename}')
+            continue
+        destination = article_route(data['redirectTo'])
+        require(destination in articles, f'Article redirect target is not published: {filename}')
+        for legacy in (route, route.rstrip('/') + '.html'):
+            check_redirect(read(legacy), legacy, destination)
+            redirects += 1
     for route in LEGACY_INDEXES:
         check_redirect(read(route), route)
     print(f'Checked {len(articles)} articles in both archive views, {len(expected_sections)} year sections, '
-          f'{len(column_ids)} column anchors and {len(LEGACY_INDEXES)} legacy index URLs.')
+          f'{len(column_ids)} column anchors, {len(LEGACY_INDEXES)} legacy index URLs and {redirects} article redirects.')
 
     if args.github_output:
         manifest = {'articles': len(articles), 'columns': len(column_ids),
