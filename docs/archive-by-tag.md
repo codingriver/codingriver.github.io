@@ -11,7 +11,7 @@ next: false
 
 [按栏目](all-articles.md) · [按年份](archive-by-year.md) · **按标签**
 
-共 64 个标签。
+共 65 个标签。
 
 - [Unity（109 篇）](#tag-Unity)
 - [网络（106 篇）](#tag-_e7_bd_91_e7_bb_9c)
@@ -23,12 +23,12 @@ next: false
 - [Shader（29 篇）](#tag-Shader)
 - [AI（23 篇）](#tag-AI)
 - [Agent（21 篇）](#tag-Agent)
-- [iOS（20 篇）](#tag-iOS)
+- [iOS（21 篇）](#tag-iOS)
 - [项目记录（19 篇）](#tag-_e9_a1_b9_e7_9b_ae_e8_ae_b0_e5_bd_95)
 - [性能优化（18 篇）](#tag-_e6_80_a7_e8_83_bd_e4_bc_98_e5_8c_96)
 - [编辑器扩展（17 篇）](#tag-_e7_bc_96_e8_be_91_e5_99_a8_e6_89_a9_e5_b1_95)
+- [Android（15 篇）](#tag-Android)
 - [Git（15 篇）](#tag-Git)
-- [Android（14 篇）](#tag-Android)
 - [异步编程（14 篇）](#tag-_e5_bc_82_e6_ad_a5_e7_bc_96_e7_a8_8b)
 - [数学（12 篇）](#tag-_e6_95_b0_e5_ad_a6)
 - [算法（10 篇）](#tag-_e7_ae_97_e6_b3_95)
@@ -72,6 +72,7 @@ next: false
 - [知识管理（1 篇）](#tag-_e7_9f_a5_e8_af_86_e7_ae_a1_e7_90_86)
 - [笔记（1 篇）](#tag-_e7_ac_94_e8_ae_b0)
 - [粒子特效（1 篇）](#tag-_e7_b2_92_e5_ad_90_e7_89_b9_e6_95_88)
+- [纹理压缩（1 篇）](#tag-_e7_ba_b9_e7_90_86_e5_8e_8b_e7_bc_a9)
 - [计算几何（1 篇）](#tag-_e8_ae_a1_e7_ae_97_e5_87_a0_e4_bd_95)
 - [软件架构（1 篇）](#tag-_e8_bd_af_e4_bb_b6_e6_9e_b6_e6_9e_84)
 - [随笔（1 篇）](#tag-_e9_9a_8f_e7_ac_94)
@@ -126,7 +127,7 @@ next: false
 - [RenderDoc-调试](u3d/RenderDoc-调试.md)
 - [世界地图合批优化实战分享](u3d/世界地图合批优化实战分享.md)
 - [Unity 网络消息反序列化优化：缓冲区复用与对象池](u3d/Unity-Sproto-buffer-pooling.md)
-- [unity性能优化总结](u3d/unity性能优化总结.md)
+- [Unity 移动端性能优化总结——iOS 和 Android 的资源配置与真机排查](u3d/unity性能优化总结.md)
 - [Unity脚本执行顺序](u3d/Unity脚本执行顺序.md)
 - [unity脚本MonoBehaviour默认方法执行顺序测试](u3d/unity脚本MonoBehaviour默认方法执行顺序测试.md)
 - [SRP Batcher 和 GPU Instancing](shader/SRP-Batcher-and-GPU-Instancing.md)
@@ -667,8 +668,9 @@ next: false
 
 <a id="tag-iOS"></a>
 
-## iOS（20 篇）
+## iOS（21 篇）
 
+- [Unity 移动端性能优化总结——iOS 和 Android 的资源配置与真机排查](u3d/unity性能优化总结.md)
 - [Xcode查看真机app沙盒内容，查看app缓存（Cache）文件](IOS/Xcode查看真机app沙盒内容，查看app缓存（Cache）文件.md)
 - [xcode接sdk时报错Undefined-symbols-for-architecture-arm64-](IOS/xcode接sdk时报错Undefined-symbols-for-architecture-arm64-.md)
 - [Unity平台宏定义常用说明](u3d/Unity平台宏定义常用说明.md)
@@ -724,7 +726,7 @@ next: false
 - [Unity Draw Call 与合批优化原理](u3d/Unity-draw-call-batching.md)
 - [世界地图合批优化实战分享](u3d/世界地图合批优化实战分享.md)
 - [Unity 网络消息反序列化优化：缓冲区复用与对象池](u3d/Unity-Sproto-buffer-pooling.md)
-- [unity性能优化总结](u3d/unity性能优化总结.md)
+- [Unity 移动端性能优化总结——iOS 和 Android 的资源配置与真机排查](u3d/unity性能优化总结.md)
 - [Unity AssetBundle 包体优化实践](u3d/Unity-AssetBundle-size-optimization.md)
 - [xlua性能测试](u3d/xlua性能测试.md)
 - [Unity-性能优化相关知识(转)](u3d/Unity-性能优化相关知识(转).md)
@@ -759,6 +761,26 @@ next: false
 - [unity-打包Android报错CommandInvokationFailure--Unable-to-convert-classes-i](u3d/unity-打包Android报错CommandInvokationFailure--Unable-to-convert-classes-i.md)
 - [unity编辑器-自定义Inspector面板](unity-editor/unity编辑器-自定义Inspector面板.md)
 
+<a id="tag-Android"></a>
+
+## Android（15 篇）
+
+- [RenderDoc-调试](u3d/RenderDoc-调试.md)
+- [Unity 移动端性能优化总结——iOS 和 Android 的资源配置与真机排查](u3d/unity性能优化总结.md)
+- [Unity平台宏定义常用说明](u3d/Unity平台宏定义常用说明.md)
+- [UnityProfiler使用Android真机连接测试](u3d/UnityProfiler使用Android真机连接测试.md)
+- [xLua-第三方扩展的添加和编译](u3d/xLua-第三方扩展的添加和编译.md)
+- [Android　分享App-Icon透明图片到微信变黑的问题](Android/Android　分享App-Icon透明图片到微信变黑的问题.md)
+- [Unity切入后台，切入前台，获取焦点，失去焦点等](u3d/Unity切入后台，切入前台，获取焦点，失去焦点等.md)
+- [unity-3DCamera根据宽度适配(3D相机适配)](u3d/unity-3DCamera根据宽度适配(3D相机适配).md)
+- [unity-响应Android返回键](u3d/unity-响应Android返回键.md)
+- [unity-打包Android报错CommandInvokationFailure--Unable-to-convert-classes-i](u3d/unity-打包Android报错CommandInvokationFailure--Unable-to-convert-classes-i.md)
+- [unity-模型显示锯齿问题](u3d/unity-模型显示锯齿问题.md)
+- [unity发布android版本-so静态库打不进去](u3d/unity发布android版本-so静态库打不进去.md)
+- [unity和android交互bug](u3d/unity和android交互bug.md)
+- [unity接入声网sdk视频bug](u3d/unity接入声网sdk视频bug.md)
+- [unity读取StreamingAssets文本文件](u3d/unity读取StreamingAssets文本文件.md)
+
 <a id="tag-Git"></a>
 
 ## Git（15 篇）
@@ -778,25 +800,6 @@ next: false
 - [Sourcetree-Mac安装跳过注册登陆和选择服务器](other/Sourcetree-Mac安装跳过注册登陆和选择服务器.md)
 - [unity编辑器-自定义Inspector面板](unity-editor/unity编辑器-自定义Inspector面板.md)
 - [ZipHelper压缩工具](unityTool/ZipHelper压缩工具.md)
-
-<a id="tag-Android"></a>
-
-## Android（14 篇）
-
-- [RenderDoc-调试](u3d/RenderDoc-调试.md)
-- [Unity平台宏定义常用说明](u3d/Unity平台宏定义常用说明.md)
-- [UnityProfiler使用Android真机连接测试](u3d/UnityProfiler使用Android真机连接测试.md)
-- [xLua-第三方扩展的添加和编译](u3d/xLua-第三方扩展的添加和编译.md)
-- [Android　分享App-Icon透明图片到微信变黑的问题](Android/Android　分享App-Icon透明图片到微信变黑的问题.md)
-- [Unity切入后台，切入前台，获取焦点，失去焦点等](u3d/Unity切入后台，切入前台，获取焦点，失去焦点等.md)
-- [unity-3DCamera根据宽度适配(3D相机适配)](u3d/unity-3DCamera根据宽度适配(3D相机适配).md)
-- [unity-响应Android返回键](u3d/unity-响应Android返回键.md)
-- [unity-打包Android报错CommandInvokationFailure--Unable-to-convert-classes-i](u3d/unity-打包Android报错CommandInvokationFailure--Unable-to-convert-classes-i.md)
-- [unity-模型显示锯齿问题](u3d/unity-模型显示锯齿问题.md)
-- [unity发布android版本-so静态库打不进去](u3d/unity发布android版本-so静态库打不进去.md)
-- [unity和android交互bug](u3d/unity和android交互bug.md)
-- [unity接入声网sdk视频bug](u3d/unity接入声网sdk视频bug.md)
-- [unity读取StreamingAssets文本文件](u3d/unity读取StreamingAssets文本文件.md)
 
 <a id="tag-_e5_bc_82_e6_ad_a5_e7_bc_96_e7_a8_8b"></a>
 
@@ -1137,6 +1140,12 @@ next: false
 ## 粒子特效（1 篇）
 
 - [世界地图合批优化实战分享](u3d/世界地图合批优化实战分享.md)
+
+<a id="tag-_e7_ba_b9_e7_90_86_e5_8e_8b_e7_bc_a9"></a>
+
+## 纹理压缩（1 篇）
+
+- [Unity 移动端性能优化总结——iOS 和 Android 的资源配置与真机排查](u3d/unity性能优化总结.md)
 
 <a id="tag-_e8_ae_a1_e7_ae_97_e5_87_a0_e4_bd_95"></a>
 
