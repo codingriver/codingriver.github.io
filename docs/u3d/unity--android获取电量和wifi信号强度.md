@@ -8,6 +8,7 @@ tags:
 categories:
   - u3d
 comments: true
+draft: true
 ---
 # unity--android获取电量和wifi信号强度
 

@@ -9,6 +9,7 @@ tags:
 categories:
   - u3d
 comments: true
+draft: true
 ---
 # Unity和IOS交互char-作为方法返回值到CSharp中bug
 

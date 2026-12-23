@@ -6,9 +6,9 @@ comments: false
 
 # 文章归档
 
-**按栏目** · [按年份](archive-by-year.md)
+**按栏目** · [按年份](archive-by-year.md) · [按标签](archive-by-tag.md)
 
-按栏目浏览全部 274 篇文章。每个栏目按发布日期从新到旧排列。
+按栏目浏览全部 242 篇文章。每个栏目按发布日期从新到旧排列。
 
 <a id="category-ai-programming"></a>
 
@@ -40,9 +40,7 @@ comments: false
 
 ## Android 开发
 
-- **2020-12-13** - [Android-App内打开自带浏览器](Android/Android-App内打开自带浏览器.md)
 - **2020-12-13** - [Android　分享App-Icon透明图片到微信变黑的问题](Android/Android　分享App-Icon透明图片到微信变黑的问题.md)
-- **2020-12-13** - [Android，iOS-通过浏览器打开app](Android/Android，iOS-通过浏览器打开app.md)
 
 <a id="category-csharp"></a>
 
@@ -84,8 +82,6 @@ comments: false
 - **2021-12-22** - [Shader光照模型-高光反射](shader/Shader光照模型-高光反射.md)
 - **2021-12-22** - [边缘光和流光特效](shader/边缘光和流光特效.md)
 - **2021-12-22** - [边缘光特效](shader/边缘光特效.md)
-- **2021-12-20** - [Shader学习-1.1基础概要](shader/Shader学习-1.1基础概要.md)
-- **2021-12-20** - [【Shader学习】前言](shader/Shader学习-前言.md)
 - **2021-12-20** - [模糊实现](shader/模糊实现.md)
 - **2021-11-23** - [Shader消融特效](shader/Shader消融特效.md)
 - **2021-08-15** - [【Shader】常用函数（UnityShader内置函数、CG 和 GLSL 内置函数等）和内置变量](shader/UnityShader常用函数.md)
@@ -183,20 +179,16 @@ comments: false
 - **2020-12-13** - [UGUI事件介绍](u3d/UGUI事件介绍.md)
 - **2020-12-13** - [UGUI事件系统](u3d/UGUI事件系统.md)
 - **2020-12-13** - [UGUI使用富文本RichText](u3d/UGUI使用富文本RichText.md)
-- **2020-12-13** - [UGUI运用美术字体](u3d/UGUI运用美术字体.md)
 - **2020-12-13** - [Unity Editor和Player日志文件的存放](u3d/Unity%20Editor和Player日志文件的存放.md)
 - **2020-12-13** - [Unity-GameObject-销毁（Destroy）后的几种状态](u3d/Unity-GameObject-销毁（Destroy）后的几种状态.md)
-- **2020-12-13** - [Unity-使用Android-Splash](u3d/Unity-使用Android-Splash.md)
 - **2020-12-13** - [Unity-日志文件的存放](u3d/Unity-日志文件的存放.md)
 - **2020-12-13** - [UnityEditor-iOS-Xcode报错](u3d/UnityEditor-iOS-Xcode报错.md)
 - **2020-12-13** - [Unity中获取依赖信息出现其他未引用字体问题](u3d/Unity中获取依赖信息出现其他未引用字体问题.md)
 - **2020-12-13** - [Unity切入后台，切入前台，获取焦点，失去焦点等](u3d/Unity切入后台，切入前台，获取焦点，失去焦点等.md)
 - **2020-12-13** - [Unity判断机型是否为iPhoneX等](u3d/Unity判断机型是否为iPhoneX等.md)
 - **2020-12-13** - [Unity加载场景](u3d/Unity加载场景.md)
-- **2020-12-13** - [Unity和IOS交互char-作为方法返回值到CSharp中bug](u3d/Unity和IOS交互char-作为方法返回值到CSharp中bug.md)
 - **2020-12-13** - [Unity截屏](u3d/Unity截屏.md)
 - **2020-12-13** - [Unity粒子特效缩放](u3d/Unity粒子特效缩放.md)
-- **2020-12-13** - [unity--android获取电量和wifi信号强度](u3d/unity--android获取电量和wifi信号强度.md)
 - **2020-12-13** - [unity-3DCamera根据宽度适配(3D相机适配)](u3d/unity-3DCamera根据宽度适配(3D相机适配).md)
 - **2020-12-13** - [unity-Font-Test测试](u3d/unity-Font-Test测试.md)
 - **2020-12-13** - [unity-ios审核ipv6](u3d/unity-ios审核ipv6.md)
@@ -213,8 +205,6 @@ comments: false
 - **2020-12-13** - [unity设置屏幕分辨率](u3d/unity设置屏幕分辨率.md)
 - **2020-12-13** - [unity读取StreamingAssets文本文件](u3d/unity读取StreamingAssets文本文件.md)
 - **2020-12-13** - [untiy-ios透明ui-的透明区域渲染错误](u3d/untiy-ios透明ui-的透明区域渲染错误.md)
-- **2020-12-13** - [使用TexturePacker命令行的一个坑](u3d/使用TexturePacker命令行的一个坑.md)
-- **2020-12-13** - [苹果内购](u3d/苹果内购.md)
 
 <a id="category-unity-editor"></a>
 
@@ -233,7 +223,6 @@ comments: false
 
 - **2021-12-20** - [Xcode查看真机app沙盒内容，查看app缓存（Cache）文件](IOS/Xcode查看真机app沙盒内容，查看app缓存（Cache）文件.md)
 - **2021-12-20** - [xcode接sdk时报错Undefined-symbols-for-architecture-arm64-](IOS/xcode接sdk时报错Undefined-symbols-for-architecture-arm64-.md)
-- **2020-12-13** - [CSharp基础笔记](IOS/CSharp基础笔记.md)
 - **2020-12-13** - [IOS中Xcode-framework无法识别headers目录问题，头文件读不出来](IOS/IOS中Xcode-framework无法识别headers目录问题，头文件读不出来.md)
 - **2020-12-13** - [Xcode工程配置](IOS/Xcode工程配置.md)
 - **2020-12-13** - [Xcode项目发布App-Store商品审核](IOS/Xcode项目发布App-Store商品审核.md)
@@ -261,23 +250,17 @@ comments: false
 - **2021-04-07** - [Sourcetree安装教程（windows）](other/Sourcetree安装教程（windows）.md)
 - **2021-04-07** - [Windows创建点开头的文件或者点开头的文件夹](other/Windows创建点开头的文件或者点开头的文件夹.md)
 - **2021-04-07** - [mac设置Library 显示](other/mac设置Library%20显示.md)
-- **2021-04-07** - [win10-iis-http建站](other/win10-iis-http建站.md)
 - **2021-04-07** - [添加网络位置（共享目录）](other/添加网络位置（共享目录）.md)
 - **2021-04-07** - [申请TexturePacker免费注册码(2018年11月份申请的)](other/申请TexturePacker免费注册码(2018年11月份申请的).md)
 - **2020-12-13** - [3500个常用汉字(字体裁剪用)](other/3500个常用汉字(字体裁剪用).md)
 - **2020-12-13** - [GitHub-ssh失败Permission-denied-(publickey)](other/GitHub-ssh失败Permission-denied-(publickey).md)
-- **2020-12-13** - [LuaForWindows-安装报错](other/LuaForWindows-安装报错.md)
 - **2020-12-13** - [MAC-创建-IPv6-WIFI热点，不用以太网接口](other/MAC-创建-IPv6-WIFI热点，不用以太网接口.md)
 - **2020-12-13** - [SVN-trunk(主线)-branch(分支)-创建和合并教程](other/SVN-trunk(主线)-branch(分支)-创建和合并教程.md)
 - **2020-12-13** - [SVN无法提交--a和--so文件](other/SVN无法提交--a和--so文件.md)
 - **2020-12-13** - [Sourcetree-Mac安装跳过注册登陆和选择服务器](other/Sourcetree-Mac安装跳过注册登陆和选择服务器.md)
-- **2020-12-13** - [VS2013+LUA代码高亮配置教程](other/VS2013+LUA代码高亮配置教程.md)
 - **2020-12-13** - [VS2013创建新脚本自动添加版权声明，文件名，作者，创建时间等](other/VS2013创建新脚本自动添加版权声明，文件名，作者，创建时间等.md)
 - **2020-12-13** - [Xlua-线程问题](other/Xlua-线程问题.md)
-- **2020-12-13** - [linux gcc版本如何升级到gcc4.8.2](other/linux%20gcc版本如何升级到gcc4.8.2.md)
-- **2020-12-13** - [tar(child)-lbzip2-Cannotexec解决方法](other/tar(child)-lbzip2-Cannotexec解决方法.md)
 - **2020-12-13** - [win7安装Vs2015失败的解决方案(安装vs多个版本的问题)](other/win7安装Vs2015失败的解决方案(安装vs多个版本的问题).md)
-- **2020-12-13** - [用astash 画UML类图](other/用astash%20画UML类图.md)
 
 <a id="category-math"></a>
 
@@ -294,7 +277,6 @@ comments: false
 - **2021-04-07** - [三角函数和差公式的推导](math/三角函数和差公式的推导.md)
 - **2021-04-07** - [基本求导法则与导数公式](math/基本求导法则与导数公式.md)
 - **2021-04-07** - [微分和积分数学公式大全](math/微分和积分数学公式大全.md)
-- **2020-12-13** - [线性代数的本质](math/线性代数的本质.md)
 
 <a id="category-datastruct"></a>
 
@@ -332,39 +314,25 @@ comments: false
 ## 项目记录与随笔
 
 - **2026-03-21** - [web开发笔记](ANote/web开发笔记.md)
-- **2025-12-23** - [日常笔记](ANote/日常笔记.md)
 - **2025-02-06** - [SSH笔记](ANote/SSH笔记.md)
-- **2024-07-22** - [NAS笔记](ANote/NAS笔记.md)
 - **2024-07-18** - [cloudflare反向代理工具](ANote/cloudflare反向代理工具.md)
 - **2024-07-05** - [Shell笔记](ANote/Shell笔记.md)
 - **2024-01-26** - [Linux笔记](ANote/Linux笔记.md)
-- **2023-08-14** - [DOTS笔记](ANote/DOTS笔记.md)
-- **2023-07-28** - [jenkins记录](ANote/jenkins记录.md)
 - **2023-01-05** - [EOC项目笔记](ANote/EOC项目笔记.md)
 - **2022-10-11** - [视频处理](ANote/视频处理.md)
 - **2022-09-01** - [设计模式笔记](ANote/设计模式笔记.md)
 - **2022-07-05** - [CSharp笔记](ANote/CSharp笔记.md)
 - **2022-06-27** - [EOC项目分析笔记1](ANote/EOC项目分析笔记1.md)
-- **2022-06-24** - [梳理](ANote/梳理.md)
 - **2022-03-30** - [Git笔记](ANote/Git笔记.md)
 - **2022-03-24** - [Shader案例](ANote/Shader案例.md)
 - **2022-03-24** - [Shader笔记2](ANote/Shader笔记2.md)
-- **2022-03-24** - [shader记录](ANote/shader记录.md)
 - **2022-03-10** - [SRPBatcher和GPUInstance](ANote/SRPBatcher和GPUInstance.md)
 - **2022-03-09** - [Shader笔记](ANote/Shader笔记.md)
-- **2022-03-09** - [unity编辑器笔记](ANote/unity编辑器笔记.md)
 - **2022-03-06** - [PBR笔记](ANote/PBR笔记.md)
 - **2022-03-06** - [ParticleEffectForUGUI使用教程](ANote/ParticleEffectForUGUI使用教程.md)
 - **2022-03-06** - [golang笔记](ANote/golang笔记.md)
 - **2022-03-06** - [操作系统笔记](ANote/操作系统笔记.md)
 - **2022-03-06** - [日常使用命令](ANote/日常使用命令.md)
 - **2022-03-06** - [矩阵笔记](ANote/矩阵笔记.md)
-- **2022-02-12** - [caddy笔记](ANote/caddy笔记.md)
 - **2021-12-22** - [Unity-URP笔记](ANote/Unity-URP笔记.md)
-- **2021-08-15** - [CSharp记录](ANote/CSharp记录.md)
-- **2021-08-15** - [Unity记录](ANote/Unity记录.md)
-- **2021-08-15** - [其他记录](ANote/其他记录.md)
-- **2021-08-15** - [问题](ANote/问题.md)
-- **2020-12-13** - [2018-09-26](ANote/2018-09-26.md)
 - **2020-12-13** - [socket测试结果](ANote/socket测试结果.md)
-- **2020-12-13** - [记录](ANote/记录.md)

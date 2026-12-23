@@ -8,6 +8,7 @@ tags:
 categories:
   - other
 comments: true
+draft: true
 ---
 # 用astash 画UML类图
 

@@ -8,6 +8,7 @@ tags:
 categories:
   - other
 comments: true
+draft: true
 ---
 # linux gcc版本如何升级到gcc4.8.2
 

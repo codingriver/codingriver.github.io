@@ -17,6 +17,7 @@ from urllib.request import Request, urlopen
 
 ARTICLE_INDEX = '/all-articles/'
 YEAR_ARCHIVE = '/archive-by-year/'
+TAG_ARCHIVE = '/archive-by-tag/'
 LEGACY_INDEXES = ('/all-categories/', '/all-categories.html', '/tags/')
 REVISION = re.compile(r'[0-9a-f]{40}')
 
@@ -25,11 +26,13 @@ class Page(HTMLParser):
     def __init__(self, source):
         super().__init__()
         self.links = []
+        self.home_tag_links = []
         self.jump_links = []
         self.sections = {}
         self.section = None
         self.ids = set()
         self.article_divs = 0
+        self.in_home_tags = False
         self.has_article_content = False
         self.revision = None
         self.canonical = None
@@ -52,12 +55,16 @@ class Page(HTMLParser):
         if tag == 'div' and (self.article_divs or 'sl-markdown-content' in (attrs.get('class') or '').split()):
             self.article_divs += 1
             self.has_article_content = True
+        if tag == 'aside' and 'blog-home-tags' in (attrs.get('class') or '').split():
+            self.in_home_tags = True
         if tag == 'h2' and self.article_divs and attrs.get('id'):
             self.section = attrs['id']
             self.sections[self.section] = []
         if tag == 'a' and self.article_divs:
             href = unquote(attrs.get('href') or '')
-            if href.startswith('/') and not href.startswith('//'):
+            if self.in_home_tags:
+                self.home_tag_links.append(href)
+            elif href.startswith('/') and not href.startswith('//'):
                 self.links.append(href)
                 if self.section is not None:
                     self.sections[self.section].append(href)
@@ -67,6 +74,8 @@ class Page(HTMLParser):
     def handle_endtag(self, tag):
         if tag == 'div' and self.article_divs:
             self.article_divs -= 1
+        if tag == 'aside':
+            self.in_home_tags = False
 
 
 def require(condition, message):
@@ -89,16 +98,26 @@ def check_entries(actual, expected, label):
             raise ValueError(f'{label}: {description} entries: ' + ', '.join(sorted(entries)[:8]))
 
 
-def check_pages(home, index, archive):
+def check_pages(home, index, archive, tags):
     require(home.has_article_content, 'Home: missing article feed')
     require(home.links.count(YEAR_ARCHIVE) == 1, 'Home: missing or duplicate year archive link')
     require('/tags/' not in home.links, 'Home: links to the retired tag index')
+    require(home.home_tag_links.count(TAG_ARCHIVE) == 1, 'Home: missing or duplicate tag archive link')
+    valid_tag_links = {f'{TAG_ARCHIVE}#{anchor}' for anchor in tags.sections} | {TAG_ARCHIVE}
+    require(set(home.home_tag_links) <= valid_tag_links,
+            'Home: a featured tag links to an unknown tag section')
     require(index.has_article_content and bool(index.links), 'All articles: missing the article index')
     require(archive.has_article_content, 'Year archive: missing article archive')
     require(index.links.count(YEAR_ARCHIVE) == 1, 'All articles: missing or duplicate year view link')
     require(archive.links.count(ARTICLE_INDEX) == 1, 'Year archive: missing or duplicate column view link')
     require(not archive.pagefind, 'Year archive: included in Pagefind')
     require(archive.jump_links == list(archive.sections), 'Year archive: mismatched year jumps and headings')
+    require(tags.has_article_content, 'Tag archive: missing archive content')
+    require(index.links.count(TAG_ARCHIVE) == 1, 'All articles: missing or duplicate tag view link')
+    require(archive.links.count(TAG_ARCHIVE) == 1, 'Year archive: missing or duplicate tag view link')
+    require(tags.links[:2] == [ARTICLE_INDEX, YEAR_ARCHIVE], 'Tag archive: missing archive view links')
+    require(not tags.pagefind, 'Tag archive: included in Pagefind')
+    require(tags.jump_links == list(tags.sections), 'Tag archive: mismatched tag jumps and headings')
     columns = {anchor for anchor in index.ids if anchor.startswith('category-')}
     require(bool(columns), 'All articles: missing column anchors')
     return columns
@@ -126,7 +145,9 @@ def changed_article_sample(previous, revision, articles):
 
 
 def check_build(args):
-    from generate_readme import archive_sections, home_article_lists, parse_front_matter, scan_docs
+    from generate_readme import (
+        archive_sections, featured_tags, home_article_lists, parse_front_matter, scan_docs, tag_anchor, tag_sections,
+    )
 
     groups, skipped, drafts = scan_docs()
     require(not skipped, 'Markdown scan skipped: ' + ', '.join(skipped))
@@ -143,21 +164,29 @@ def check_build(args):
         require(target in files, f'Build output missing: {route}')
         return Page((args.dist / target).read_text(encoding='utf-8'))
 
-    home, index, archive = read('/'), read(ARTICLE_INDEX), read(YEAR_ARCHIVE)
-    for route, page in (('/', home), (ARTICLE_INDEX, index), (YEAR_ARCHIVE, archive)):
+    pages = {route: read(route) for route in ('/', ARTICLE_INDEX, YEAR_ARCHIVE, TAG_ARCHIVE)}
+    home, index, archive, tags = pages.values()
+    for route, page in pages.items():
         if args.revision:
             require(page.revision == args.revision, f'{route}: build revision mismatch')
-    check_entries(check_pages(home, index, archive), column_ids, 'Column archive anchors')
+    check_entries(check_pages(home, index, archive, tags), column_ids, 'Column archive anchors')
     pinned, recent = home_article_lists(groups)
     expected_feed_links = [article_route(article.docs_path) for article in pinned + recent]
     require(home.links == expected_feed_links + [YEAR_ARCHIVE], 'Home: incorrect article feed or link order')
-    check_entries([link for link in index.links if link != YEAR_ARCHIVE], articles, 'All articles')
-    check_entries([link for link in archive.links if link != ARTICLE_INDEX], articles, 'Year archive')
+    expected_tag_links = [f'{TAG_ARCHIVE}#{tag_anchor(tag)}' for tag, _ in featured_tags(groups)]
+    require(home.home_tag_links == expected_tag_links + [TAG_ARCHIVE], 'Home: incorrect featured tags or link order')
+    check_entries([link for link in index.links if link not in (YEAR_ARCHIVE, TAG_ARCHIVE)], articles, 'All articles')
+    check_entries([link for link in archive.links if link not in (ARTICLE_INDEX, TAG_ARCHIVE)], articles, 'Year archive')
     expected_sections = [
         (year, [article_route(entry.docs_path) for entry in entries])
         for year, entries in archive_sections(groups)
     ]
     require(list(archive.sections.items()) == expected_sections, 'Year archive: incorrect grouping or article order')
+    expected_tags = [
+        (tag_anchor(tag), [article_route(entry.docs_path) for entry in entries])
+        for tag, entries in tag_sections(groups)
+    ]
+    require(list(tags.sections.items()) == expected_tags, 'Tag archive: incorrect grouping or article order')
     for route in articles:
         require(route.lstrip('/') + 'index.html' in files, f'Article output missing: {route}')
     redirects = 0
@@ -175,7 +204,8 @@ def check_build(args):
             redirects += 1
     for route in LEGACY_INDEXES:
         check_redirect(read(route), route)
-    print(f'Checked {len(articles)} articles in both archive views, {len(expected_sections)} year sections, '
+    print(f'Checked {len(articles)} articles across three archive views, {len(expected_sections)} year sections, '
+          f'{len(expected_tags)} tag sections, '
           f'{len(column_ids)} column anchors, {len(LEGACY_INDEXES)} legacy index URLs and {redirects} article redirects.')
 
     if args.github_output:
@@ -196,18 +226,22 @@ def check_live(args):
             with urlopen(request, timeout=10) as response:
                 return Page(response.read().decode('utf-8'))
 
-        pages = ('/', ARTICLE_INDEX, YEAR_ARCHIVE, *manifest.get('sample', []))
+        pages = ('/', ARTICLE_INDEX, YEAR_ARCHIVE, TAG_ARCHIVE, *manifest.get('sample', []))
         checked = {}
         for route in pages:
             page = read(route)
             require(page.revision == args.revision, f'{route}: expected {args.revision}, got {page.revision}')
             require(page.has_article_content, f'{route}: missing page content')
             checked[route] = page
-        index, archive = checked[ARTICLE_INDEX], checked[YEAR_ARCHIVE]
-        columns = check_pages(checked['/'], index, archive)
-        column_articles = [link for link in index.links if link != YEAR_ARCHIVE]
-        year_articles = [link for link in archive.links if link != ARTICLE_INDEX]
-        check_entries(year_articles, set(column_articles), 'Year archive')
+        index, archive, tags = checked[ARTICLE_INDEX], checked[YEAR_ARCHIVE], checked[TAG_ARCHIVE]
+        columns = check_pages(checked['/'], index, archive, tags)
+        column_articles = [link for link in index.links if link not in (YEAR_ARCHIVE, TAG_ARCHIVE)]
+        year_articles = [link for link in archive.links if link not in (ARTICLE_INDEX, TAG_ARCHIVE)]
+        article_routes = set(column_articles)
+        check_entries(year_articles, article_routes, 'Year archive')
+        for anchor, entries in tags.sections.items():
+            require(bool(entries) and set(entries) <= article_routes and len(entries) == len(set(entries)),
+                    f'Tag archive: invalid article links under {anchor}')
         if 'columns' in manifest:
             require(len(columns) == manifest['columns'], 'All articles: incorrect column anchor count')
         if 'articles' in manifest:

@@ -10,6 +10,7 @@ tags:
 categories:
   - other
 comments: true
+draft: true
 ---
 # VS2013+LUA代码高亮配置教程
 

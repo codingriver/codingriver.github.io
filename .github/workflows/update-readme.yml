@@ -8,6 +8,7 @@ on:
       - 'README.md'
       - 'docs/all-articles.md'
       - 'docs/archive-by-year.md'
+      - 'docs/archive-by-tag.md'
       - 'docs/index.md'
   workflow_dispatch:
 
@@ -49,7 +50,7 @@ jobs:
       - name: Stage generated indexes and series navigation
         id: check_changes
         run: |
-          git add -- README.md docs/all-articles.md docs/archive-by-year.md docs/index.md \
+          git add -- README.md docs/all-articles.md docs/archive-by-year.md docs/archive-by-tag.md docs/index.md \
             ':(glob)docs/ai-programming/[0-9][0-9]-*.md' ':(glob)docs/upilot/UPilot-*.md'
           if git diff --cached --quiet; then
             echo "changed=false" >> $GITHUB_OUTPUT

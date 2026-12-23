@@ -8,6 +8,7 @@ tags:
 categories:
   - u3d
 comments: true
+draft: true
 ---
 # 使用TexturePacker命令行的一个坑
 

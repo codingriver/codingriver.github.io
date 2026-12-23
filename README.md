@@ -11,7 +11,7 @@
 
 ## 📚 完整文章索引
 
-[按栏目浏览全部文章](docs/all-articles.md) · [按年份浏览](docs/archive-by-year.md)
+[按栏目浏览全部文章](docs/all-articles.md) · [按年份浏览](docs/archive-by-year.md) · [按标签浏览](docs/archive-by-tag.md)
 
 - [AI编程](docs/all-articles.md#category-ai-programming)
 - [Android 开发](docs/all-articles.md#category-Android)

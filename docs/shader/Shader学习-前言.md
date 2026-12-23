@@ -9,6 +9,7 @@ tags:
 categories:
   - shader
 comments: true
+draft: true
 ---
 # 【Shader学习】前言
 

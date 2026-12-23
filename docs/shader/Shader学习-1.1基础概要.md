@@ -10,6 +10,7 @@ tags:
 categories:
   - shader
 comments: true
+draft: true
 ---
 # Shader学习-1.1基础概要
 

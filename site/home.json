@@ -4,5 +4,15 @@
     "ai-programming/00-agent-engineering.md",
     "u3d/世界地图合批优化实战分享.md",
     "u3d/Unity-GPUSkin-bone-animation-texture.md"
+  ],
+  "featuredTags": [
+    "Unity",
+    "Shader",
+    "图形学",
+    "性能优化",
+    "UPilot",
+    "Agent",
+    "工具链",
+    "网络"
   ]
 }

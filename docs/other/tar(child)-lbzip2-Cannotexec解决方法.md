@@ -8,6 +8,7 @@ tags:
 categories:
   - other
 comments: true
+draft: true
 ---
 # tar(child)-lbzip2-Cannotexec解决方法
 

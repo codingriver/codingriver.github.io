@@ -6,7 +6,7 @@ import { siteTitle } from '../../site/paths.mjs';
 
 const { entry } = Astro.locals.starlightRoute;
 const isAbout = entry.id === 'about';
-const showArticleMeta = !isAbout && !['index', 'all-articles', 'archive-by-year'].includes(entry.id);
+const showArticleMeta = !isAbout && !['index', 'all-articles', 'archive-by-year', 'archive-by-tag'].includes(entry.id);
 const history = showArticleMeta ? getArticleHistory(entry.filePath) : undefined;
 const date = entry.data.date;
 const published = date instanceof Date ? date.toISOString().slice(0, 10) : date ?? history?.created;

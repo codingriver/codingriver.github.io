@@ -8,6 +8,7 @@ on:
       - 'README.md'
       - 'docs/all-articles.md'
       - 'docs/archive-by-year.md'
+      - 'docs/archive-by-tag.md'
   workflow_dispatch:
 
 permissions:

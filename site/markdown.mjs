@@ -9,6 +9,57 @@ function escapeHtml(value) {
   return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 
+function markerIndex(tree, label) {
+  return tree.children.findIndex((node) => node.type === 'html' && node.value === `<!-- ${label} -->`);
+}
+
+function styleTagLinks(list) {
+  list.data = { hProperties: { className: ['blog-tag-links'], role: 'list' } };
+}
+
+function layoutHome(tree) {
+  const start = markerIndex(tree, 'home-articles:start');
+  const tagsStart = markerIndex(tree, 'home-tags:start');
+  const tagsEnd = markerIndex(tree, 'home-tags:end');
+  const end = markerIndex(tree, 'home-articles:end');
+  if (start < 0 || tagsStart <= start || tagsEnd <= tagsStart || end <= tagsEnd) return;
+
+  const articles = tree.children.slice(start + 1, tagsStart);
+  const tags = tree.children.slice(tagsStart + 1, tagsEnd);
+  const feed = articles.find((node) => node.type === 'list');
+  if (feed) feed.data = { hProperties: { className: ['blog-home-feed'], role: 'list' } };
+  const tagLinks = tags.find((node) => node.type === 'list');
+  if (tagLinks) styleTagLinks(tagLinks);
+
+  tree.children.splice(start, end - start + 1, {
+    type: 'container',
+    data: { hName: 'div', hProperties: { className: ['blog-home-layout'] } },
+    children: [...articles, {
+      type: 'container',
+      data: {
+        hName: 'aside',
+        hProperties: { className: ['blog-home-tags'], ariaLabel: '按标签浏览', 'data-pagefind-ignore': '' },
+      },
+      children: tags,
+    }],
+  });
+}
+
+function styleTagArchive(tree) {
+  for (let index = tree.children.length - 2; index >= 0; index--) {
+    const paragraph = tree.children[index];
+    const heading = tree.children[index + 1];
+    if (heading.type !== 'heading' || heading.depth !== 2 || paragraph.type !== 'paragraph') continue;
+    if (!paragraph.children.every((child) => child.type === 'html')) continue;
+    const html = paragraph.children.map((child) => child.value).join('');
+    const anchor = html.match(/^<a id="(tag-[A-Za-z0-9_-]+)"><\/a>$/);
+    if (!anchor) continue;
+    heading.data = { hProperties: { id: anchor[1] } };
+    // GitHub uses the explicit anchor. On the site, put that ID on the heading.
+    tree.children.splice(index, 1);
+  }
+}
+
 export function blogMarkdown({ documents, assets }) {
   return (tree, file) => {
     if (!file.path) return;
@@ -20,26 +71,24 @@ export function blogMarkdown({ documents, assets }) {
     if (seriesNavigation?.type === 'blockquote') {
       seriesNavigation.data = { hProperties: { className: ['blog-series-nav'], 'data-pagefind-ignore': '' } };
     }
-    if (source === 'index.md') {
-      const marker = tree.children.findIndex((node) => node.type === 'html' && node.value === '<!-- home-articles:start -->');
-      const list = tree.children[marker + 1];
-      if (marker !== -1 && list?.type === 'list') {
-        list.data = { hProperties: { className: ['blog-home-feed'], role: 'list' } };
-      }
-    }
-    if (source === 'all-articles.md' || source === 'archive-by-year.md') {
+    if (source === 'index.md') layoutHome(tree);
+    if (['all-articles.md', 'archive-by-year.md', 'archive-by-tag.md'].includes(source)) {
       const views = tree.children.find((node) => node.type === 'paragraph');
       if (views) views.data = { hName: 'nav', hProperties: { ariaLabel: '归档浏览方式' } };
     }
-    if (source === 'archive-by-year.md') {
-      const years = tree.children.findIndex((node) => node.type === 'list');
+    if (source === 'archive-by-year.md' || source === 'archive-by-tag.md') {
+      const jumps = tree.children.findIndex((node) => node.type === 'list');
       const heading = tree.children.findIndex((node) => node.type === 'heading' && node.depth === 2);
-      if (years !== -1 && years < heading) {
-        tree.children[years].data = {
-          hProperties: { className: ['blog-archive-years'], ariaLabel: '年份' },
-        };
+      if (jumps !== -1 && jumps < heading) {
+        const list = tree.children[jumps];
+        if (source === 'archive-by-tag.md') {
+          styleTagLinks(list);
+        } else {
+          list.data = { hProperties: { className: ['blog-archive-years'], ariaLabel: '年份' } };
+        }
       }
     }
+    if (source === 'archive-by-tag.md') styleTagArchive(tree);
 
     function resolveUrl(url, type) {
       if (!url || /^(?:[\w+.-]+:|\/\/|#)/.test(url)) return url;
@@ -126,7 +175,7 @@ function decorateChapterHeading(node, text) {
 export function blogHeadingIds() {
   return (tree, file) => {
     const source = file.path && relative(docsDir, file.path);
-    const isArticleIndex = source === 'all-articles.md';
+    const isArticleIndex = source === 'all-articles.md' || source === 'archive-by-tag.md';
     const ids = new Set();
     let firstHeading = true;
     visit(tree, 'element', (node) => {

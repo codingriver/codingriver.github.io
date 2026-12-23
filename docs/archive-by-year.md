@@ -9,17 +9,17 @@ next: false
 
 # 文章归档 · 按年份
 
-[按栏目](all-articles.md) · **按年份**
+[按栏目](all-articles.md) · **按年份** · [按标签](archive-by-tag.md)
 
-共 274 篇文章。
+共 242 篇文章。
 
 - [2026（61 篇）](#2026)
-- [2025（3 篇）](#2025)
-- [2024（7 篇）](#2024)
-- [2023（6 篇）](#2023)
-- [2022（30 篇）](#2022)
-- [2021（80 篇）](#2021)
-- [2020（87 篇）](#2020)
+- [2025（2 篇）](#2025)
+- [2024（6 篇）](#2024)
+- [2023（4 篇）](#2023)
+- [2022（26 篇）](#2022)
+- [2021（73 篇）](#2021)
+- [2020（70 篇）](#2020)
 
 ## 2026
 
@@ -87,13 +87,11 @@ next: false
 
 ## 2025
 
-- [日常笔记](ANote/日常笔记.md)
 - [Unity Draw Call 与合批优化原理](u3d/Unity-draw-call-batching.md)
 - [SSH笔记](ANote/SSH笔记.md)
 
 ## 2024
 
-- [NAS笔记](ANote/NAS笔记.md)
 - [cloudflare反向代理工具](ANote/cloudflare反向代理工具.md)
 - [Shell笔记](ANote/Shell笔记.md)
 - [Nodejs初始化配置](other/nodejs初始化配置.md)
@@ -105,8 +103,6 @@ next: false
 
 - [RenderDoc-调试](u3d/RenderDoc-调试.md)
 - [世界地图合批优化实战分享](u3d/世界地图合批优化实战分享.md)
-- [DOTS笔记](ANote/DOTS笔记.md)
-- [jenkins记录](ANote/jenkins记录.md)
 - [Unity 网络消息反序列化优化：缓冲区复用与对象池](u3d/Unity-Sproto-buffer-pooling.md)
 - [EOC项目笔记](ANote/EOC项目笔记.md)
 
@@ -118,7 +114,6 @@ next: false
 - [CSharp笔记](ANote/CSharp笔记.md)
 - [IL指令集](csharp/IL指令集.md)
 - [EOC项目分析笔记1](ANote/EOC项目分析笔记1.md)
-- [梳理](ANote/梳理.md)
 - [unity性能优化总结](u3d/unity性能优化总结.md)
 - [Unity脚本执行顺序](u3d/Unity脚本执行顺序.md)
 - [unity脚本MonoBehaviour默认方法执行顺序测试](u3d/unity脚本MonoBehaviour默认方法执行顺序测试.md)
@@ -126,10 +121,8 @@ next: false
 - [俩问号和值类型加问号分别是什么意思](csharp/俩问号和值类型加问号分别是什么意思.md)
 - [Shader案例](ANote/Shader案例.md)
 - [Shader笔记2](ANote/Shader笔记2.md)
-- [shader记录](ANote/shader记录.md)
 - [SRPBatcher和GPUInstance](ANote/SRPBatcher和GPUInstance.md)
 - [Shader笔记](ANote/Shader笔记.md)
-- [unity编辑器笔记](ANote/unity编辑器笔记.md)
 - [Unity AssetBundle 包体优化实践](u3d/Unity-AssetBundle-size-optimization.md)
 - [Unity渲染顺序](u3d/Unity渲染顺序.md)
 - [MeshRenderer在Inspector设置SorttingLayerName和SorttingOrder](unity-editor/MeshRenderer在Inspector设置SorttingLayerName和SorttingOrder.md)
@@ -141,7 +134,6 @@ next: false
 - [矩阵笔记](ANote/矩阵笔记.md)
 - [泛光（Bloom）实现](shader/Bloom实现.md)
 - [xlua性能测试](u3d/xlua性能测试.md)
-- [caddy笔记](ANote/caddy笔记.md)
 
 ## 2021
 
@@ -166,8 +158,6 @@ next: false
 - [点乘和叉乘的计算和应用](math/点乘和叉乘的计算和应用.md)
 - [透视投影变换推导](math/透视投影变换推导.md)
 - [齐次坐标的意义](math/齐次坐标的意义.md)
-- [Shader学习-1.1基础概要](shader/Shader学习-1.1基础概要.md)
-- [【Shader学习】前言](shader/Shader学习-前言.md)
 - [模糊实现](shader/模糊实现.md)
 - [UGUI-Text换行问题](u3d/UGUI-Text换行问题.md)
 - [Unity-Texture2D的SetPiexl严重耗时的优化方案](u3d/Unity-Texture2D的SetPiexl严重耗时的优化方案.md)
@@ -180,10 +170,6 @@ next: false
 - [生成分布式唯一ID](unityTool/生成分布式唯一ID.md)
 - [遍历打印对象的所有变量和属性](unityTool/遍历打印对象的所有变量和属性.md)
 - [Shader消融特效](shader/Shader消融特效.md)
-- [CSharp记录](ANote/CSharp记录.md)
-- [Unity记录](ANote/Unity记录.md)
-- [其他记录](ANote/其他记录.md)
-- [问题](ANote/问题.md)
 - [两个平面矩形相交（不旋转）](math/两个平面矩形相交（不旋转）.md)
 - [【Shader】常用函数（UnityShader内置函数、CG 和 GLSL 内置函数等）和内置变量](shader/UnityShader常用函数.md)
 - [c++_structunion数据对齐](u3d/c++_structunion数据对齐.md)
@@ -214,7 +200,6 @@ next: false
 - [Sourcetree安装教程（windows）](other/Sourcetree安装教程（windows）.md)
 - [Windows创建点开头的文件或者点开头的文件夹](other/Windows创建点开头的文件或者点开头的文件夹.md)
 - [mac设置Library 显示](other/mac设置Library%20显示.md)
-- [win10-iis-http建站](other/win10-iis-http建站.md)
 - [添加网络位置（共享目录）](other/添加网络位置（共享目录）.md)
 - [申请TexturePacker免费注册码(2018年11月份申请的)](other/申请TexturePacker免费注册码(2018年11月份申请的).md)
 - [Shader水波纹效果](shader/Shader水波纹效果.md)
@@ -228,13 +213,8 @@ next: false
 
 ## 2020
 
-- [2018-09-26](ANote/2018-09-26.md)
 - [socket测试结果](ANote/socket测试结果.md)
-- [记录](ANote/记录.md)
-- [Android-App内打开自带浏览器](Android/Android-App内打开自带浏览器.md)
 - [Android　分享App-Icon透明图片到微信变黑的问题](Android/Android　分享App-Icon透明图片到微信变黑的问题.md)
-- [Android，iOS-通过浏览器打开app](Android/Android，iOS-通过浏览器打开app.md)
-- [CSharp基础笔记](IOS/CSharp基础笔记.md)
 - [IOS中Xcode-framework无法识别headers目录问题，头文件读不出来](IOS/IOS中Xcode-framework无法识别headers目录问题，头文件读不出来.md)
 - [Xcode工程配置](IOS/Xcode工程配置.md)
 - [Xcode项目发布App-Store商品审核](IOS/Xcode项目发布App-Store商品审核.md)
@@ -255,21 +235,15 @@ next: false
 - [Enum_Int_String的互相转换](csharp/Enum_Int_String的互相转换.md)
 - [中文和unicode互转](csharp/中文和unicode互转.md)
 - [客户端开发CSharp命名规范手册](csharp/客户端开发CSharp命名规范手册.md)
-- [线性代数的本质](math/线性代数的本质.md)
 - [3500个常用汉字(字体裁剪用)](other/3500个常用汉字(字体裁剪用).md)
 - [GitHub-ssh失败Permission-denied-(publickey)](other/GitHub-ssh失败Permission-denied-(publickey).md)
-- [LuaForWindows-安装报错](other/LuaForWindows-安装报错.md)
 - [MAC-创建-IPv6-WIFI热点，不用以太网接口](other/MAC-创建-IPv6-WIFI热点，不用以太网接口.md)
 - [SVN-trunk(主线)-branch(分支)-创建和合并教程](other/SVN-trunk(主线)-branch(分支)-创建和合并教程.md)
 - [SVN无法提交--a和--so文件](other/SVN无法提交--a和--so文件.md)
 - [Sourcetree-Mac安装跳过注册登陆和选择服务器](other/Sourcetree-Mac安装跳过注册登陆和选择服务器.md)
-- [VS2013+LUA代码高亮配置教程](other/VS2013+LUA代码高亮配置教程.md)
 - [VS2013创建新脚本自动添加版权声明，文件名，作者，创建时间等](other/VS2013创建新脚本自动添加版权声明，文件名，作者，创建时间等.md)
 - [Xlua-线程问题](other/Xlua-线程问题.md)
-- [linux gcc版本如何升级到gcc4.8.2](other/linux%20gcc版本如何升级到gcc4.8.2.md)
-- [tar(child)-lbzip2-Cannotexec解决方法](other/tar(child)-lbzip2-Cannotexec解决方法.md)
 - [win7安装Vs2015失败的解决方案(安装vs多个版本的问题)](other/win7安装Vs2015失败的解决方案(安装vs多个版本的问题).md)
-- [用astash 画UML类图](other/用astash%20画UML类图.md)
 - [Shader法线纹理](shader/Shader法线纹理.md)
 - [Shader法线贴图](shader/Shader法线贴图.md)
 - [Shader法线贴图（世界空间）](shader/Shader法线贴图（世界空间）.md)
@@ -278,20 +252,16 @@ next: false
 - [UGUI事件介绍](u3d/UGUI事件介绍.md)
 - [UGUI事件系统](u3d/UGUI事件系统.md)
 - [UGUI使用富文本RichText](u3d/UGUI使用富文本RichText.md)
-- [UGUI运用美术字体](u3d/UGUI运用美术字体.md)
 - [Unity Editor和Player日志文件的存放](u3d/Unity%20Editor和Player日志文件的存放.md)
 - [Unity-GameObject-销毁（Destroy）后的几种状态](u3d/Unity-GameObject-销毁（Destroy）后的几种状态.md)
-- [Unity-使用Android-Splash](u3d/Unity-使用Android-Splash.md)
 - [Unity-日志文件的存放](u3d/Unity-日志文件的存放.md)
 - [UnityEditor-iOS-Xcode报错](u3d/UnityEditor-iOS-Xcode报错.md)
 - [Unity中获取依赖信息出现其他未引用字体问题](u3d/Unity中获取依赖信息出现其他未引用字体问题.md)
 - [Unity切入后台，切入前台，获取焦点，失去焦点等](u3d/Unity切入后台，切入前台，获取焦点，失去焦点等.md)
 - [Unity判断机型是否为iPhoneX等](u3d/Unity判断机型是否为iPhoneX等.md)
 - [Unity加载场景](u3d/Unity加载场景.md)
-- [Unity和IOS交互char-作为方法返回值到CSharp中bug](u3d/Unity和IOS交互char-作为方法返回值到CSharp中bug.md)
 - [Unity截屏](u3d/Unity截屏.md)
 - [Unity粒子特效缩放](u3d/Unity粒子特效缩放.md)
-- [unity--android获取电量和wifi信号强度](u3d/unity--android获取电量和wifi信号强度.md)
 - [unity-3DCamera根据宽度适配(3D相机适配)](u3d/unity-3DCamera根据宽度适配(3D相机适配).md)
 - [unity-Font-Test测试](u3d/unity-Font-Test测试.md)
 - [unity-ios审核ipv6](u3d/unity-ios审核ipv6.md)
@@ -308,8 +278,6 @@ next: false
 - [unity设置屏幕分辨率](u3d/unity设置屏幕分辨率.md)
 - [unity读取StreamingAssets文本文件](u3d/unity读取StreamingAssets文本文件.md)
 - [untiy-ios透明ui-的透明区域渲染错误](u3d/untiy-ios透明ui-的透明区域渲染错误.md)
-- [使用TexturePacker命令行的一个坑](u3d/使用TexturePacker命令行的一个坑.md)
-- [苹果内购](u3d/苹果内购.md)
 - [unity编辑器-自定义Inspector面板](unity-editor/unity编辑器-自定义Inspector面板.md)
 - [Md5计算工具](unityTool/Md5计算工具.md)
 - [ProfilerHelper辅助工具](unityTool/ProfilerHelper辅助工具.md)

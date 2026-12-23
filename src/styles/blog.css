@@ -67,6 +67,59 @@
   border-block-start: 0;
 }
 
+.blog-home-layout {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.blog-home-layout > .blog-home-feed {
+  grid-column: 1 / -1;
+}
+
+.sl-markdown-content .blog-home-layout > :is(p, aside),
+.sl-markdown-content .blog-home-tags > p {
+  margin: 0;
+}
+
+.blog-home-tags > h2 {
+  display: none;
+}
+
+.sl-markdown-content .blog-home-tags h2 {
+  font-size: var(--sl-text-h5);
+}
+
+@media (min-width: 80rem) {
+  .content-panel:has(.blog-home-layout .blog-tag-links) > .sl-container {
+    max-width: calc(var(--sl-content-width) + 16rem);
+  }
+
+  .blog-home-layout:has(.blog-tag-links) {
+    grid-template-columns: minmax(0, 1fr) 14rem;
+    column-gap: 2rem;
+  }
+
+  .blog-home-layout:has(.blog-tag-links) > :is(ul, p) {
+    grid-column: 1;
+  }
+
+  .blog-home-layout:has(.blog-tag-links) > .blog-home-tags {
+    grid-area: 1 / 2 / span 2;
+    align-self: start;
+    padding: 0.65rem 0 0 1.25rem;
+    border-inline-start: 1px solid var(--sl-color-hairline);
+  }
+
+  .blog-home-tags > h2 {
+    display: block;
+  }
+
+  .sl-markdown-content .blog-home-tags > :is(ul, p) {
+    margin-block-start: 0.75rem;
+  }
+}
+
 .sl-markdown-content .blog-home-feed {
   margin-block-start: 0;
   padding: 0;
@@ -115,6 +168,44 @@
 @media (max-width: 34rem) {
   .sl-markdown-content .blog-home-feed li {
     grid-template-columns: 1fr;
+  }
+}
+
+.sl-markdown-content .blog-tag-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding: 0;
+  list-style: none;
+}
+
+.sl-markdown-content .blog-tag-links li {
+  margin: 0;
+}
+
+.sl-markdown-content .blog-tag-links a {
+  display: block;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 0.4rem;
+  background: var(--sl-color-bg-sidebar);
+  font-size: var(--sl-text-sm);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.sl-markdown-content .blog-tag-links a:is(:hover, :focus-visible) {
+  border-color: var(--sl-color-text-accent);
+  text-decoration: underline;
+}
+
+.sl-markdown-content h2[id^='tag-']:target {
+  color: var(--sl-color-text-accent);
+}
+
+@media (width < 80rem) {
+  .sl-markdown-content .blog-home-tags > .blog-tag-links {
+    display: none;
   }
 }
 

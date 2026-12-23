@@ -8,6 +8,7 @@
   python scripts/generate_readme.py --target readme
   python scripts/generate_readme.py --target all-articles
   python scripts/generate_readme.py --target archive-by-year
+  python scripts/generate_readme.py --target archive-by-tag
   python scripts/generate_readme.py --target home
   python scripts/generate_readme.py --target series    # 仅同步系列篇首目录
   python scripts/generate_readme.py --target both      # readme + all-articles
@@ -42,6 +43,7 @@ class Article(NamedTuple):
     display_date: str
     docs_path: str
     published_date: date | None
+    tags: tuple[str, ...]
 
 
 # ──────────────────────────────────────────────
@@ -96,6 +98,13 @@ def parse_published_date(value):
     return None
 
 
+def article_tags(value):
+    values = [value] if isinstance(value, str) else value
+    if not isinstance(values, list):
+        return ()
+    return tuple(dict.fromkeys(tag.strip() for tag in values if isinstance(tag, str) and tag.strip()))
+
+
 def get_article_info(filepath):
     """返回文章信息 dict 或 None（需跳过）"""
     try:
@@ -143,6 +152,7 @@ def get_article_info(filepath):
         'date': date,
         'published_date': parse_published_date(raw_date),
         'is_draft': is_draft,
+        'tags': article_tags((fm or {}).get('tags')),
     }
 
 
@@ -182,7 +192,7 @@ def scan_docs():
 
             docs_path = md_file.relative_to(docs_dir).as_posix().replace(' ', '%20')
 
-            entry = Article(title, date, docs_path, info['published_date'])
+            entry = Article(title, date, docs_path, info['published_date'], info['tags'])
             articles[dir_name].append(entry)
 
     return articles, skipped_files, skipped_draft_files
@@ -200,7 +210,8 @@ def generate_readme_section(articles):
     lines = [
         '## \U0001f4da 完整文章索引',
         '',
-        '[按栏目浏览全部文章](docs/all-articles.md) · [按年份浏览](docs/archive-by-year.md)',
+        '[按栏目浏览全部文章](docs/all-articles.md) · [按年份浏览](docs/archive-by-year.md) · '
+        '[按标签浏览](docs/archive-by-tag.md)',
         '',
     ]
     lines.extend(f'- [{category}](docs/all-articles.md#category-{quote(directory, safe="")})'
@@ -236,7 +247,7 @@ def generate_all_articles_page(articles):
         '',
         '# 文章归档',
         '',
-        '**按栏目** · [按年份](archive-by-year.md)',
+        '**按栏目** · [按年份](archive-by-year.md) · [按标签](archive-by-tag.md)',
         '',
         f'按栏目浏览全部 {sum(map(len, articles.values()))} 篇文章。每个栏目按发布日期从新到旧排列。',
         '',
@@ -280,7 +291,7 @@ def generate_year_archive_page(articles):
         '',
         '# 文章归档 · 按年份',
         '',
-        '[按栏目](all-articles.md) · **按年份**',
+        '[按栏目](all-articles.md) · **按年份** · [按标签](archive-by-tag.md)',
         '',
         f'共 {sum(len(items) for _, items in sections)} 篇文章。',
         '',
@@ -295,29 +306,84 @@ def generate_year_archive_page(articles):
     return '\n'.join(lines)
 
 
+def tag_sections(articles):
+    sections = defaultdict(list)
+    for article in newest_first(articles):
+        for tag in article.tags:
+            sections[tag].append(article)
+    return sorted(sections.items(), key=lambda section: (-len(section[1]), section[0].casefold(), section[0]))
+
+
+def tag_anchor(tag):
+    # Preserve readable ASCII tags and escape other UTF-8 bytes, including underscores.
+    escaped = re.sub(rb'[^A-Za-z0-9-]', lambda match: b'_' + match[0].hex().encode('ascii'), tag.encode('utf-8'))
+    return 'tag-' + escaped.decode('ascii')
+
+
+def markdown_tag(tag):
+    text = escape(' '.join(tag.splitlines()), quote=False)
+    return re.sub(r'([\\`*_\[\]~#])', r'\\\1', text)
+
+
+def generate_tag_archive_page(articles):
+    sections = tag_sections(articles)
+    lines = [
+        '---',
+        'title: "文章归档 · 按标签"',
+        'comments: false',
+        'pagefind: false',
+        'tableOfContents: false',
+        'prev: false',
+        'next: false',
+        '---',
+        '',
+        '# 文章归档 · 按标签',
+        '',
+        '[按栏目](all-articles.md) · [按年份](archive-by-year.md) · **按标签**',
+        '',
+        f'共 {len(sections)} 个标签。',
+        '',
+    ]
+    lines.extend(f'- [{markdown_tag(tag)}（{len(items)} 篇）](#{tag_anchor(tag)})' for tag, items in sections)
+    if sections:
+        lines.append('')
+    for tag, items in sections:
+        lines.extend([f'<a id="{tag_anchor(tag)}"></a>', '', f'## {markdown_tag(tag)}（{len(items)} 篇）', ''])
+        lines.extend(f'- [{article.title}]({article.docs_path})' for article in items)
+        lines.append('')
+    return '\n'.join(lines)
+
+
 # ──────────────────────────────────────────────
 # 首页
 # ──────────────────────────────────────────────
 
-def home_article_lists(articles):
-    config_path = Path('site/home.json')
-    try:
-        config = json.loads(config_path.read_text(encoding='utf-8'))
-    except (OSError, ValueError) as error:
-        raise ValueError(f'{config_path}: {error}') from error
+HOME_CONFIG = Path('site/home.json')
 
-    paths = config.get('pinned') if isinstance(config, dict) else None
+
+def read_home_config():
+    try:
+        config = json.loads(HOME_CONFIG.read_text(encoding='utf-8'))
+    except (OSError, ValueError) as error:
+        raise ValueError(f'{HOME_CONFIG}: {error}') from error
+    if not isinstance(config, dict):
+        raise ValueError(f'{HOME_CONFIG}: expected a JSON object')
+    return config
+
+
+def home_article_lists(articles):
+    paths = read_home_config().get('pinned')
     if not isinstance(paths, list) or any(not isinstance(path, str) for path in paths):
-        raise ValueError(f'{config_path}: "pinned" must be a list of Markdown paths relative to docs/')
+        raise ValueError(f'{HOME_CONFIG}: "pinned" must be a list of Markdown paths relative to docs/')
 
     ordered = newest_first(articles)
     by_path = {unquote(article.docs_path): article for article in ordered}
     pinned = {}
     for path in paths:
         if path in pinned:
-            raise ValueError(f'{config_path}: duplicate pinned article: {path}')
+            raise ValueError(f'{HOME_CONFIG}: duplicate pinned article: {path}')
         if path not in by_path:
-            raise ValueError(f'{config_path}: pinned path must point to a published article: {path}')
+            raise ValueError(f'{HOME_CONFIG}: pinned path must point to a published article: {path}')
         pinned[path] = by_path[path]
 
     pinned_articles = list(pinned.values())
@@ -327,6 +393,14 @@ def home_article_lists(articles):
         if article.published_date and article.docs_path not in pinned_links
     ][:12]
     return pinned_articles, recent
+
+
+def featured_tags(articles):
+    tags = read_home_config().get('featuredTags', [])
+    if not isinstance(tags, list) or any(not isinstance(tag, str) for tag in tags):
+        raise ValueError(f'{HOME_CONFIG}: "featuredTags" must be a list of tag names')
+    counts = {tag: len(entries) for tag, entries in tag_sections(articles)}
+    return [(tag, counts[tag]) for tag in dict.fromkeys(tags) if tag in counts]
 
 
 def render_home(content, articles):
@@ -347,6 +421,15 @@ def render_home(content, articles):
     if lines:
         lines.append('')
     lines.append('[查看全部文章](archive-by-year.md)')
+    lines.extend(['', '<!-- home-tags:start -->', ''])
+    tags = featured_tags(articles)
+    if tags:
+        lines.extend(['## 按标签浏览', ''])
+        lines.extend(
+            f'- [{markdown_tag(tag)}（{count}）](archive-by-tag.md#{tag_anchor(tag)})' for tag, count in tags
+        )
+        lines.append('')
+    lines.extend(['[查看全部标签](archive-by-tag.md)', '', '<!-- home-tags:end -->'])
     return before + start + '\n\n' + '\n'.join(lines) + '\n\n' + end + after
 
 
@@ -359,7 +442,7 @@ def main():
     parser.add_argument('--check', action='store_true', help='检查索引是否与正式文章一致，不写文件')
     parser.add_argument(
         '--target',
-        choices=['readme', 'all-articles', 'archive-by-year', 'home', 'series', 'both', 'all'],
+        choices=['readme', 'all-articles', 'archive-by-year', 'archive-by-tag', 'home', 'series', 'both', 'all'],
         default='all',
         help='选择要生成的目标（both=readme+all-articles，all=所有索引）',
     )
@@ -394,6 +477,8 @@ def main():
         outputs[Path('docs/all-articles.md')] = generate_all_articles_page(articles)
     if args.target in ('archive-by-year', 'all'):
         outputs[Path('docs/archive-by-year.md')] = generate_year_archive_page(articles)
+    if args.target in ('archive-by-tag', 'all'):
+        outputs[Path('docs/archive-by-tag.md')] = generate_tag_archive_page(articles)
     if args.target in ('home', 'all'):
         home = Path('docs/index.md')
         try:
