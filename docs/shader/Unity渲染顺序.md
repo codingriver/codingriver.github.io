@@ -75,29 +75,54 @@ URP 的 Universal Renderer 在创建绘制 Pass 时，分别传入了 `RenderQue
 
 ## 叁、 Sorting Layer、Order in Layer 和 RenderQueue 谁优先<a id="renderqueuesortinglayerorder"></a>
 
-回到开头两个半透明方块。现在它们由同一台相机、同一个透明绘制 Pass 处理，先不加 Sorting Group。以常见的透明 Sprite 排序为例，前一项相同时再比较下一项。
+既然透明物体从远到近画，为什么远处的 B 反而可以后画？因为**距离只是排序条件之一。前面的条件已经分出先后，就轮不到距离了。**
 
-1. **Sorting Layer**。在 Project Settings 的 Tags and Layers 里看 Sorting Layers 列表，排在上面的先画，下面的后画。看的是列表顺序，不能直接拿 `sortingLayerID` 比大小。GameObject 顶部的 Layer 用于相机剔除等用途，和这里的排序层是两项设置。
-2. **Order in Layer**。同一排序层内数值小的先画，大的后画，脚本里对应 `Renderer.sortingOrder`。
-3. **RenderQueue**。前两项相同时，队列值小的先画。
-4. **排序距离**。以上条件相同时，透明物体通常从远到近画。默认透视相机按到相机的距离排序，正交相机按观察方向上的距离排序。2D 还可以指定自定义排序轴。
+上一节用 RenderQueue 的范围筛选出这一阶段要画的物体。进入同一个绘制 Pass 后，Unity 还会用材质的具体队列值排序。比如 3000 和 3010 都进了透明阶段，这时 3000 就可能比 3010 先画。
 
-假设 Sorting Layers 列表里“背景”在上，“角色”在下。下表中 A 和 B 的三项设置依次是排序层、Order 和队列值。
+### 1. 两个阶段分别怎么排
 
-| 红色 A | 蓝色 B | 谁先画，为什么 |
+先看同一台相机下的普通 Renderer，暂时不考虑 Canvas 和 Sorting Group。URP 14 的 Universal Renderer 绘制不透明物体时常用 `CommonOpaque`，绘制透明物体时用 `CommonTransparent`。两者都按下表从上往下比较，前一项相同才看下一项。
+
+| 比较项 | 不透明阶段 | 透明阶段 |
 | --- | --- | --- |
-| 角色，0，3000 | 背景，10，3010 | B 在背景层，先画 B |
-| 角色，0，3000 | 角色，10，3010 | A 的 Order 小，先画 A |
-| 角色，0，3000 | 角色，0，3010 | A 的队列值小，先画 A |
-| 角色，0，3000 | 角色，0，3000 | B 离相机远，先画 B |
+| Sorting Layer | 列表中靠上的先画 | 列表中靠上的先画 |
+| Order in Layer | 数值小的先画 | 数值小的先画 |
+| RenderQueue | 队列值小的先画 | 队列值小的先画 |
+| 距离 | 通常按距离分组，近的组先画 | 通常从远到近画 |
+| 渲染状态 | 同一距离组内尽量少切换状态 | 前面各项相同时尽量少切换状态 |
 
-第一行尤其容易看错。B 的队列值更大，Order 也更大，但它在背景层，仍然先画。第二行只改了 B 的排序层，两个方块的绘制顺序就反过来了。
+在 Project Settings 的 Tags and Layers 里可以看到 Sorting Layers 列表。看的是列表顺序，不能直接拿 `sortingLayerID` 比大小。GameObject 顶部的 Layer 用于相机剔除等用途，和这里的排序层是两项设置。`Order in Layer` 对应脚本里的 `Renderer.sortingOrder`。
+
+### 2. 透明物体什么时候会近的先画
+
+回到开头的两个半透明 Sprite。红色 A 近，蓝色 B 远。两者最初都在“角色”层，Order 都是 0，队列都是 3000。“背景”层在“角色”层上面。下面只改 B 的设置，A 始终不动。
+
+| 改动 | 绘制顺序 | 哪一项决定了先后 |
+| --- | --- | --- |
+| 保持初始设置 | B → A | 距离，B 更远 |
+| 把 B 的队列改成 3010 | A → B | 队列，3000 先画 |
+| 把 B 的 Order 改成 100，队列改成 2990 | A → B | Order，0 先画 |
+| 把 B 移到“背景”层，Order 为 100，队列为 3010 | B → A | 排序层，背景先画 |
+
+第二行只改了队列，远处的 B 就从先画变成了后画。第三行把 B 的队列提前到 2990，仍然是 A 先画，因为比较 Order 时已经分出了先后。这两种情况下，只要两个方块都通过深度测试，后画的蓝色就会混合到已经画好的红色上。第四行里，B 的 Order 和队列都更大，却因为在背景层而先画。
+
+**如果想让两个半透明方块随着远近变化自动交换绘制顺序，就让它们的排序层、Order 和队列值保持一致。**
+
+轮到比较距离时，默认透视相机看物体排序点到相机的直线距离，正交相机看沿相机观察方向的距离。还可以用 `Camera.transparencySortMode` 指定排序方式，比如按自定义轴排序。Sprite 的 Sort Point 可以选中心或轴心。这些设置改变的是距离怎么算，前面三项的优先级不变。
+
+这里排的是整个 Renderer。两块玻璃相交时，左边可能是 A 在前，右边却是 B 在前。无论先画哪一块，都有一边的混合顺序不对。
 
 角色由身体、衣服、武器等多个 Sprite 拼成时，可以给角色根节点加 `Sorting Group`。两个角色之间先按组排序，组内再排各个部件。这样两个角色交错走动时，武器和身体就能作为一组参与外部排序。
 
-**不透明物体也会按距离排吗？** URP 常用的 `CommonOpaque` 把距离相近的物体分到一组，大致从近到远画，组内还会考虑减少状态切换。部分平台或相机设置下，URP 会跳过这一步距离排序。自定义 Pass 可以另外指定筛选范围和排序规则。
+### 3. 不透明物体为什么只是大致从近到远
 
-[Unity 2D 排序规则](https://docs.unity3d.com/2022.3/Documentation/Manual/2DSorting.html) · [SortingCriteria](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Rendering.SortingCriteria.html) · [URP 的 DrawObjectsPass](https://github.com/Unity-Technologies/Graphics/blob/2022.3/staging/Packages/com.unity.render-pipelines.universal/Runtime/Passes/DrawObjectsPass.cs)
+把两个方块换成普通不透明材质，排序层和 Order 相同。A 近，队列为 2010。B 远，队列为 2000。**先画的仍然是远处的 B**，因为先比队列，再比距离。
+
+把 A 的队列也改成 2000，才轮到比较距离。`CommonOpaque` 使用 `QuantizedFrontToBack`，把距离相近的物体分到一组。近的组先画，尽早写入深度，后面被挡住的片元就有机会提前被剔除。A 和 B 如果落在同一组，Unity 还会考虑减少材质等状态的切换，不能保证 A 一定先画。
+
+某些平台上，URP 会省掉不透明物体的距离排序。相机设为 `OpaqueSortMode.NoDistanceSort`，或启用深度预填充（Depth Priming）并复用预先写好的深度时，也可能在颜色绘制中跳过这一步。自定义 Pass 还可以另选排序规则。
+
+[Unity 2D 排序规则](https://docs.unity3d.com/2022.3/Documentation/Manual/2DSorting.html) · [相机透明排序方式](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Camera-transparencySortMode.html) · [SortingCriteria 的比较顺序](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Rendering.SortingCriteria.html) · [两套排序规则的定义](https://github.com/Unity-Technologies/UnityCsReference/blob/2022.3/Runtime/Export/RenderPipeline/SortingCriteria.cs) · [URP 的 DrawObjectsPass](https://github.com/Unity-Technologies/Graphics/blob/2022.3/staging/Packages/com.unity.render-pipelines.universal/Runtime/Passes/DrawObjectsPass.cs) · [不透明排序设置](https://github.com/Unity-Technologies/Graphics/blob/2022.3/staging/Packages/com.unity.render-pipelines.universal/Runtime/UniversalRenderPipeline.cs)
 
 ## 肆、 为什么调了 Order，后面的物体还是被挡住<a id="opaquesortinglayersortingorder"></a>
 
@@ -156,9 +181,10 @@ Blend SrcAlpha OneMinusSrcAlpha
 想验证开头的问题，可以在空场景里做一次对照。
 
 1. 用一台正交相机，背景设为黑色。创建两个白色方形 Sprite，分别染成红色和蓝色，Alpha 都设为 0.5。让 A 离相机近、B 离相机远，画面中左右各露出一部分，中间重叠。
-2. 两者使用同一 Sorting Layer、相同透明队列和普通 Alpha 混合。先把 A、B 的 Order 分别设为 0、100，再交换两个值，观察重叠处颜色。为了在抓帧里分清两次绘制，可以给它们分配两份参数一致的材质。
-3. 打开 **Window → Analysis → Frame Debugger**，点击 Enable，找到这台相机的透明绘制事件。逐条往后看，记下哪个方块先出现，画完另一个以后重叠处变成什么颜色。
-4. 再在两者中间放一块写入深度的不透明墙，挡住部分重叠区域。确认 Sprite 材质使用 `ZTest LEqual`。即使 B 的 Order 更大，墙挡住的那部分蓝色仍然画不出来。
+2. 给两个 Sprite 各用一份材质，方便单独改队列。两者使用普通 Alpha 混合，Sorting Layer 相同，Order 都是 0，队列都是 3000。
+3. 打开 **Window → Analysis → Frame Debugger**，点击 Enable，找到这台相机的透明绘制事件。逐条往后看，应该先看到远处的 B，再看到近处的 A，重叠处偏红。
+4. 退出抓帧，只把 B 的队列改成 3010，再抓一帧。此时应该先画 A，再画 B，重叠处偏蓝。接着把 B 的队列改成 2990，Order 改成 100，看看 B 是否仍然后画。
+5. 再在两者中间放一块写入深度的不透明墙，挡住部分重叠区域。确认 Sprite 材质使用 `ZTest LEqual`。即使 B 的 Order 更大，墙挡住的那部分蓝色仍然画不出来。
 
 排查时先看两个物体有没有进入同一台相机的同一个绘制阶段。**事件顺序和预期不同，就查排序层、Order、队列和距离。事件顺序符合预期，画面却不对，就查深度测试、深度写入和混合。**
 
