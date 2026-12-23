@@ -8,6 +8,7 @@ tags:
 categories:
   - Graphics
 comments: true
+draft: true
 ---
 # DirectX环境搭建
 
