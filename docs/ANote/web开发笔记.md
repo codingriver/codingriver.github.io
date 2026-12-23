@@ -1,12 +1,6 @@
 ---
 title: "web开发笔记"
 date: "2026-03-21"
-tags:
-  - 随笔
-  - 笔记
-  - 网络
-  - iOS
-  - 项目记录
 categories:
   - ANote
 comments: true

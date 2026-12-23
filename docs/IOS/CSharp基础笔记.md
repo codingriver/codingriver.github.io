@@ -1,11 +1,6 @@
 ---
 title: "CSharp基础笔记"
 date: "2020-12-13"
-tags:
-  - iOS
-  - 网络
-  - CSharp
-  - 项目记录
 categories:
   - IOS
 comments: true

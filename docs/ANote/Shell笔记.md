@@ -1,12 +1,6 @@
 ---
 title: "Shell笔记"
 date: "2024-07-05"
-tags:
-  - 随笔
-  - 笔记
-  - 网络
-  - 工具链
-  - 项目记录
 categories:
   - ANote
 comments: true

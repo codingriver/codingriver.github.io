@@ -1,12 +1,6 @@
 ---
 title: "golang笔记"
 date: "2022-03-06"
-tags:
-  - 随笔
-  - 笔记
-  - UI
-  - 网络
-  - 工具链
 categories:
   - ANote
 comments: true

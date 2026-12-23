@@ -1,11 +1,6 @@
 ---
 title: "Git笔记"
 date: "2022-03-30"
-tags:
-  - 随笔
-  - 笔记
-  - 工具链
-  - Git
 categories:
   - ANote
 comments: true

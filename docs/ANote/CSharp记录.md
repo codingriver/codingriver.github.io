@@ -1,12 +1,6 @@
 ---
 title: "CSharp记录"
 date: "2021-08-15"
-tags:
-  - 随笔
-  - 笔记
-  - Git
-  - 网络
-  - CSharp
 categories:
   - ANote
 comments: true

@@ -1,10 +1,6 @@
 ---
 title: "socket测试结果"
 date: "2020-12-13"
-tags:
-  - 随笔
-  - 笔记
-  - 网络
 categories:
   - ANote
 comments: true

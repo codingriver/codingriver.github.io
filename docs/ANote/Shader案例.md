@@ -1,12 +1,6 @@
 ---
 title: "Shader案例"
 date: "2022-03-24"
-tags:
-  - 随笔
-  - 笔记
-  - 编辑器扩展
-  - Shader
-  - 图形学
 categories:
   - ANote
 comments: true

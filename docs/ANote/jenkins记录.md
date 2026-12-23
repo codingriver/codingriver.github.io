@@ -1,12 +1,6 @@
 ---
 title: "jenkins记录"
 date: "2023-07-28"
-tags:
-  - 随笔
-  - 笔记
-  - Jenkins
-  - 工具链
-  - 项目记录
 categories:
   - ANote
 comments: true

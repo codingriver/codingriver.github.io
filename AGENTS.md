@@ -4,7 +4,7 @@
 
 ## 内容与兼容性
 
-- 正式文章直接放在 `docs/<栏目>/<文章>.md`。索引生成器只扫描栏目直属的 Markdown。新文章填写 `title`、`date`、`categories` 和 `tags`。公开栏目按目录分组，`categories` 记录文章分类，`tags` 记录主题。新建栏目时，在 [栏目配置](site/categories.json) 登记显示名称。
+- 正式文章直接放在 `docs/<栏目>/<文章>.md`。索引生成器只扫描栏目直属的 Markdown。新文章填写 `title`、`date`、`categories` 和 `tags`，笔记、随笔和日常记录类文章省略 `tags`。公开栏目按目录分组，`categories` 记录文章分类，`tags` 记录主题。新建栏目时，在 [栏目配置](site/categories.json) 登记显示名称。
 - README 的栏目入口、首页 `home-articles:start` 与 `home-articles:end` 标记之间的文章列表，以及「文章归档」的栏目和年份视图由脚本生成。栏目入口统一使用全局归档中的 `category-<目录名>` 锚点。首页先显示置顶文章，再按时间显示最新文章，置顶顺序见 [首页配置](site/home.json)。调整生成列表的结构或排序时修改[索引生成器](scripts/generate_readme.py)。公开侧栏直接列出正式文章，构建产物留在 `dist/`。
 - 移动已发布文章时保留原目录式 URL 和旧 `.html` 入口，同时更新源码相对链接。兼容层根据当前文件名生成跳转，改名或移动时需显式保留原地址。Giscus 以「文章标题 - 站点标题」匹配讨论，调整任一标题时核对已有评论归属。
 - 文章使用 GitHub Markdown 和公开博客共同支持的写法。正文、公式、配图和章节链接应在两个入口可读可用，主题提供的章标、折叠和图片放大等增强功能以可读的 Markdown 内容为基础。[双端内容兼容](.agents/skills/blog-write-article/SKILL.md#双端内容兼容)

@@ -1,12 +1,6 @@
 ---
 title: "CSharp笔记"
 date: "2022-07-05"
-tags:
-  - 随笔
-  - 笔记
-  - 性能优化
-  - 网络
-  - CSharp
 categories:
   - ANote
 comments: true

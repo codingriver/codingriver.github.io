@@ -1,11 +1,6 @@
 ---
 title: "caddy笔记"
 date: "2022-02-12"
-tags:
-  - 随笔
-  - 笔记
-  - 网络
-  - 项目记录
 categories:
   - ANote
 comments: true

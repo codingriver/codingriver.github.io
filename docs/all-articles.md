@@ -8,7 +8,7 @@ comments: false
 
 **按栏目** · [按年份](archive-by-year.md) · [按标签](archive-by-tag.md)
 
-按栏目浏览全部 242 篇文章。每个栏目按发布日期从新到旧排列。
+按栏目浏览全部 241 篇文章。每个栏目按发布日期从新到旧排列。
 
 <a id="category-ai-programming"></a>
 
@@ -322,7 +322,6 @@ comments: false
 - **2022-10-11** - [视频处理](ANote/视频处理.md)
 - **2022-09-01** - [设计模式笔记](ANote/设计模式笔记.md)
 - **2022-07-05** - [CSharp笔记](ANote/CSharp笔记.md)
-- **2022-06-27** - [EOC项目分析笔记1](ANote/EOC项目分析笔记1.md)
 - **2022-03-30** - [Git笔记](ANote/Git笔记.md)
 - **2022-03-24** - [Shader案例](ANote/Shader案例.md)
 - **2022-03-24** - [Shader笔记2](ANote/Shader笔记2.md)

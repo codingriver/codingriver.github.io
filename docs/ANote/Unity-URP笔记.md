@@ -1,12 +1,6 @@
 ---
 title: "Unity-URP笔记"
 date: "2021-12-22"
-tags:
-  - 随笔
-  - 笔记
-  - 性能优化
-  - 网络
-  - Shader
 categories:
   - ANote
 comments: true

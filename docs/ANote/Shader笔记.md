@@ -1,12 +1,6 @@
 ---
 title: "Shader笔记"
 date: "2022-03-09"
-tags:
-  - 随笔
-  - 笔记
-  - 性能优化
-  - 网络
-  - Shader
 categories:
   - ANote
 comments: true

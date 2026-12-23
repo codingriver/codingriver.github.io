@@ -1,12 +1,6 @@
 ---
 title: "Linux笔记"
 date: "2024-01-26"
-tags:
-  - 随笔
-  - 笔记
-  - 性能优化
-  - 网络
-  - 数据结构
 categories:
   - ANote
 comments: true

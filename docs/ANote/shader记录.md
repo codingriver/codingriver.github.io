@@ -1,12 +1,6 @@
 ---
 title: "shader记录"
 date: "2022-03-24"
-tags:
-  - 随笔
-  - 笔记
-  - Git
-  - 网络
-  - Shader
 categories:
   - ANote
 comments: true

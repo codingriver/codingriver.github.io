@@ -1,12 +1,6 @@
 ---
 title: "unity编辑器笔记"
 date: "2022-03-09"
-tags:
-  - 随笔
-  - 笔记
-  - UI
-  - 编辑器扩展
-  - Git
 categories:
   - ANote
 comments: true

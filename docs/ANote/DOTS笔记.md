@@ -1,10 +1,6 @@
 ---
 title: "DOTS笔记"
 date: "2023-08-14"
-tags:
-  - 随笔
-  - 笔记
-  - 项目记录
 categories:
   - ANote
 comments: true

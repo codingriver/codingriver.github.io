@@ -1,12 +1,6 @@
 ---
 title: "SSH笔记"
 date: "2025-02-06"
-tags:
-  - 随笔
-  - 笔记
-  - Git
-  - 网络
-  - 工具链
 categories:
   - ANote
 comments: true

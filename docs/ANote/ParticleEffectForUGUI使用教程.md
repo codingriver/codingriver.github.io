@@ -1,12 +1,6 @@
 ---
 title: "ParticleEffectForUGUI使用教程"
 date: "2022-03-06"
-tags:
-  - 随笔
-  - 笔记
-  - UI
-  - Git
-  - 网络
 categories:
   - ANote
 comments: true
