@@ -41,7 +41,7 @@ tableOfContents:
 
 - [**脚本**](#cpu-hotspots)　降低远处单位的查询频率，把同一帧的工作错开。缓存常用组件，Lua 和 C# 之间批量传数据。筛选后仍有大量独立计算，再测 Job System 和 Burst。
 - [**物理模拟**](#physics)　用 Layer Collision Matrix 排除无关碰撞，射线指定 LayerMask。先数一帧补做了几次物理模拟，再决定要不要改 Fixed Timestep。
-- [**渲染线程**](#drawcall)　同一 Shader 变体的大量绘制先查 SRP Batcher。相同网格和材质反复出现时对照 GPU Instancing。用 Frame Debugger 看实际走的路径，再看渲染线程省了多少毫秒。
+- [**渲染线程**](#drawcall)　按清单检查材质、绘制顺序和额外 Pass。用 Frame Debugger 确认合批结果，再看渲染线程省了多少毫秒。
 
 <a id="gpu-settings"></a>
 
@@ -100,7 +100,8 @@ tableOfContents:
 ### 5. 打包与裁剪，先查包里有什么
 
 - [**脚本后端**](#il2cpp-settings)　iOS 和 Android ARM64 选 IL2CPP，先用 **Faster runtime**。要减代码体积再试 **Faster (smaller) builds**，用同一架构对照。
-- [**代码裁剪**](#code-stripping)　IL2CPP 的 **Managed Stripping Level** 先用 **Minimal**，通常开启 **Strip Engine Code**。试 Medium 或 High 前，先准备反射、序列化、热更新和远程预制体的回归用例。
+- [**代码裁剪**](#code-stripping)　IL2CPP 的 **Managed Stripping Level** 先用 **Minimal**，通常开启 **Strip Engine Code**。提高裁剪等级前，先测反射、序列化和远程预制体。
+- [**HybridCLR**](#hybridclr)　未来要用哪些引擎功能还不确定时，首包可先关闭 **Strip Engine Code** 做对照。按平台和主包版本归档裁剪后的 AOT DLL，发布热更新前用旧主包验证。
 - [**Shader 变体**](#shader-stripping)　核对 Graphics 和各画质档引用的 URP Asset。确定所有档位都不用的功能，再统一关闭。远程材质、运行时切换的关键字要在发行包验证。
 - [**发行包**](#release-symbols)　关闭 Development Build 和 Script Debugging，保留同一构建的原生符号。用[构建报告](#bundle-layout)查重复资源，分别记录安装和热更新的下载量。
 
@@ -125,7 +126,8 @@ tableOfContents:
 | 同屏角色掉帧、动作抖动 | [模型和 LOD](#model-assets) · [动画和蒙皮](#animation-assets) |
 | 第一次播声音慢半拍、视频黑屏 | [音频](#audio-assets) · [视频](#video-assets) |
 | 进地图慢、切场景闪退 | [加载过程](#loading-stages) · [峰值](#memory-peak) · [场景资源](#scene-assets) |
-| 更新重复下载，或者发行包才报错 | [依赖](#bundle-layout) · [反射与热更新](#preserve-code) · [材质变粉](#shader-stripping) |
+| 资源重复下载，或者发行包才报错 | [依赖](#bundle-layout) · [反射](#preserve-code) · [材质变粉](#shader-stripping) |
+| 新主包能跑，旧主包热更新后报错 | [两种裁剪](#code-stripping) · [HybridCLR 兼容性检查](#hybridclr) |
 | 运行一会儿才掉帧 | [持续性能](#sustained) · [真机验收](#device-checklist) |
 
 <a id="profiling-workflow"></a>
@@ -219,25 +221,40 @@ Android 可以用 Perfetto 看线程调度，在支持的设备上用 Android GP
 
 <a id="drawcall"></a>
 <a id="drawcall如何优化"></a>
+<a id="1_2"></a>
+<a id="1-先确定项目正在使用的绘制路径"></a>
 
-### 1. 先确定项目正在使用的绘制路径
+### 1. Draw Call 与合批优化清单
 
-渲染线程在 CPU 上准备绘制命令，GPU 执行这些命令。减少 CPU 设置状态的工作、减少 Draw 的条数、减少 GPU 处理的顶点和像素，分别要看不同的指标。
+**材质与绘制顺序**
 
-同一个颜色 Pass 里有 100 棵树。SRP Batcher 可以让 CPU 更快地准备这些绘制，仍然可能有 100 条 Draw。若同一网格、同一材质满足实例化条件且能一次装下，GPU Instancing 可以用一条带 100 个实例的绘制命令。如果这 100 棵树都可见，合成一次实例化绘制后，GPU 仍要处理 100 份实例。加上阴影、额外 Pass 或分组限制，整帧要重新数。
+- 共用材质，检查 `Renderer.material` 有没有生成不必要的副本。
+- 按显示和加载时机划分图集。
+- 关闭多余的 Shader 关键字，减少同屏使用的变体。
+- 检查 MaterialPropertyBlock、光照贴图和透明物体的排序是否打断合批。
 
-Draw Calls 记录绘制调用，Batches 记录 Unity 处理的绘制批次，SetPass Calls 记录设置 Shader Pass 的次数。这三个数都不能直接当成图形队列的提交次数。用 Frame Debugger 对照具体事件，观察渲染线程时间有没有下降。[Draw Call 与合批原理](Unity-draw-call-batching.md) · [SRP Batcher 和 GPU Instancing](../shader/SRP-Batcher-and-GPU-Instancing.md)
+**合批方案怎么选**
 
-| 方法 | 适合先验证 | 代价或限制 |
-| --- | --- | --- |
-| SRP Batcher | 相同 Shader 变体的兼容 Renderer | 常规 Renderer 使用 MPB 会失去这条路径的兼容性 |
-| GPU Instancing | 大量重复网格 | 检查实例属性、分组、剔除以及实际选中的绘制路径 |
-| Static Batching | 静止的兼容网格 | 重复网格可能产生多份顶点数据，比较内存和构建体积 |
-| Dynamic Batching | 管线支持且满足限制的小网格 | CPU 要变换顶点，在现代图形 API 上可能得不偿失 |
+| 优化方案 | 适用场景 |
+| --- | --- |
+| Static Batching | 静止且共用材质的网格 |
+| Dynamic Batching | 管线支持、符合顶点限制的小型移动网格 |
+| GPU Instancing | 大量物体共用网格和材质，可减少绘制调用 |
+| SRP Batcher | 大量兼容的 Renderer 使用同一 Shader 变体，降低 CPU 提交开销，Draw 数可能不变 |
+| 手动合并 Mesh | 固定且总是一起出现的零件，按区域合并以保留剔除粒度 |
 
-表里的 MPB 指 `MaterialPropertyBlock`，可为每个 Renderer 设置不同的属性。用它改颜色前，先看当前合批方式。
+**少画几次**
 
-URP 14 中，常规 MeshRenderer 同时满足 SRP Batcher 和自动 GPU Instancing 的条件时，Unity 优先使用 SRP Batcher。抓一帧看看实际走了哪条路径，别只看材质上的 Enable GPU Instancing。还要检查有没有通过 `Renderer.material` 为每个对象复制材质。[实例化与 SRP Batcher 的兼容性](https://docs.unity3d.com/2022.3/Documentation/Manual/GPUInstancing.html) · [百辆车的合批对照](世界地图合批优化实战分享.md#hundred-vehicles)
+- 减少多余的 SubMesh、材质槽和额外相机的重复绘制。
+- 逐项检查阴影、深度和描边 Pass，关掉远景不需要的效果。
+- 配合 LOD 和遮挡剔除，检查远处和被挡住的物体还画了几次。
+
+**怎么验收**
+
+- 在 Frame Debugger 里选同一相机、同一 Pass，对照相邻绘制事件和 [Batch cause](Unity-draw-call-batching.md#batch-cause)。
+- 在同一台手机上固定镜头，对比 Draw Calls、Batches、SetPass Calls，再看主线程、渲染线程和 GPU 各用了多少毫秒。
+
+[Unity Draw Call 与合批优化原理](Unity-draw-call-batching.md) · [世界地图合批优化实战分享](世界地图合批优化实战分享.md#hundred-vehicles)
 
 <a id="_7"></a>
 <a id="顶点优化减少顶点数量"></a>
@@ -474,7 +491,10 @@ static int GetCount(Dictionary<int, int> counts, int itemId)
 
 ## 陆、 UGUI 的重建、输入与绘制
 
-### 1. 先查重建范围
+<a id="1_3"></a>
+<a id="1-先查重建范围"></a>
+
+### 1. 先查 Canvas 重建范围
 
 一个倒计时每秒才变一次，先检查是不是每帧都在拼接和设置文本。缓存上次显示的秒数，相同时直接返回。再看它变化时，同一个 Canvas 中有多少内容跟着重建。
 
@@ -964,7 +984,12 @@ Unity 先把 C# 编译成托管程序集，UnityLinker 根据设置裁掉用不�
 
 ### 3. Managed Stripping Level 和 Strip Engine Code 有什么区别
 
-**Managed Stripping Level 决定如何裁剪托管代码。** 在 Other Settings → Optimization 下可以找到这项设置。 UnityLinker 从场景里用到的类型、明确要求保留的方法等入口出发，沿着代码引用找依赖。不同等级会改变查找和保留的规则。
+比如热更新里调用 `ParticleSystem.Play()`，要先能找到 C# 里的类型和方法，还得有引擎底层的粒子系统实现。打主包时，两边都要检查。
+
+- **Managed Stripping Level** 决定 UnityLinker 如何裁剪托管程序集里的类型和成员，包括 UnityEngine 的 C# 接口、.NET 类库和业务代码。
+- **Strip Engine Code** 决定是否移除未用到的 Unity 引擎原生模块和类。仅 IL2CPP 可用，Unity 通常建议开启。
+
+**关掉 Strip Engine Code，IL2CPP 仍会裁剪托管代码。** 两项设置主要影响包体，帧率还得单独测。在 Player → Other Settings → Optimization 中，先看 Managed Stripping Level 选了哪一档。
 
 | 等级 | 裁剪范围与建议 |
 | --- | --- |
@@ -974,9 +999,7 @@ Unity 先把 C# 编译成托管程序集，UnityLinker 根据设置裁掉用不�
 | Medium | 对所有程序集做进一步分析。想减包体时可与 Minimal 对照，重点复测动态调用 |
 | High | 更彻底地查找不可达代码，构建可能更久。包体要求很严、动态调用已有回归测试时再评估 |
 
-**Strip Engine Code 用来移除未用到的引擎模块和类。** 仅 IL2CPP 可用，通常建议开启。即使关掉它，IL2CPP 仍会执行托管裁剪。提高裁剪等级主要看包体收益，帧率还得单独测。
-
-比如主场景里没有粒子系统，只有远程技能预制体用到了。用 `BuildPipeline.BuildAssetBundles` 打包时，先构建对应平台的资源，再把输出目录下同名的总清单（如 `Android/Android.manifest`）传给 `BuildPlayerOptions.assetBundleManifestPath`，让构建 Player 时也能识别这些类型。使用 Scriptable Build Pipeline 时无需手动设置这个字段。首包发布后新增的资源依赖，还要在旧客户端上试一次。
+**只有远程技能预制体用到了粒子系统，打主包时怎么让 Unity 知道？** 用 `BuildPipeline.BuildAssetBundles` 打包时，先构建对应平台的资源，再把输出目录下同名的总清单（如 `Android/Android.manifest`）传给 `BuildPlayerOptions.assetBundleManifestPath`，让构建 Player 时也能识别这些类型。使用 Scriptable Build Pipeline 时无需手动设置这个字段。清单只能反映当时已有的资源，发包后才加的功能还要做[旧主包兼容性检查](#hybridclr)。
 
 [托管代码裁剪](https://docs.unity3d.com/2022.3/Documentation/Manual/ManagedCodeStripping.html) · [引擎代码裁剪](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/PlayerSettings-stripEngineCode.html) · [AssetBundle 总清单](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/BuildPlayerOptions-assetBundleManifestPath.html)
 
@@ -1010,16 +1033,42 @@ public static void Grant(int itemId)
 </linker>
 ```
 
-- **反序列化丢字段。** 在类上加 `[Preserve]` 会保留类型和默认构造函数。反射读写的字段、属性和其他构造函数还要逐项核对。
-- **HybridCLR 热更新后调用失败。** 打主包前检查热更新代码引用的 AOT 类型和方法是否已保留。若类型还在，只有某个泛型调用失败，再查对应的 AOT 泛型实例和补充元数据。单靠 `link.xml` 不能解决所有泛型问题。
+**反序列化丢字段怎么办？** 在类上加 `[Preserve]` 会保留类型和默认构造函数。反射读写的字段、属性和其他构造函数还要逐项核对。最后恢复目标裁剪等级，重新打包，验证登录、读旧存档、领取奖励和原生插件回调。[Unity 的 AOT 限制](https://docs.unity3d.com/2022.3/Documentation/Manual/ScriptingRestrictions.html)
 
-还要核对序列化回调和原生插件回调。最后恢复目标裁剪等级，重打 Player，验证登录、读旧存档、领取奖励和远程更新。整份程序集都保留虽然方便，却可能把刚省下来的体积又加回来。
+<a id="hybridclr"></a>
 
-[Unity 的 AOT 限制](https://docs.unity3d.com/2022.3/Documentation/Manual/ScriptingRestrictions.html) · [HybridCLR 代码裁剪](https://www.hybridclr.cn/docs/basic/codestriping) · [AOT 泛型](https://www.hybridclr.cn/docs/basic/aotgeneric)
+### 5. HybridCLR 热更新，怎么确认旧主包还能跑
+
+假设玩家装的是 1.0 主包。1.1 的热更新 DLL 新增了技能特效，第一次调用 `ParticleSystem.Play()`。用最新工程重新打包，一切正常。把同一份 DLL 发给 1.0 玩家，也能正常播放吗？
+
+要看 **1.0 主包当时保留了什么**。重新打包时，构建工具已经能看到新增的调用。玩家手机里那份 1.0 主包却没有重新构建。
+
+**打主包时，我会做这几件事。**
+
+1. **先定裁剪配置。** 托管裁剪先用 Minimal。它仍会裁剪 UnityEngine 和 .NET 类库。长期运营的项目若很难预估后续会用到哪些引擎功能，可以先关掉 Strip Engine Code 打一份对照包，再根据两端包体差异和回归结果决定是否开启。HybridCLR 本身没有要求关闭这项设置。
+2. **保留当前依赖。** 按目标平台执行 `HybridCLR/Generate/All`。其中的 `Generate/LinkXml` 会扫描当前热更新 DLL 对预先编译（AOT）程序集的引用，为用到的类型和方法生成保留配置。
+3. **预留后续入口。** 未来才会用到的 API、只靠字符串反射调用的成员，按需写到自己维护的 `Assets/link.xml`，与自动生成的文件分开。按 HybridCLR 的建议，主工程也要显式引用目标 AOT 程序集中的类型或方法。
+4. **按版本和平台归档。** 保存这次正式构建生成的裁剪后 AOT DLL。插件通常会复制到 `Library/HybridCLR/AssembliesPostIl2CppStrip/<target>`。把它们随构建号分别归档到类似 `1.0.0/Android/` 和 `1.0.0/iOS/` 的目录，避免下次构建覆盖。
+
+**发布热更新前，拿新 DLL 对照旧主包。**
+
+从 HybridCLR 5.0.0 起，可以用 `MissingMetadataChecker` 检查新热更新 DLL 引用的类型、方法和字段是否还在。如果同时支持 1.0 和 1.1 两个主包，iOS 和 Android 各有两个版本，就要用这四份归档分别检查。拿刚执行完 Generate/All 的最新产物去查，很容易漏掉旧版本的问题。
+
+| 发现的问题 | 怎么处理 |
+| --- | --- |
+| 旧主包缺少托管类型或方法 | 改用旧包已有的 API，或按主包版本下发兼容的 DLL。需要新增保留项时，随新主包发布 |
+| 类型和方法都在，某个 AOT 泛型调用失败 | 检查是否有可用的泛型实例。按项目方案补充匹配的 AOT 元数据，或在构建主包前显式实例化 |
+| 旧主包缺少引擎原生实现 | 给旧版本保留原来的效果，或要求升级主包。补充元数据无法恢复已被裁掉的原生功能 |
+
+检查通过后，**直接安装当时发布的旧主包**，只更新 DLL 和资源，在战斗里施放一次新技能。再走一遍反射、读旧存档和加载远程预制体的流程。静态检查覆盖不到所有动态调用和原生功能。
+
+[HybridCLR 代码裁剪与检查示例](https://www.hybridclr.cn/docs/basic/codestriping) · [打包工作流](https://www.hybridclr.cn/docs/basic/buildpipeline) · [AOT 泛型与补充元数据](https://www.hybridclr.cn/docs/basic/aotgeneric)
 
 <a id="release-symbols"></a>
+<a id="5_1"></a>
+<a id="5-正式包关闭调试线上崩溃怎么查"></a>
 
-### 5. 正式包关闭调试，线上崩溃怎么查
+### 6. 正式包关闭调试，线上崩溃怎么查
 
 正式发行关闭 **Development Build** 和 **Script Debugging**。业务层的日志单独按等级控制，避免在每帧调用前就拼好字符串或构造参数数组，见 [params 和日志分配](#params)。发布时把原生符号文件跟构建号一起归档，线上有崩溃地址才能还原成函数名。
 
@@ -1031,8 +1080,10 @@ public static void Grant(int itemId)
 <a id="5-shader"></a>
 <a id="shader-stripping"></a>
 <a id="5-只在发行包出错再查-shader-和代码裁剪"></a>
+<a id="6-shader"></a>
+<a id="6-shader-变体怎么裁发行包材质变粉怎么查"></a>
 
-### 6. Shader 变体怎么裁，发行包材质变粉怎么查
+### 7. Shader 变体怎么裁，发行包材质变粉怎么查
 
 比如低画质关了实时阴影，构建时还会带上主光源的阴影变体吗？如果高画质还在用，就要保留。构建时把这个平台能选到的画质档都算进去。
 
@@ -1047,8 +1098,10 @@ public static void Grant(int itemId)
 <a id="android-tct"></a>
 <a id="2-android-astc"></a>
 <a id="2-android-配了多种纹理格式为什么还是拿到-astc"></a>
+<a id="7-android-astc"></a>
+<a id="7-android-配了多种纹理格式为什么还是拿到-astc"></a>
 
-### 7. Android 配了多种纹理格式，为什么还是拿到 ASTC
+### 8. Android 配了多种纹理格式，为什么还是拿到 ASTC
 
 在 Unity 2022.3 的普通 Android 构建中，先按这个顺序检查一张图的格式。
 
@@ -1171,7 +1224,8 @@ GPU 受像素处理限制时，先对照 URP Render Scale、阴影与后处理�
 | 角色与动画 | LOD 切换前后、足底打滑、武器挂点、离屏逻辑、蒙皮耗时 |
 | 音频与视频 | 首次发声延迟、并发数、转场双路播放、视频首帧、切后台恢复和退出后的缓冲 |
 | 地图与 UI | 烘焙贴图页数、地形 Pass、探针更新、字体补字、图集和临时 RT 是否还在占用 |
-| 代码裁剪 | 两端发行配置下登录、反射调用、旧存档、原生插件、热更新和远程预制体是否正常 |
+| 代码裁剪 | 两端发行配置下登录、反射调用、旧存档、原生插件和远程预制体是否正常 |
+| [HybridCLR](#hybridclr) | 按平台和主包版本检查新 DLL 的依赖。用线上旧主包加载新 DLL 和资源，验证新增功能和回滚流程 |
 | Shader 裁剪 | 各质量档的远程材质与运行时关键字能否正确显示，是否出现编译错误或变体缺失 |
 | 崩溃定位 | iOS 归档和 dSYM、Android 对应 ABI 的原生符号能否匹配本次发布 |
 
