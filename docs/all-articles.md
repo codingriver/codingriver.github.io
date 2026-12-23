@@ -8,7 +8,7 @@ comments: false
 
 **按栏目** · [按年份](archive-by-year.md) · [按标签](archive-by-tag.md)
 
-按栏目浏览全部 241 篇文章。每个栏目按发布日期从新到旧排列。
+按栏目浏览全部 240 篇文章。每个栏目按发布日期从新到旧排列。
 
 <a id="category-ai-programming"></a>
 
@@ -231,12 +231,6 @@ comments: false
 - **2020-12-13** - [ios-object-c-获取App图标使用的图片名字AppIcon](IOS/ios-object-c-获取App图标使用的图片名字AppIcon.md)
 - **2020-12-13** - [ios-配置ItunesConnect添加应用](IOS/ios-配置ItunesConnect添加应用.md)
 - **2020-12-13** - [ios配置开发者证书及添加AppID](IOS/ios配置开发者证书及添加AppID.md)
-
-<a id="category-Graphics"></a>
-
-## 图形学
-
-- **2021-12-20** - [DirectX环境搭建](Graphics/DirectX环境搭建.md)
 
 <a id="category-other"></a>
 

@@ -23,7 +23,6 @@
 - [Unity 开发](docs/all-articles.md#category-u3d)
 - [Unity 编辑器扩展](docs/all-articles.md#category-unity-editor)
 - [iOS 开发](docs/all-articles.md#category-IOS)
-- [图形学](docs/all-articles.md#category-Graphics)
 - [工具与系统](docs/all-articles.md#category-other)
 - [数学与图形学基础](docs/all-articles.md#category-math)
 - [数据结构与算法](docs/all-articles.md#category-datastruct)

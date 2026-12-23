@@ -14,17 +14,17 @@ next: false
 共 64 个标签。
 
 - [Unity（108 篇）](#tag-Unity)
-- [网络（108 篇）](#tag-_e7_bd_91_e7_bb_9c)
+- [网络（107 篇）](#tag-_e7_bd_91_e7_bb_9c)
 - [CSharp（95 篇）](#tag-CSharp)
 - [UI（46 篇）](#tag-UI)
 - [工具链（42 篇）](#tag-_e5_b7_a5_e5_85_b7_e9_93_be)
-- [图形学（36 篇）](#tag-_e5_9b_be_e5_bd_a2_e5_ad_a6)
+- [图形学（35 篇）](#tag-_e5_9b_be_e5_bd_a2_e5_ad_a6)
 - [UPilot（31 篇）](#tag-UPilot)
 - [Shader（28 篇）](#tag-Shader)
 - [AI（23 篇）](#tag-AI)
 - [Agent（21 篇）](#tag-Agent)
 - [iOS（20 篇）](#tag-iOS)
-- [项目记录（20 篇）](#tag-_e9_a1_b9_e7_9b_ae_e8_ae_b0_e5_bd_95)
+- [项目记录（19 篇）](#tag-_e9_a1_b9_e7_9b_ae_e8_ae_b0_e5_bd_95)
 - [性能优化（18 篇）](#tag-_e6_80_a7_e8_83_bd_e4_bc_98_e5_8c_96)
 - [编辑器扩展（17 篇）](#tag-_e7_bc_96_e8_be_91_e5_99_a8_e6_89_a9_e5_b1_95)
 - [Git（15 篇）](#tag-Git)
@@ -193,7 +193,7 @@ next: false
 
 <a id="tag-_e7_bd_91_e7_bb_9c"></a>
 
-## 网络（108 篇）
+## 网络（107 篇）
 
 - [Nodejs初始化配置](other/nodejs初始化配置.md)
 - [透视校正差值](math/透视校正差值.md)
@@ -211,7 +211,6 @@ next: false
 - [ShaderLearn-(三)RampTex](shader/ShaderLearn-(三)RampTex.md)
 - [Shader光照模型-高光反射](shader/Shader光照模型-高光反射.md)
 - [边缘光特效](shader/边缘光特效.md)
-- [DirectX环境搭建](Graphics/DirectX环境搭建.md)
 - [Xcode查看真机app沙盒内容，查看app缓存（Cache）文件](IOS/Xcode查看真机app沙盒内容，查看app缓存（Cache）文件.md)
 - [xcode接sdk时报错Undefined-symbols-for-architecture-arm64-](IOS/xcode接sdk时报错Undefined-symbols-for-architecture-arm64-.md)
 - [CSharp中Struct内存大小](csharp/CSharp中Struct内存大小.md)
@@ -504,7 +503,7 @@ next: false
 
 <a id="tag-_e5_9b_be_e5_bd_a2_e5_ad_a6"></a>
 
-## 图形学（36 篇）
+## 图形学（35 篇）
 
 - [透视校正差值](math/透视校正差值.md)
 - [Gamma和Linear及sRGB说明](shader/Gamma和Linear及sRGB说明.md)
@@ -518,7 +517,6 @@ next: false
 - [Shader光照模型-高光反射](shader/Shader光照模型-高光反射.md)
 - [边缘光和流光特效](shader/边缘光和流光特效.md)
 - [边缘光特效](shader/边缘光特效.md)
-- [DirectX环境搭建](Graphics/DirectX环境搭建.md)
 - [LinearEyeDepth推导](math/LinearEyeDepth推导.md)
 - [屏幕空间变换](math/屏幕空间变换.md)
 - [法线变换矩阵推导](math/法线变换矩阵推导.md)
@@ -693,14 +691,13 @@ next: false
 
 <a id="tag-_e9_a1_b9_e7_9b_ae_e8_ae_b0_e5_bd_95"></a>
 
-## 项目记录（20 篇）
+## 项目记录（19 篇）
 
 - [Nodejs初始化配置](other/nodejs初始化配置.md)
 - [RenderDoc-调试](u3d/RenderDoc-调试.md)
 - [世界地图合批优化实战分享](u3d/世界地图合批优化实战分享.md)
 - [六种常用设计模式](other/六种常用设计模式.md)
 - [Shader光照模型-高光反射](shader/Shader光照模型-高光反射.md)
-- [DirectX环境搭建](Graphics/DirectX环境搭建.md)
 - [CSharp中Struct内存大小](csharp/CSharp中Struct内存大小.md)
 - [c++_structunion数据对齐](u3d/c++_structunion数据对齐.md)
 - [闭包Closure](csharp/闭包Closure.md)
