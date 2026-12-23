@@ -1,6 +1,7 @@
 ---
 title: "Shader笔记2"
 date: "2022-03-24"
+draft: true
 categories:
   - ANote
 comments: true
