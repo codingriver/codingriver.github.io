@@ -374,7 +374,7 @@ Vector3 reference = instance.transform.InverseTransformPoint(world);
 
 ### 1. Animator、SRP 与 Instancing<a id="1_4"></a>
 
-共享纹理解决了动作数据复用。如何把角色提交给渲染管线，还取决于绘制路径。在 `GpuSkinPlayer.Submit` 中，**GPUSkin SRP** 给每个播放器的材质实例设置当前帧，再逐网格、逐子网格调用 `Graphics.DrawMesh`。SRP Batcher 可以降低兼容绘制之间的状态切换开销。**GPUSkin Instancing** 把网格、子网格、材质、图层、阴影设置等条件相容的提交分组，给每个实例上传自己的变换和帧参数。以下节选来自 `Runtime/Rendering/GpuSkinDraw.cs` 的 `Flush`。单批数组容量为 1023，场景的总 Draw Calls 还受网格、材质和实际渲染 Pass 影响。[GpuSkinDraw.cs](https://github.com/codingriver/gpuskin/blob/7c19914160b8175fc52a3102d1161ae0beb9de68/Runtime/Rendering/GpuSkinDraw.cs) · [Unity 绘制优化说明](https://docs.unity3d.com/2023.2/Documentation/Manual/optimizing-draw-calls.html)
+共享纹理解决了动作数据复用。如何把角色提交给渲染管线，还取决于绘制路径。在 `GpuSkinPlayer.Submit` 中，**GPUSkin SRP** 给每个播放器的材质实例设置当前帧，再逐网格、逐子网格调用 `Graphics.DrawMesh`。SRP Batcher 可以降低兼容绘制之间的状态切换开销。**GPUSkin Instancing** 把网格、子网格、材质、图层、阴影设置等条件相容的提交分组，给每个实例上传自己的变换和帧参数。以下节选来自 `Runtime/Rendering/GpuSkinDraw.cs` 的 `Flush`。单批数组容量为 1023，场景的总 Draw Calls 还受网格、材质和实际渲染 Pass 影响。[GpuSkinDraw.cs](https://github.com/codingriver/gpuskin/blob/7c19914160b8175fc52a3102d1161ae0beb9de68/Runtime/Rendering/GpuSkinDraw.cs) · [Unity 绘制优化说明](https://docs.unity3d.com/2023.2/Documentation/Manual/optimizing-draw-calls.html) · [SRP Batcher 和 GPU Instancing](../shader/SRP-Batcher-and-GPU-Instancing.md)
 
 ```csharp
 batch.properties.SetVectorArray(GpuSkinPlayer.FrameProperty, batch.frames);

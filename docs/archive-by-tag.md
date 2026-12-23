@@ -13,14 +13,14 @@ next: false
 
 共 64 个标签。
 
-- [Unity（108 篇）](#tag-Unity)
+- [Unity（109 篇）](#tag-Unity)
 - [网络（106 篇）](#tag-_e7_bd_91_e7_bb_9c)
 - [CSharp（95 篇）](#tag-CSharp)
 - [UI（46 篇）](#tag-UI)
 - [工具链（42 篇）](#tag-_e5_b7_a5_e5_85_b7_e9_93_be)
 - [图形学（35 篇）](#tag-_e5_9b_be_e5_bd_a2_e5_ad_a6)
 - [UPilot（31 篇）](#tag-UPilot)
-- [Shader（28 篇）](#tag-Shader)
+- [Shader（29 篇）](#tag-Shader)
 - [AI（23 篇）](#tag-AI)
 - [Agent（21 篇）](#tag-Agent)
 - [iOS（20 篇）](#tag-iOS)
@@ -38,18 +38,18 @@ next: false
 - [MCP（5 篇）](#tag-MCP)
 - [Skill（5 篇）](#tag-Skill)
 - [AGENTS.md（3 篇）](#tag-AGENTS_2emd)
+- [Draw Call（3 篇）](#tag-Draw_20Call)
+- [合批优化（3 篇）](#tag-_e5_90_88_e6_89_b9_e4_bc_98_e5_8c_96)
+- [渲染（3 篇）](#tag-_e6_b8_b2_e6_9f_93)
 - [软件工程（3 篇）](#tag-_e8_bd_af_e4_bb_b6_e5_b7_a5_e7_a8_8b)
-- [Draw Call（2 篇）](#tag-Draw_20Call)
 - [MonoHook（2 篇）](#tag-MonoHook)
 - [UGUI（2 篇）](#tag-UGUI)
 - [UPM（2 篇）](#tag-UPM)
 - [YAML（2 篇）](#tag-YAML)
 - [上下文管理（2 篇）](#tag-_e4_b8_8a_e4_b8_8b_e6_96_87_e7_ae_a1_e7_90_86)
-- [合批优化（2 篇）](#tag-_e5_90_88_e6_89_b9_e4_bc_98_e5_8c_96)
 - [地图渲染（2 篇）](#tag-_e5_9c_b0_e5_9b_be_e6_b8_b2_e6_9f_93)
 - [弹道系统（2 篇）](#tag-_e5_bc_b9_e9_81_93_e7_b3_bb_e7_bb_9f)
 - [测试（2 篇）](#tag-_e6_b5_8b_e8_af_95)
-- [渲染（2 篇）](#tag-_e6_b8_b2_e6_9f_93)
 - [自动化测试（2 篇）](#tag-_e8_87_aa_e5_8a_a8_e5_8c_96_e6_b5_8b_e8_af_95)
 - [评估（2 篇）](#tag-_e8_af_84_e4_bc_b0)
 - [AssetBundle（1 篇）](#tag-AssetBundle)
@@ -80,7 +80,7 @@ next: false
 
 <a id="tag-Unity"></a>
 
-## Unity（108 篇）
+## Unity（109 篇）
 
 - [Unity 战争迷雾的实现原理](u3d/Unity-FogOfWar-rendering.md)
 - [Unity 地图区域渲染的实现原理](u3d/Unity-MapRegions-rendering.md)
@@ -129,6 +129,7 @@ next: false
 - [unity性能优化总结](u3d/unity性能优化总结.md)
 - [Unity脚本执行顺序](u3d/Unity脚本执行顺序.md)
 - [unity脚本MonoBehaviour默认方法执行顺序测试](u3d/unity脚本MonoBehaviour默认方法执行顺序测试.md)
+- [SRP Batcher 和 GPU Instancing](shader/SRP-Batcher-and-GPU-Instancing.md)
 - [Unity渲染顺序](shader/Unity渲染顺序.md)
 - [Unity AssetBundle 包体优化实践](u3d/Unity-AssetBundle-size-optimization.md)
 - [MeshRenderer在Inspector设置SorttingLayerName和SorttingOrder](unity-editor/MeshRenderer在Inspector设置SorttingLayerName和SorttingOrder.md)
@@ -578,12 +579,13 @@ next: false
 
 <a id="tag-Shader"></a>
 
-## Shader（28 篇）
+## Shader（29 篇）
 
 - [Unity 战争迷雾的实现原理](u3d/Unity-FogOfWar-rendering.md)
 - [Unity 地图区域渲染的实现原理](u3d/Unity-MapRegions-rendering.md)
 - [Unity GPUSkin 的骨骼动画烘焙与播放原理](u3d/Unity-GPUSkin-bone-animation-texture.md)
 - [Gamma和Linear及sRGB说明](shader/Gamma和Linear及sRGB说明.md)
+- [SRP Batcher 和 GPU Instancing](shader/SRP-Batcher-and-GPU-Instancing.md)
 - [Unity渲染顺序](shader/Unity渲染顺序.md)
 - [Unity AssetBundle 包体优化实践](u3d/Unity-AssetBundle-size-optimization.md)
 - [泛光（Bloom）实现](shader/Bloom实现.md)
@@ -914,6 +916,30 @@ next: false
 - [Agent 指令体系设计：从 AGENTS.md 到工程行为约束](ai-programming/01-agents-md.md)
 - [上下文工程：从 AGENTS.md 到规则的动态加载与依赖解析](ai-programming/02-rule-routing.md)
 
+<a id="tag-Draw_20Call"></a>
+
+## Draw Call（3 篇）
+
+- [Unity Draw Call 与合批优化原理](u3d/Unity-draw-call-batching.md)
+- [世界地图合批优化实战分享](u3d/世界地图合批优化实战分享.md)
+- [SRP Batcher 和 GPU Instancing](shader/SRP-Batcher-and-GPU-Instancing.md)
+
+<a id="tag-_e5_90_88_e6_89_b9_e4_bc_98_e5_8c_96"></a>
+
+## 合批优化（3 篇）
+
+- [Unity Draw Call 与合批优化原理](u3d/Unity-draw-call-batching.md)
+- [世界地图合批优化实战分享](u3d/世界地图合批优化实战分享.md)
+- [SRP Batcher 和 GPU Instancing](shader/SRP-Batcher-and-GPU-Instancing.md)
+
+<a id="tag-_e6_b8_b2_e6_9f_93"></a>
+
+## 渲染（3 篇）
+
+- [Unity Draw Call 与合批优化原理](u3d/Unity-draw-call-batching.md)
+- [SRP Batcher 和 GPU Instancing](shader/SRP-Batcher-and-GPU-Instancing.md)
+- [Unity渲染顺序](shader/Unity渲染顺序.md)
+
 <a id="tag-_e8_bd_af_e4_bb_b6_e5_b7_a5_e7_a8_8b"></a>
 
 ## 软件工程（3 篇）
@@ -921,13 +947,6 @@ next: false
 - [AI Agent 工程实践：面向复杂软件系统的智能开发架构](ai-programming/00-agent-engineering.md)
 - [软件变更治理：Agent 的决策边界、设计约束与缺陷管理](ai-programming/06-change-governance.md)
 - [AI 原生软件工程实践：构建可持续演进的 Agent 开发体系](ai-programming/20-adoption.md)
-
-<a id="tag-Draw_20Call"></a>
-
-## Draw Call（2 篇）
-
-- [Unity Draw Call 与合批优化原理](u3d/Unity-draw-call-batching.md)
-- [世界地图合批优化实战分享](u3d/世界地图合批优化实战分享.md)
 
 <a id="tag-MonoHook"></a>
 
@@ -964,13 +983,6 @@ next: false
 - [长任务上下文管理：信息预算、任务检查点与中断恢复](ai-programming/12-checkpoint.md)
 - [上下文工程：从 AGENTS.md 到规则的动态加载与依赖解析](ai-programming/02-rule-routing.md)
 
-<a id="tag-_e5_90_88_e6_89_b9_e4_bc_98_e5_8c_96"></a>
-
-## 合批优化（2 篇）
-
-- [Unity Draw Call 与合批优化原理](u3d/Unity-draw-call-batching.md)
-- [世界地图合批优化实战分享](u3d/世界地图合批优化实战分享.md)
-
 <a id="tag-_e5_9c_b0_e5_9b_be_e6_b8_b2_e6_9f_93"></a>
 
 ## 地图渲染（2 篇）
@@ -991,13 +1003,6 @@ next: false
 
 - [AI 辅助开发的质量工程：验证策略、独立审查与交付证据](ai-programming/15-verification.md)
 - [Agent 能力路由：意图识别、Skill 选择与组合执行](ai-programming/05-skill-routing.md)
-
-<a id="tag-_e6_b8_b2_e6_9f_93"></a>
-
-## 渲染（2 篇）
-
-- [Unity Draw Call 与合批优化原理](u3d/Unity-draw-call-batching.md)
-- [Unity渲染顺序](shader/Unity渲染顺序.md)
 
 <a id="tag-_e8_87_aa_e5_8a_a8_e5_8c_96_e6_b5_8b_e8_af_95"></a>
 

@@ -8,7 +8,7 @@ comments: false
 
 **按栏目** · [按年份](archive-by-year.md) · [按标签](archive-by-tag.md)
 
-按栏目浏览全部 239 篇文章。每个栏目按发布日期从新到旧排列。
+按栏目浏览全部 240 篇文章。每个栏目按发布日期从新到旧排列。
 
 <a id="category-ai-programming"></a>
 
@@ -74,6 +74,7 @@ comments: false
 ## Shader 与图形学
 
 - **2024-03-01** - [Gamma和Linear及sRGB说明](shader/Gamma和Linear及sRGB说明.md)
+- **2022-03-10** - [SRP Batcher 和 GPU Instancing](shader/SRP-Batcher-and-GPU-Instancing.md)
 - **2022-03-09** - [Unity渲染顺序](shader/Unity渲染顺序.md)
 - **2022-03-06** - [泛光（Bloom）实现](shader/Bloom实现.md)
 - **2021-12-22** - [ShaderLearn-(一)漫反射](shader/ShaderLearn-(一)漫反射.md)

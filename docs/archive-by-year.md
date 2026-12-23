@@ -11,13 +11,13 @@ next: false
 
 [按栏目](all-articles.md) · **按年份** · [按标签](archive-by-tag.md)
 
-共 239 篇文章。
+共 240 篇文章。
 
 - [2026（61 篇）](#2026)
 - [2025（2 篇）](#2025)
 - [2024（6 篇）](#2024)
 - [2023（4 篇）](#2023)
-- [2022（24 篇）](#2022)
+- [2022（25 篇）](#2022)
 - [2021（72 篇）](#2021)
 - [2020（70 篇）](#2020)
 
@@ -120,6 +120,7 @@ next: false
 - [俩问号和值类型加问号分别是什么意思](csharp/俩问号和值类型加问号分别是什么意思.md)
 - [Shader案例](ANote/Shader案例.md)
 - [Shader笔记2](ANote/Shader笔记2.md)
+- [SRP Batcher 和 GPU Instancing](shader/SRP-Batcher-and-GPU-Instancing.md)
 - [Shader笔记](ANote/Shader笔记.md)
 - [Unity渲染顺序](shader/Unity渲染顺序.md)
 - [Unity AssetBundle 包体优化实践](u3d/Unity-AssetBundle-size-optimization.md)
