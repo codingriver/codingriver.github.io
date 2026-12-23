@@ -113,7 +113,7 @@ next: false
 - [六种常用设计模式](other/六种常用设计模式.md)
 - [CSharp笔记](ANote/CSharp笔记.md)
 - [IL指令集](csharp/IL指令集.md)
-- [Unity 移动端性能优化总结——iOS 和 Android 的资源配置与真机排查](u3d/unity性能优化总结.md)
+- [Unity 移动端性能优化总结——CPU、GPU、内存、资源与打包优化](u3d/unity性能优化总结.md)
 - [Unity脚本执行顺序](u3d/Unity脚本执行顺序.md)
 - [unity脚本MonoBehaviour默认方法执行顺序测试](u3d/unity脚本MonoBehaviour默认方法执行顺序测试.md)
 - [Git笔记](ANote/Git笔记.md)

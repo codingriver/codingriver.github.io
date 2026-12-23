@@ -158,7 +158,7 @@ comments: false
 - **2023-12-19** - [RenderDoc-调试](u3d/RenderDoc-调试.md)
 - **2023-12-19** - [世界地图合批优化实战分享](u3d/世界地图合批优化实战分享.md)
 - **2023-04-27** - [Unity 网络消息反序列化优化：缓冲区复用与对象池](u3d/Unity-Sproto-buffer-pooling.md)
-- **2022-04-29** - [Unity 移动端性能优化总结——iOS 和 Android 的资源配置与真机排查](u3d/unity性能优化总结.md)
+- **2022-04-29** - [Unity 移动端性能优化总结——CPU、GPU、内存、资源与打包优化](u3d/unity性能优化总结.md)
 - **2022-04-24** - [Unity脚本执行顺序](u3d/Unity脚本执行顺序.md)
 - **2022-04-24** - [unity脚本MonoBehaviour默认方法执行顺序测试](u3d/unity脚本MonoBehaviour默认方法执行顺序测试.md)
 - **2022-03-09** - [Unity AssetBundle 包体优化实践](u3d/Unity-AssetBundle-size-optimization.md)

@@ -127,7 +127,7 @@ next: false
 - [RenderDoc-调试](u3d/RenderDoc-调试.md)
 - [世界地图合批优化实战分享](u3d/世界地图合批优化实战分享.md)
 - [Unity 网络消息反序列化优化：缓冲区复用与对象池](u3d/Unity-Sproto-buffer-pooling.md)
-- [Unity 移动端性能优化总结——iOS 和 Android 的资源配置与真机排查](u3d/unity性能优化总结.md)
+- [Unity 移动端性能优化总结——CPU、GPU、内存、资源与打包优化](u3d/unity性能优化总结.md)
 - [Unity脚本执行顺序](u3d/Unity脚本执行顺序.md)
 - [unity脚本MonoBehaviour默认方法执行顺序测试](u3d/unity脚本MonoBehaviour默认方法执行顺序测试.md)
 - [SRP Batcher 和 GPU Instancing](shader/SRP-Batcher-and-GPU-Instancing.md)
@@ -670,7 +670,7 @@ next: false
 
 ## iOS（21 篇）
 
-- [Unity 移动端性能优化总结——iOS 和 Android 的资源配置与真机排查](u3d/unity性能优化总结.md)
+- [Unity 移动端性能优化总结——CPU、GPU、内存、资源与打包优化](u3d/unity性能优化总结.md)
 - [Xcode查看真机app沙盒内容，查看app缓存（Cache）文件](IOS/Xcode查看真机app沙盒内容，查看app缓存（Cache）文件.md)
 - [xcode接sdk时报错Undefined-symbols-for-architecture-arm64-](IOS/xcode接sdk时报错Undefined-symbols-for-architecture-arm64-.md)
 - [Unity平台宏定义常用说明](u3d/Unity平台宏定义常用说明.md)
@@ -726,7 +726,7 @@ next: false
 - [Unity Draw Call 与合批优化原理](u3d/Unity-draw-call-batching.md)
 - [世界地图合批优化实战分享](u3d/世界地图合批优化实战分享.md)
 - [Unity 网络消息反序列化优化：缓冲区复用与对象池](u3d/Unity-Sproto-buffer-pooling.md)
-- [Unity 移动端性能优化总结——iOS 和 Android 的资源配置与真机排查](u3d/unity性能优化总结.md)
+- [Unity 移动端性能优化总结——CPU、GPU、内存、资源与打包优化](u3d/unity性能优化总结.md)
 - [Unity AssetBundle 包体优化实践](u3d/Unity-AssetBundle-size-optimization.md)
 - [xlua性能测试](u3d/xlua性能测试.md)
 - [Unity-性能优化相关知识(转)](u3d/Unity-性能优化相关知识(转).md)
@@ -766,7 +766,7 @@ next: false
 ## Android（15 篇）
 
 - [RenderDoc-调试](u3d/RenderDoc-调试.md)
-- [Unity 移动端性能优化总结——iOS 和 Android 的资源配置与真机排查](u3d/unity性能优化总结.md)
+- [Unity 移动端性能优化总结——CPU、GPU、内存、资源与打包优化](u3d/unity性能优化总结.md)
 - [Unity平台宏定义常用说明](u3d/Unity平台宏定义常用说明.md)
 - [UnityProfiler使用Android真机连接测试](u3d/UnityProfiler使用Android真机连接测试.md)
 - [xLua-第三方扩展的添加和编译](u3d/xLua-第三方扩展的添加和编译.md)
@@ -1145,7 +1145,7 @@ next: false
 
 ## 纹理压缩（1 篇）
 
-- [Unity 移动端性能优化总结——iOS 和 Android 的资源配置与真机排查](u3d/unity性能优化总结.md)
+- [Unity 移动端性能优化总结——CPU、GPU、内存、资源与打包优化](u3d/unity性能优化总结.md)
 
 <a id="tag-_e8_ae_a1_e7_ae_97_e5_87_a0_e4_bd_95"></a>
 
