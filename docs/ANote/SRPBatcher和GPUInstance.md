@@ -30,7 +30,25 @@ draft: true
 - 使用同一个材质球（例如共享材质球），材质开启 `Enable GPU Instancing`
 - Shader 的对应 Pass 支持实例化
 
-*可以用 `MaterialPropertyBlock` 修改 Shader 声明的每实例属性，比如让同一批物体用不同颜色。把普通材质属性放进属性块会打断实例化合批。*
+**为什么 GPU Instancing 支持 MaterialPropertyBlock（MPB）？**
+
+比如上面 100 个物体共用一个白色的材质球，想把其中一个改成红色。可以用 MPB 单独给这个物体的 Renderer 设置 `_Color`，其他 99 个物体继续用材质球的颜色。
+
+Shader 里需要把 `_Color` 声明为每实例属性。下面节选了声明和顶点着色器里取颜色的代码。
+
+```hlsl
+UNITY_INSTANCING_BUFFER_START(Props)
+    UNITY_DEFINE_INSTANCED_PROP(float4, _Color)
+UNITY_INSTANCING_BUFFER_END(Props)
+
+// 在顶点着色器里，v 是带有实例 ID 的顶点输入
+UNITY_SETUP_INSTANCE_ID(v);
+float4 color = UNITY_ACCESS_INSTANCED_PROP(Props, _Color);
+```
+
+合批时 Unity 会把这 100 个物体的颜色收集起来，放到实例数据里。上面取颜色的过程可以简单理解为 `_Color[instanceID]`。这样一条 Draw Call 就可以画出 1 个红色和 99 个白色的物体。
+
+*如果 MPB 里还放了 Shader 没有声明为每实例属性的材质属性，就会打断实例化合批。*
 
 <a id="srp-batchersrp"></a>
 
@@ -46,7 +64,29 @@ draft: true
 - 普通网格和蒙皮网格都可以用，粒子走其他路径
 - 看实际绘制顺序。中间插入了不同 Pass 或不同变体的绘制，就会拆批。可以在 Frame Debugger 里看批次中断的原因
 
-*普通 `MeshRenderer` 使用 `MaterialPropertyBlock` 后会失去 SRP Batcher 兼容性。如果它还满足 GPU Instancing 的条件，就可以走自动实例化。*
+**为什么 SRP Batcher 不支持 MPB？**
+
+还是上面的例子。假设这个 Shader 把 `_Color` 当作普通材质属性，两个常量缓冲区的布局简化如下。
+
+```hlsl
+CBUFFER_START(UnityPerMaterial)
+    float4 _Color;
+CBUFFER_END
+
+CBUFFER_START(UnityPerDraw)
+    float4x4 unity_ObjectToWorld;
+    float4x4 unity_WorldToObject;
+    // 省略其他内置属性
+CBUFFER_END
+```
+
+这 100 个物体复用同一份 `UnityPerMaterial`，里面的 `_Color` 是白色。用 MPB 给其中一个物体设置红色，改的是这个 Renderer 绘制时用的颜色。直接复用材质球的缓冲区，Shader 读到的还是白色。
+
+**那能不能把红色写到 `UnityPerDraw` 里？**
+
+`UnityPerDraw` 的布局由 Unity 规定，引擎按这个布局填入每个物体的矩阵等内置属性。Shader 编译时已经确定从 `UnityPerMaterial` 里读 `_Color`，往 `UnityPerDraw` 里多写一个颜色，Shader 也读不到。GPU 可以按物体读取自定义数据，前提是引擎和 Shader 约定好数据放在哪、怎么取。
+
+*目前普通 `MeshRenderer` 使用 MPB 后会退出 SRP Batcher 路径。如果还满足 GPU Instancing 的条件，就可以走自动实例化。*
 
 ## SRP Batcher & GPU instancing的不同点和相同点
 
@@ -62,6 +102,6 @@ draft: true
 
 > 参考
 >
-> [简书笔记](https://www.jianshu.com/p/f2a7e9ed9b89) · [(Unity Doc) GPU Instancing](https://docs.unity3d.com/2022.3/Documentation/Manual/GPUInstancing.html) · [(Unity Doc) SRP Batcher](https://docs.unity3d.com/2022.3/Documentation/Manual/SRPBatcher.html)
+> [简书笔记](https://www.jianshu.com/p/f2a7e9ed9b89) · [(Unity Doc) GPU Instancing](https://docs.unity3d.com/2022.3/Documentation/Manual/GPUInstancing.html) · [(Unity Doc) 实例化 Shader 和 MPB](https://docs.unity3d.com/2022.3/Documentation/Manual/gpu-instancing-shader.html) · [(Unity Doc) SRP Batcher](https://docs.unity3d.com/2022.3/Documentation/Manual/SRPBatcher.html)
 >
 > [(Unity Doc) 合批优先级](https://docs.unity3d.com/2023.2/Documentation/Manual/optimizing-draw-calls.html) · [(Unity Doc) Unity 6 绘制优化](https://docs.unity3d.com/6000.0/Documentation/Manual/optimizing-draw-calls-choose-method.html)
