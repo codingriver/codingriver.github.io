@@ -122,7 +122,7 @@ next: false
 - [Shader笔记2](ANote/Shader笔记2.md)
 - [SRP Batcher 和 GPU Instancing](shader/SRP-Batcher-and-GPU-Instancing.md)
 - [Shader笔记](ANote/Shader笔记.md)
-- [Unity渲染顺序](shader/Unity渲染顺序.md)
+- [Unity 渲染顺序详解——从 Render Queue 到 Sorting Group](shader/Unity渲染顺序.md)
 - [Unity AssetBundle 包体优化实践](u3d/Unity-AssetBundle-size-optimization.md)
 - [MeshRenderer在Inspector设置SorttingLayerName和SorttingOrder](unity-editor/MeshRenderer在Inspector设置SorttingLayerName和SorttingOrder.md)
 - [PBR笔记](ANote/PBR笔记.md)

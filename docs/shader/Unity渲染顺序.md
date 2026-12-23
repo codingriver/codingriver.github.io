@@ -1,5 +1,5 @@
 ---
-title: "Unity渲染顺序"
+title: "Unity 渲染顺序详解——从 Render Queue 到 Sorting Group"
 date: "2022-03-09"
 tags:
   - Unity
@@ -12,7 +12,7 @@ categories:
 comments: true
 ---
 
-# Unity渲染顺序
+# Unity 渲染顺序详解——从 Render Queue 到 Sorting Group
 
 一个红色方块 A 在前，一个蓝色方块 B 在后。把 B 的 `Order in Layer` 调到 100，能让它盖住 A 吗？
 

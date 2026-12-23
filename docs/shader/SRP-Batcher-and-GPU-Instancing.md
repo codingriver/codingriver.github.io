@@ -163,7 +163,7 @@ selected.SetPropertyBlock(block);
 2. **只给第三个 Cube 加 MPB。** 让它也用白色材质，用上面的 `_BaseColor` 代码把它改成红色。画面应该和上一步一样，观察第三个 Cube 的绘制事件去了哪里。实验结束时用 `selected.SetPropertyBlock(null)` 清掉这次覆盖。
 3. **在 Built-in 里看实例数。** 用前文链接里的 `ThreeCubes` Shader，共用白色材质并开启实例化。在支持实例化的平台上，先只给第三个 Cube 覆盖 `_Tint`，看能否找到一条 Instances 为 3 的绘制。再给它覆盖普通属性 `_Brightness`，观察它是否单独画了。
 
-如果实际结果和预期不同，先检查三个 Renderer 引用的材质资源是否相同，再看它们在这个 Pass 里能否排到一起。透明物体还受前后绘制顺序限制，两个相同材质的物体之间可能插入了别的绘制。[Unity渲染顺序](Unity渲染顺序.md)
+如果实际结果和预期不同，先检查三个 Renderer 引用的材质资源是否相同，再看它们在这个 Pass 里能否排到一起。透明物体还受前后绘制顺序限制，两个相同材质的物体之间可能插入了别的绘制。[Unity 渲染顺序详解——从 Render Queue 到 Sorting Group](Unity渲染顺序.md)
 
 最后回到最初的 100 个方块。想确认它们有没有合成一条绘制命令，看 Draw 和 Instances。想知道 SRP Batcher 到底省了多少 CPU 时间，在同一台设备、同一个场景中单独开关 SRP Batcher，用 Profiler 对照主线程和渲染线程的耗时。
 
