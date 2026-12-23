@@ -11,9 +11,9 @@ next: false
 
 [按栏目](all-articles.md) · **按年份**
 
-共 275 篇文章。
+共 274 篇文章。
 
-- [2026（62 篇）](#2026)
+- [2026（61 篇）](#2026)
 - [2025（3 篇）](#2025)
 - [2024（7 篇）](#2024)
 - [2023（6 篇）](#2023)
@@ -84,7 +84,6 @@ next: false
 - [Unity 效应工坊 RuneForge 的设计与实现](u3d/RuneForge-framework-design.md)
 - [Unity 批量编辑器 FieldForge 实现原理：从差异预览到可撤销提交](unity-editor/FieldForge-batch-editing.md)
 - [web开发笔记](ANote/web开发笔记.md)
-- [Unity 世界地图部队特效的 Draw Call 排查与优化](u3d/Unity-troop-effects-batching.md)
 
 ## 2025
 

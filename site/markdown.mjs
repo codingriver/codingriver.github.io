@@ -41,9 +41,9 @@ export function blogMarkdown({ documents, assets }) {
       }
     }
 
-    visit(tree, ['link', 'image', 'definition'], (node) => {
-      if (!node.url || /^(?:[\w+.-]+:|\/\/|#)/.test(node.url)) return;
-      const [, path, suffix] = node.url.match(/^([^?#]*)(.*)$/);
+    function resolveUrl(url, type) {
+      if (!url || /^(?:[\w+.-]+:|\/\/|#)/.test(url)) return url;
+      const [, path, suffix] = url.match(/^([^?#]*)(.*)$/);
       let decoded;
       try {
         decoded = decodeURIComponent(path);
@@ -57,12 +57,24 @@ export function blogMarkdown({ documents, assets }) {
         if (documents.get(target).draft === true && documents.get(source).draft !== true) {
           throw new Error(`Published document links to a draft: docs/${source} → docs/${target}`);
         }
-        node.url = `${docPath(target)}${suffix}`;
-      } else if (assets.has(target)) {
-        node.url = `${urlPath(target)}${suffix}`;
-      } else if (node.type === 'image' || /\.md$/i.test(decoded)) {
-        throw new Error(`Broken local ${node.type}: docs/${source} → ${node.url}`);
+        return `${docPath(target)}${suffix}`;
       }
+      if (assets.has(target)) return `${urlPath(target)}${suffix}`;
+      if (type === 'image' || /\.md$/i.test(decoded)) {
+        throw new Error(`Broken local ${type}: docs/${source} → ${url}`);
+      }
+      return url;
+    }
+
+    visit(tree, ['link', 'image', 'definition'], (node) => {
+      node.url = resolveUrl(node.url, node.type);
+    });
+
+    visit(tree, 'html', (node) => {
+      // Keep a collapsible cover clickable in GitHub Markdown and resolve its image on the blog.
+      node.value = node.value.replace(/<summary\b[^>]*>[\s\S]*?<\/summary>/gi, (summary) =>
+        summary.replace(/(<img\b[^>]*?\ssrc=)(["'])(.*?)\2/gi, (_image, prefix, quote, url) =>
+          `${prefix}${quote}${resolveUrl(url, 'image')}${quote}`));
     });
 
     visit(tree, 'code', (node, index, parent) => {

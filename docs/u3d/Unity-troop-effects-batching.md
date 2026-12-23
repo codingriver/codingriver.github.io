@@ -1,327 +1,61 @@
 ---
 title: "Unity 世界地图部队特效的 Draw Call 排查与优化"
-date: "2026-03-20"
-categories:
-  - u3d
-tags:
-  - Unity
-  - 性能优化
-  - Draw Call
-  - 合批优化
-  - 粒子特效
-comments: true
+draft: true
+redirectTo: u3d/世界地图合批优化实战分享.md
+redirectAnchors:
+  "1": vehicles-results
+  "2": why-exhaust
+  "3": idle-draw-events
+  "4": shadow-renderer-selection
+  "_top": troop-effects
+  "100-100": vehicles-overview
+  "壹-100-辆车和-100-组尾气特效": vehicles-overview
+  "1-先看优化后的画面": vehicles-results
+  "2-为什么先看尾气": why-exhaust
+  "_1": idle-batches
+  "贰-一辆车为什么需要三个绘制批次": idle-batches
+  "1_1": idle-baseline
+  "1-先把所有车辆移出画面": idle-baseline
+  "2-1-2-5": idle-vehicle-counts
+  "2-对比-1-辆2-辆和-5-辆车": idle-vehicle-counts
+  "3-顺着绘制事件找到车身烟和火": idle-draw-events
+  "_2": shadow-properties
+  "叁-第一次排查阴影脚本影响了粒子合批": shadow-properties
+  "1_2": shadow-batch-cause
+  "1-从相邻的两条烟雾事件入手": shadow-batch-cause
+  "2_1": shadow-script
+  "2-找到写入属性的脚本": shadow-script
+  "3_1": shadow-particle-renderers
+  "3-为什么阴影参数会写到烟上": shadow-particle-renderers
+  "4-缩小阴影脚本的作用范围": shadow-renderer-selection
+  "_3": particle-order
+  "肆-第二次排查相同材质的尾气仍然无法合批": particle-order
+  "1_3": particle-in-game
+  "1-回到游戏里重新抓一帧": particle-in-game
+  "2-prefab": particle-prefab-inspector
+  "2-同时选中两个-prefab-的粒子节点": particle-prefab-inspector
+  "3_2": particle-interleaved-draws
+  "3-看看中间插进了哪条绘制": particle-interleaved-draws
+  "4_1": particle-order-verification
+  "4-怎样验证调整是否有效": particle-order-verification
+  "_4": hundred-vehicles
+  "伍-回到百辆车的测试场景": hundred-vehicles
+  "1-100": exhaust-count
+  "1-100-组尾气怎样计数": exhaust-count
+  "2_2": exhaust-batch-estimate
+  "2-如果尾气还在逐车绘制": exhaust-batch-estimate
+  "3_3": exhaust-cost
+  "3-批次已经很少了尾气还值得优化吗": exhaust-cost
+  "_5": combat-comparison
+  "陆-战斗状态下的性能分析": combat-comparison
+  "1_4": combat-baseline
+  "1-战斗场景的基础开销": combat-baseline
+  "2_3": combat-same-skin
+  "2-从三支部队增加到五支": combat-same-skin
+  "3-18": combat-skin-comparison
+  "3-同样是三支部队为什么相差-18-个批次": combat-skin-comparison
+  "_6": batching-summary
+  "柒-这次优化带来的项目经验": batching-summary
 ---
 
-# Unity 世界地图部队特效的 Draw Call 排查与优化
-
-世界地图上有 100 辆车，每辆车都带一组尾气。单独看一辆车，车身画一次，尾气却要画两次。那把车开到 100 辆，尾气会占多少次绘制？
-
-这次优化后，**100 组尾气合计占了 2 个批次**。排查时我遇到了两次相似的现象。第一次在编辑器里手动复制车辆，查到了阴影脚本。第二次回到游戏里，得把两辆车的粒子节点同时选中，才看出它们的排序配置有差异。
-
-## 壹、 100 辆车和 100 组尾气特效
-
-### 1. 先看优化后的画面
-
-![百车测试场景中车辆与尾气分排显示，Statistics 记录整帧 104 Batches](image/Unity-troop-effects-batching/1758889605325.png)
-
-*画面下方是车辆，上方是分排摆放的尾气。右上角同时显示了 104 Batches、5 SetPass calls 和 100 个可见的蒙皮网格。*
-
-这张图里最容易混淆的是两个数字。项目记录把车和尾气合在一起算，得到 102。Statistics 统计整帧，还得算上这个测试场景本身的 2 个批次。
-
-| 统计对象 | 数量 | 批次 |
-|---|---:|---:|
-| 车辆模型 | 100 辆 | 100 |
-| 尾气特效 | 100 组 | 2 |
-| **车辆与尾气小计** | | **102** |
-| 场景基础开销 | | 2 |
-| **整帧合计** | | **104** |
-
-### 2. 为什么先看尾气
-
-车身有各自的动画，尾气却在反复绘制相似的烟和火。在最初的待机测试里，每加一辆车，新增的三个批次中就有两个来自尾气。如果能让不同车的烟一起画、火一起画，哪怕车身的绘制方式完全照旧，也能少提交很多次。
-
-要验证这个判断，先把场景缩小到几辆车，弄清每多一辆车究竟多出了哪些绘制。下文表格按 Game 视图中的 Batches 读数记录，具体对象的绘制次数再从 Frame Debugger 中逐条确认。[Unity 渲染统计指标的读法](Unity-draw-call-batching.md#render-stats)
-
-<a id="idle-batches"></a>
-
-## 贰、 一辆车为什么需要三个绘制批次
-
-### 1. 先把所有车辆移出画面
-
-小规模测试用的是另一处场景。保留地面和原有环境，把车移出画面，记录此时的整帧开销。后面的单车、两车和五车都用这里的基线。
-
-![待机测试的空场景中只有地面，Statistics 显示 8 Batches](image/Unity-troop-effects-batching/1758703676638.png)
-
-*车辆数为零时，Batches 和 SetPass calls 恰好都是 8。下面只取 Batches 这一行做差。*
-
-### 2. 对比 1 辆、2 辆和 5 辆车
-
-给车辆使用相同皮肤，保留尾气。原始记录里的整帧读数和扣除场景后的增量放在一起看，规律就很明显了。
-
-| 车辆数 | 整帧 Batches | 相对空场景增量 | 平均每辆车增量 |
-|---:|---:|---:|---:|
-| 0 | 8 | 0 | — |
-| 1 | 11 | 3 | 3 |
-| 2 | 14 | 6 | 3 |
-| 5 | 23 | 15 | 3 |
-
-五辆车时，用整帧 23 扣掉基础的 8，再除以车辆数。
-
-$$
-B_{\text{vehicle}} = \frac{23 - 8}{5} = 3
-$$
-
-<details>
-<summary>查看 1 辆、2 辆和 5 辆车的原始统计截图</summary>
-
-![一辆绿色车辆带尾气，整帧 11 Batches](image/Unity-troop-effects-batching/1758704052893.png)
-
-*一辆车，11 个批次，比空场景多 3 个。*
-
-![两辆相同皮肤车辆带尾气，整帧 14 Batches](image/Unity-troop-effects-batching/1758703934926.png)
-
-*两辆车，14 个批次，比空场景多 6 个。*
-
-![五辆相同皮肤车辆并排待机，整帧 23 Batches](image/Unity-troop-effects-batching/1758704135707.png)
-
-*五辆车，23 个批次，比空场景多 15 个。*
-
-</details>
-
-### 3. 顺着绘制事件找到车身、烟和火
-
-如果只看 Stats，还不知道三个批次分别用在了哪里。先展开一辆车的层级。在 `effect_march_car_yan_1` 下可以看到两个粒子节点，分别叫 `yan (2)` 和 `huo_1`。
-
-![车辆层级中展开尾气特效，选中 yan (2) 后可以看到烟雾粒子的位置和组件](image/Unity-troop-effects-batching/1758705339382.png)
-
-*左边是尾气的实际位置，中间是车身下挂接的特效节点，右侧是选中粒子的配置。*
-
-再用 Frame Debugger 看两辆车。透明物体的绘制列表里出现两条 `Draw Mesh`，后面紧跟两条 `Draw Dynamic yan (2)` 和两条 `Draw Dynamic huo_1`。
-
-![两辆车的 Frame Debugger 列表中烟和火各绘制两次](image/Unity-troop-effects-batching/1758704037554.png)
-
-*红框里一共四条粒子绘制事件。烟和烟已经排在一起，火和火也排在一起。*
-
-| 单辆车的组成 | 对应事件 | 绘制次数 |
-|---|---|---:|
-| 车身 | Draw Mesh | 1 |
-| 烟 | Draw Dynamic yan (2) | 1 |
-| 火 | Draw Dynamic huo_1 | 1 |
-
-两辆车，一共六次绘制，正好对上表里的增量。接下来有个更具体的问题。两条烟雾事件明明已经挨在一起，为什么 Unity 还要分开画？
-
-<a id="shadow-properties"></a>
-
-## 叁、 第一次排查，阴影脚本影响了粒子合批
-
-### 1. 从相邻的两条烟雾事件入手
-
-把手动复制的车增加到五辆，再看同一段列表。五条烟、五条火，一共十条尾气事件。选中其中一条烟雾绘制，右侧的 **Batch cause** 给出了提示。
-
-```text
-Objects have different MaterialPropertyBlock set.
-```
-
-![五辆车的烟和火各有五条绘制事件，Batch cause 提示 MaterialPropertyBlock 存在差异](image/Unity-troop-effects-batching/1758704253659.png)
-
-*注意右下角的提示。它解释了当前这次绘制和前一次之间的差异。*
-
-这时我把查找范围从粒子材质转向了运行时脚本。沿着 `SetPropertyBlock` 的调用位置往回找，除了直接控制尾气的脚本，还要看车身上有哪些组件会遍历子节点。[属性块怎样影响绘制](Unity-draw-call-batching.md#instance-color)
-
-### 2. 找到写入属性的脚本
-
-车身上有一个投影组件 `PlanarShadow`。初始化时它收集子层级中的 Renderer，更新阴影时再逐个写入参数。
-
-![PlanarShadow 收集子 Renderer 并通过 MaterialPropertyBlock 写入世界坐标和投影参数的代码](image/Unity-troop-effects-batching/1758891051913.png)
-
-*左上角是收集 Renderer 的位置，右下角是属性写回的位置。两个位置要连起来看。*
-
-把截图中分散在初始化和更新阶段的操作摘出来，可以看到属性块是怎样到达每个 Renderer 的。下面省略了空值判断和投影方向的计算。
-
-```csharp
-// 初始化时收集子层级中的渲染器。
-rendererList.Clear();
-GetComponentsInChildren<Renderer>(rendererList);
-
-// 更新投影时，给列表中的每个渲染器写入参数。
-foreach (var target in rendererList)
-{
-    target.GetPropertyBlock(m_CacheBlock);
-    m_CacheBlock.SetFloat("_ShadowFalloff", shadowFalloff);
-    m_CacheBlock.SetColor("_ShadowColor", shadowColor);
-    m_CacheBlock.SetVector("_WorldPos", posWorld);
-    m_CacheBlock.SetVector("_ShadowProjDir", dirProj);
-    m_CacheBlock.SetVector("_ShadowPlane", shadowPlane);
-    target.SetPropertyBlock(m_CacheBlock);
-}
-```
-
-### 3. 为什么阴影参数会写到烟上
-
-`ParticleSystemRenderer` 也继承了 `Renderer`。手动复制车辆时，尾气已经在车身的子层级里。收集 Renderer 时，烟和火都进了投影脚本的列表。
-
-不同车辆所在的位置不同。脚本每次写入的 `_WorldPos` 也随之变化。即使所有烟使用同一份材质，Renderer 最终收到的属性仍有差别。这也解释了上图里烟雾事件已经连续、合批却依然被打断的现象。
-
-### 4. 缩小阴影脚本的作用范围
-
-普通车辆没有这项投影需求，可以先检查并移除多余的 `PlanarShadow` 和 `CitySceneShadow`。需要投影的车辆，可以显式指定参与投影的车身 Renderer，把尾气排除在列表之外。截图中可以直接追踪到的是 `PlanarShadow` 的写入过程。
-
-做对照时，先从全新创建的车辆开始，防止上一次写入的属性仍留在 Renderer 上。如果多个组件共用属性块，直接清空会连带删掉其他组件设置的颜色或动画参数。再捕获一帧，检查原先的中断提示是否消失，以及烟和火各自还剩几条事件。
-
-<a id="particle-order"></a>
-
-## 肆、 第二次排查，相同材质的尾气仍然无法合批
-
-### 1. 回到游戏里重新抓一帧
-
-手动复制时，车辆、特效和投影脚本的初始化顺序由测试场景决定。游戏里车辆通过正常流程生成，尾气的挂接时点也要重新确认。面对另一次合批失败，我先看每条绘制实际对应的车辆，再把不同皮肤的尾气节点放到一起比较。
-
-### 2. 同时选中两个 Prefab 的粒子节点
-
-这里选中 `effect_march_car_yan_1` 和 `effect_march_tkc_hao` 下的 `huo_1`，同时查看两个 Particle System Renderer。
-
-![同时选中两个尾气特效的 huo_1，Sorting Layer 为 Effect，Order in Layer 显示混合值](image/Unity-troop-effects-batching/1758892900018.png)
-
-*两个节点的 Sorting Layer 都是 Effect。Order in Layer 显示一条横线，表示选中对象的值有差异。*
-
-只盯着材质球很容易漏掉这个区别。材质的 Render Queue 决定它所在的渲染队列，Renderer 上的 Sorting Layer 和 Order in Layer 也会参与排序。在这个项目里，检查不同皮肤的尾气时还得核对这些配置。
-
-### 3. 看看中间插进了哪条绘制
-
-假设两辆车的火焰都使用同一份材质。排序后，如果另一种特效夹在中间，就得先确认能否在画面允许的范围内调整顺序。下面用三条绘制说明这种情况。
-
-```mermaid
-flowchart TD
-    Before["调序前"] --> A["车 A 的火焰"] --> X["其他透明特效"] --> B["车 B 的火焰"]
-    After["允许调序时"] --> C["车 A 的火焰"] --> D["车 B 的火焰"] --> Y["其他透明特效"]
-```
-
-这张示意图描述了排序可能造成的影响。Inspector 截图能确认两个配置有差异，实际间隔了哪些事件，还需要回到 Frame Debugger 查看。[透明物体的绘制顺序](Unity-draw-call-batching.md#transparent-order)
-
-### 4. 怎样验证调整是否有效
-
-固定镜头和特效播放时点，记录两条目标绘制之间的事件。只调整需要比较的粒子节点的 Order in Layer，重新抓帧。先看绘制是否相邻，再看事件数量和 Batch cause。若两条事件已经连续却仍然分开，继续比较材质、Shader 变体和属性块。
-
-最后把两辆车移到前后重叠的位置，检查近处的烟是否盖住了应该可见的火焰。给所有粒子强行设置同一排序值可能引入遮挡错误。同一个 Renderer 有多份材质时，也要按各个 Pass 的混合需求决定队列，不能从这个案例推导出每份材质必须使用不同的 Render Queue。
-
-<a id="hundred-vehicles"></a>
-
-## 伍、 回到百辆车的测试场景
-
-### 1. 100 组尾气怎样计数
-
-现在可以回到开头那张截图了。百车场景的基础开销是 2 个批次，车身各画一次，占 100 个批次。用整帧的读数减去这两部分，剩下的正好是所有尾气的开销。
-
-$$
-104 - 2 - 100 = 2
-$$
-
-反过来验算，车辆与尾气合计 102 个批次，加上场景的 2 个批次，得到 Stats 里的 104。这里用到的场景基线和对象拆分来自百车测试记录。直接套用第二章空场景的 8，就会算错。
-
-### 2. 如果尾气还在逐车绘制
-
-小规模待机测试中，车身、烟、火各画一次。假设车辆数增至 $N$ 时仍然逐车绘制，仅计算车辆与尾气，理论批次为
-
-$$
-B_{\text{separate}} = N + 2N = 3N
-$$
-
-在本次百车测试中，烟和火各自合成一批，此时可以用下面的式子描述这组结果。
-
-$$
-B_{\text{batched}} = N + 2
-$$
-
-把 $N = 100$ 代入，得到下面的对照。左列来自小规模数据的线性外推，右列来自百车实测。
-
-| 统计对象 | 逐车绘制推算 | 合批后实测 | 相对推算值降幅 |
-|---|---:|---:|---:|
-| 车身 | 100 | 100 | 0% |
-| 尾气 | 200 | 2 | 99% |
-| 车身与尾气 | 300 | 102 | 66% |
-
-单独看尾气，节省比例的分母是 200。
-
-$$
-\frac{200 - 2}{200} \times 100\% = 99\%
-$$
-
-把车身一起算进去，减少的仍然是 198 个批次，分母变成了 300。
-
-$$
-\frac{300 - 102}{300} \times 100\% = 66\%
-$$
-
-这两个百分比描述的是绘制批次相对理论值的变化。增加更多车辆时，粒子几何量、单批容量、可见性、皮肤和透明排序都可能改变分组。要知道每帧实际省了多少时间，还需要在相同设备和场景下采集优化前后的 CPU 与 GPU 耗时。
-
-### 3. 批次已经很少了，尾气还值得优化吗
-
-尾气一起画完，粒子仍要模拟、生成几何数据并在屏幕上混合。拉远镜头时，普通车辆身后的烟可能只占几个像素。下一轮可以分别试三种处理，观察它们各自解决了什么问题。
-
-- 关闭普通车辆的尾气，检查粒子模拟与渲染线程的耗时变化。
-- 给远处车辆换用更简单的特效，检查切换距离和画面是否突变。
-- 如果美术效果允许，把烟和火简化为一层，验证能否进一步合成一批，同时检查透明区域的像素开销。
-
-这些是后续可做的对照实验。开头的百车结果保留了两组粒子绘制。
-
-<a id="combat-comparison"></a>
-
-## 陆、 战斗状态下的性能分析
-
-### 1. 战斗场景的基础开销
-
-车开始攻击以后，画面多了攻击目标、命中特效和伤害数字。先保留建筑，把参战车辆移出画面，得到这一组的基线。
-
-![保留战斗目标建筑，场景中没有参战车辆，Statistics 显示 19 Batches](image/Unity-troop-effects-batching/1758696250368.png)
-
-*这组对照包含建筑和它自身的表现，整帧有 19 个批次。*
-
-### 2. 从三支部队增加到五支
-
-| 测试画面 | 整帧 Batches | 相对基础场景增量 |
-|---|---:|---:|
-| 仅有战斗目标 | 19 | 0 |
-| 3 支部队，同款皮肤 | 42 | 23 |
-| 4 支部队，同款皮肤 | 43 | 24 |
-| 5 支部队，同款皮肤 | 44 | 25 |
-| 3 支部队，不同皮肤 | 60 | 41 |
-
-<details>
-<summary>查看同款皮肤的三支、四支和五支部队攻击截图</summary>
-
-![三支绿色车辆部队攻击同一建筑，整帧 42 Batches](image/Unity-troop-effects-batching/1758696369946.png)
-
-*三支部队，建筑上方同时出现伤害数字。*
-
-![四支绿色车辆部队攻击同一建筑，整帧 43 Batches](image/Unity-troop-effects-batching/1758696351522.png)
-
-*四支部队，相对基础场景增加 24 个批次。*
-
-![五支绿色车辆部队在建筑周围攻击，整帧 44 Batches](image/Unity-troop-effects-batching/1758696326459.png)
-
-*五支部队，画面中有多处同时播放的攻击特效。*
-
-</details>
-
-三张截图的整帧读数依次是 42、43、44。乍看像是每多一支部队只增加一个批次。要验证这个推测，还要检查每个采样时点有多少特效刚好在播放、哪些伤害数字已经消失。如果多一辆车的同时少了一组特效，整帧差值就会把两种变化抵消掉。
-
-### 3. 同样是三支部队，为什么相差 18 个批次
-
-![三支使用不同皮肤的车辆部队攻击建筑，整帧 60 Batches，可见蒙皮网格为 16](image/Unity-troop-effects-batching/1758696403861.png)
-
-*三支不同皮肤的部队所在帧有 60 个批次。对照同款皮肤的三车截图，两帧中可见的蒙皮网格数都是 16，场上的火焰和伤害数字却处于不同阶段。*
-
-两帧相差 18 个批次。要判断有多少来自皮肤，可以把复测拆成两轮。
-
-1. 固定镜头、车辆位置和动画采样时点，先关闭攻击特效与伤害数字。保留同一个目标，只替换皮肤，比较车身的子网格、材质槽和实际绘制 Pass。
-2. 恢复特效，在同一段攻击回放的相同时间点采样。把多出来的事件按车身、尾气、攻击特效和 UI 分组，再检查哪一组出现了新的材质或排序间隔。
-
-这样记录下来，即使两组的总数恰好相等，也能发现某类开销增加、另一类开销下降的情况。
-
-## 柒、 这次优化带来的项目经验
-
-这次排查中，我最想保留的是两张图。第一张是五辆车的 Frame Debugger 截图。相同的烟已经连续绘制，沿着 Batch cause 找下去，最后找到一个原本只负责阴影的组件。第二张是同时选中两个粒子节点后的 Inspector 截图。它提醒我把材质之外的排序设置也放进对照里。
-
-以后遇到类似问题，我会先放两份对象，把本来应该挨在一起的绘制找出来。已经相邻，就比较每次提交的参数。中间隔着别的绘制，就查排序和视觉依赖。最后再把规模放大，检查几百个对象一起出现时，最初找到的规律还能不能成立。
-
-完整的世界地图优化还包括地图 UI、战斗头像和简化模式。可以接着看[《世界地图合批优化实战分享》的详细排查和获奖原稿](世界地图合批优化实战分享.md)，或回到[基础篇的 Frame Debugger 排查步骤](Unity-draw-call-batching.md#batch-cause)复现相邻事件的对比过程。
+本文已合入《世界地图合批优化实战分享》。[阅读百车尾气的完整排查过程](世界地图合批优化实战分享.md#troop-effects)。

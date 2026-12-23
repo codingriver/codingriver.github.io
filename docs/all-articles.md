@@ -8,7 +8,7 @@ comments: false
 
 **按栏目** · [按年份](archive-by-year.md)
 
-按栏目浏览全部 275 篇文章。每个栏目按发布日期从新到旧排列。
+按栏目浏览全部 274 篇文章。每个栏目按发布日期从新到旧排列。
 
 <a id="category-ai-programming"></a>
 
@@ -156,7 +156,6 @@ comments: false
 - **2026-12-11** - [Unity GPUSkin 的骨骼动画烘焙与播放原理](u3d/Unity-GPUSkin-bone-animation-texture.md)
 - **2026-12-11** - [Unity 弹道系统的设计与实现：轨迹、发射编排与可视化编辑器](u3d/Unity-Projectile-system-design.md)
 - **2026-12-10** - [Unity 效应工坊 RuneForge 的设计与实现](u3d/RuneForge-framework-design.md)
-- **2026-03-20** - [Unity 世界地图部队特效的 Draw Call 排查与优化](u3d/Unity-troop-effects-batching.md)
 - **2025-10-13** - [Unity Draw Call 与合批优化原理](u3d/Unity-draw-call-batching.md)
 - **2023-12-19** - [RenderDoc-调试](u3d/RenderDoc-调试.md)
 - **2023-12-19** - [世界地图合批优化实战分享](u3d/世界地图合批优化实战分享.md)

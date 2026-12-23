@@ -161,6 +161,10 @@
   display: none;
 }
 
+.sl-markdown-content .blog-mermaid {
+  overflow-x: auto;
+}
+
 .blog-code-toggle {
   display: block;
   margin-inline: auto;

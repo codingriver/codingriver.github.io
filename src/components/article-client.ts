@@ -1,5 +1,5 @@
 async function zoomImages(content: Element) {
-  const images = content.querySelectorAll<HTMLImageElement>('img:not(a img)');
+  const images = content.querySelectorAll<HTMLImageElement>('img:not(a img, summary img)');
   if (!images.length) return;
   for (const image of images) {
     const link = document.createElement('a');

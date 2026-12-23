@@ -17,7 +17,7 @@ next: false
 
 - [**置顶** UPilot：Unity AI 自动化框架设计与工程实践](upilot/UPilot-engineering.md) <time datetime="2026-12-18">2026-12-18</time>
 - [**置顶** AI Agent 工程实践：面向复杂软件系统的智能开发架构](ai-programming/00-agent-engineering.md) <time datetime="2026-12-16">2026-12-16</time>
-- [**置顶** Unity 世界地图部队特效的 Draw Call 排查与优化](u3d/Unity-troop-effects-batching.md) <time datetime="2026-03-20">2026-03-20</time>
+- [**置顶** 世界地图合批优化实战分享](u3d/世界地图合批优化实战分享.md) <time datetime="2023-12-19">2023-12-19</time>
 - [**置顶** Unity GPUSkin 的骨骼动画烘焙与播放原理](u3d/Unity-GPUSkin-bone-animation-texture.md) <time datetime="2026-12-11">2026-12-11</time>
 - [Unity 战争迷雾的实现原理](u3d/Unity-FogOfWar-rendering.md) <time datetime="2026-12-18">2026-12-18</time>
 - [Unity 地图区域渲染的实现原理](u3d/Unity-MapRegions-rendering.md) <time datetime="2026-12-18">2026-12-18</time>

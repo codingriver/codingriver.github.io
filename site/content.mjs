@@ -78,10 +78,21 @@ export function buildSidebar(documents) {
   return sidebar;
 }
 
-function redirectHtml(destination) {
+function redirectHtml(destination, anchors = {}) {
   const safe = destination.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
   const canonical = new URL(safe.split('#', 1)[0], siteUrl).href;
-  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex"><link rel="canonical" href="${canonical}"><script>const target=new URL(${JSON.stringify(destination)},location.origin);if(target.origin===location.origin){target.search=location.search;target.hash ||= location.hash}location.replace(target)</script><meta http-equiv="refresh" content="0;url=${safe}"><title>页面已迁移</title></head><body><a href="${safe}">打开页面</a></body></html>`;
+  const anchorMap = JSON.stringify(anchors).replaceAll('<', '\\u003c');
+  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex"><link rel="canonical" href="${canonical}"><script>
+    const target = new URL(${JSON.stringify(destination)}, location.origin);
+    if (target.origin === location.origin) {
+      target.search = location.search;
+      const anchors = ${anchorMap};
+      let fragment = location.hash.slice(1);
+      try { fragment = decodeURIComponent(fragment); } catch { /* Keep the original fragment. */ }
+      target.hash ||= Object.hasOwn(anchors, fragment) ? anchors[fragment] : location.hash;
+    }
+    location.replace(target);
+  </script><meta http-equiv="refresh" content="0;url=${safe}"><title>页面已迁移</title></head><body><a href="${safe}">打开页面</a></body></html>`;
 }
 
 export function oldSitePaths({ documents, assets }) {
@@ -91,7 +102,7 @@ export function oldSitePaths({ documents, assets }) {
     ['all-categories/index.html', '/all-articles/'],
     ['博客维护说明/index.html', `${repoUrl}/blob/master/AGENTS.md`],
     ['博客维护说明.html', `${repoUrl}/blob/master/AGENTS.md`],
-  ]);
+  ].map(([filename, destination]) => [filename, redirectHtml(destination)]));
   for (const [filename, data] of documents) {
     const html = filename.replace(/\.md$/i, '.html');
     if (data.redirectTo !== undefined) {
@@ -99,10 +110,11 @@ export function oldSitePaths({ documents, assets }) {
       if (data.draft !== true || !target || target.draft === true) {
         throw new Error(`Invalid article redirect: ${filename} → ${data.redirectTo}`);
       }
-      redirects.set(`${docSlug(filename)}/index.html`, docPath(data.redirectTo));
-      redirects.set(html, docPath(data.redirectTo));
+      const redirect = redirectHtml(docPath(data.redirectTo), data.redirectAnchors);
+      redirects.set(`${docSlug(filename)}/index.html`, redirect);
+      redirects.set(html, redirect);
     } else if (data.draft !== true && filename !== '404.md' && filename !== 'index.md') {
-      redirects.set(html, docPath(filename));
+      redirects.set(html, redirectHtml(docPath(filename)));
     }
   }
 
@@ -121,7 +133,7 @@ export function oldSitePaths({ documents, assets }) {
           const redirect = redirects.get(filename) ?? redirects.get(`${filename.replace(/\/$/, '')}/index.html`);
           if (redirect) {
             response.setHeader('Content-Type', 'text/html; charset=utf-8');
-            return response.end(request.method === 'HEAD' ? undefined : redirectHtml(redirect));
+            return response.end(request.method === 'HEAD' ? undefined : redirect);
           }
           const source = join(docsDir, filename);
           if (!assets.has(filename) || !existsSync(source)) return next();
@@ -139,11 +151,11 @@ export function oldSitePaths({ documents, assets }) {
           await mkdir(dirname(target), { recursive: true });
           await copyFile(join(docsDir, filename), target);
         }
-        for (const [filename, destination] of redirects) {
+        for (const [filename, redirect] of redirects) {
           const target = join(output, filename);
           if (existsSync(target)) throw new Error(`Legacy URL conflicts with generated page: ${urlPath(filename)}`);
           await mkdir(dirname(target), { recursive: true });
-          await writeFile(target, redirectHtml(destination));
+          await writeFile(target, redirect);
         }
       },
     },
