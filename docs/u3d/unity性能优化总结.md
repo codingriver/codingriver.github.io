@@ -7,363 +7,345 @@ tags:
 categories:
   - u3d
 comments: true
+tableOfContents:
+  minHeadingLevel: 2
+  maxHeadingLevel: 3
 ---
 # unity性能优化总结
 
-- [ ]  接口interface 继承测试，使用struct或者class继承interface，struct是否会出现装箱问题
+一次优化到底值不值得做，要看它能不能在目标设备上缩短帧时间、减少卡顿，或者降低内存峰值。比如合批之后 Draw Call 少了，如果最慢的还是全屏透明特效，帧率可能几乎没有变化。
 
-### 基本优化
+正文以 **Unity 2022.3 LTS、URP 14 的 Android 和 iOS 项目**为主要背景，单独标注 Built-in 和 Unity 6 的相关差异。文中的 GC 截图来自 Unity 2021.2.16f1c1，资源规格和界面优化来自当时的手游项目。
 
-- 控制帧率，在非操作和没有特效播放时可以降低帧率（有效控制部分发热）
-- 降低分辨率
-- 缓存池的应用（资源缓存和class对象缓存），使用引用计数，定期调用 UnloadUnusedAssets
-- 原生层和热更层互相调用应该减少在update中每一帧调用
+[真机排查](#profiling-workflow) · [CPU](#cpu-hotspots) · [渲染与 GPU](#rendering) · [UGUI](#ugui-optimization) · [内存](#memory) · [资源加载](#asset-loading) · [移动端](#mobile) · [原始 GC 实验](#gc-experiments)
 
+<a id="profiling-workflow"></a>
+<a id="_1"></a>
+<a id="基本优化"></a>
 
-### 一、内存的优化：
->Unity中的内存种类
->实际上Unity游戏使用的内存一共有三种：程序代码、托管堆（Managed Heap）以及本机堆（Native Heap）。 
+## 壹、 帧时间预算与 Profiler 排查
 
-#### 优化程序代码的内存占用
-- API兼容性级别选择.net2.0子集（不需要Unity将全部.NET的Api包含进去）
-- 剥离级别选择剥离字符集（示从build的库中剥离的力度，每一个剥离选项都将从打包好的库中去掉一部分）
- 
-#### 托管堆优化
-> 参照程序代码优化
- 
-#### 本机堆的优化
+### 1. 先定场景和预算
 
-**纹理**
-- 使用png格式
-- 关闭纹理资源的read/write功能（增加1倍） ui不适用mipmap（增加1/3）
-- 非二次幂的纹理（不压缩 ，ui图集，可以是非正方形）
-- Ui的背景可以适当选用1024
-- Android平台贴图压缩用etc2 8bit，占用原来的1/4内存（etc 8bit注意下）
-- Ios平台贴图压缩用astc 4x4 block(也可用astc6x6) 占用原来的1/4内存（不要求正方形也不要求2的幂次方，建议2的幂次方）（全部opengl es 3.1支持astc ios和android）（ 如果是pvrtc 则还得必须是正方形 1/8）,法线需要更高的精度，要避免压缩纹理导致的失真。
-- 压缩贴图的话贴图本身必须是二次幂的
-- 光照贴图和shadowmask图的压缩纹理选项。ios下可以统一使用astc6x6。android下shadowmask图使用rgb16，否则阴影会有明显的模糊或者锯齿。lightmap图倒是没有太大限制，尽量使用压缩纹理即可。
+目标 30、60、90、120 FPS 时，每帧分别约有 **33.33、16.67、11.11、8.33 ms**。CPU 和 GPU 通常会流水并行，主线程、渲染线程和 GPU 的耗时不能简单相加。看到等待事件时，先在 Timeline 上找等待对象，分清是在等工作线程、渲染提交、GPU，还是显示同步。
 
-**音频**
-- 背景音乐使用压缩的ogg或者mp3，像攻击音效等使用wav
-- 背景音乐等长的音频使用在内存中压缩(Compressed in memory，Streaming)的加载类型
-- 攻击音效等短的音频使用加载时解压(Decompress on load)的加载类型
-- 加载时解压是在内存中压缩的10倍内存  
+按玩家能感知的问题选测试场景。稳定战斗可以固定镜头、角色数量与技能时点。首次开界面要单独抓冷启动和再次打开。复测时固定机型、Unity 版本、图形 API、画质、分辨率、帧率目标和回放。记录帧时间中位数、P95、超出预算的长帧次数，以及相关线程或 GPU 的耗时。进入场景慢和跑久变慢分别记录加载时间、内存峰值和持续运行时的帧时间。
 
-**网格**
-- 模型资源不要开启read/write  使用 Mesh Compression 压缩网格（在个别特殊情况，mesh压缩和动画压缩后可能出现动画抖动的情况，这个时候不能压缩了）
-- 不要使用自带的球体网格，面数太多
+| 采样现象 | 优先做的验证 |
+| --- | --- |
+| 主线程在战斗时持续变长 | 展开脚本、动画、物理和 UI 标记，逐项停用可疑模块 |
+| 渲染线程忙，绘制事件多 | 固定镜头，用 Frame Debugger 找断批和额外 Pass |
+| 降低 Render Scale 后 GPU 时间明显下降 | 检查透明层、后处理、屏幕纹理和带宽开销 |
+| 首次放技能或打开界面出现长帧 | 对比首次与再次执行，排查加载、实例化和 Shader 首次使用 |
+| 间歇性长帧伴随分配 | 对齐 `GC.Alloc`、`GC.Collect` 和业务标记，找到触发路径 |
+| 玩一段时间后掉帧或内存上涨 | 对比温度、频率、进程内存和同一场景的快照 |
 
-**动画（animator）**
--  动画压缩
--  一个角色有多个动画的情况下，单独导出一份角色的骨骼，角色导出的多个动画不用带骨骼
+<a id="unity_1"></a>
+<a id="unity优化工具"></a>
 
+### 2. 在真机上取证
 
+用 Development Build 将 Unity Profiler 连到目标设备。先用 CPU Timeline 看主线程、渲染线程和工作线程，定位分配时再打开 `GC.Alloc` 调用栈。Hierarchy 默认展示选中线程，排查子线程时要切换线程或看 Timeline。Deep Profiling 会拉高采样成本，尽量只在需要追踪调用时开启。定位后再用接近发行版的构建复核帧时间和功耗。[真机采样](https://docs.unity3d.com/6000.0/Documentation/Manual/profiling-target-device.html) · [CPU Profiler](https://docs.unity3d.com/6000.0/Documentation/Manual/profiler-cpu-introduction.html) · [Android USB 连接旧版记录](UnityProfiler使用Android真机连接测试.md)
 
-**其他**
-- 导出的配置的格式是数组结构，不是key value结构。通过给每个条目设置metatable，业务层同样可以用key来访问对应的数据。这样可以节省一半以上的内存。
-- 将配置存为二进制文件，文本文件占用空间大
-- 注意Shader变体的数量，Shader Lab内存；
-- 游戏中大量的数据导出配置尽量使用untiy内置的Asset管理，效率很高
-### 二、CPU的方面的优化： 
->Drawcall：  
->Drawcall是啥？其实就是对底层图形程序（比如：OpenGL ES)接口的调用，以在屏幕上画出东西。
+| 问题 | 工具 |
+| --- | --- |
+| 哪段代码、哪个线程导致长帧 | Unity Profiler、Profile Analyzer |
+| 哪些资源占内存，谁持有引用 | Memory Profiler 快照，配合系统进程内存 |
+| 多了哪些绘制、为什么断批 | Frame Debugger |
+| 一帧里有哪些 GPU 资源和渲染目标 | RenderDoc 或 Xcode GPU Frame Capture，按平台和图形 API 选择 |
+| 是否受系统调度、GPU 或温控影响 | Android Perfetto、Android GPU Inspector、Arm Performance Studio 或 iOS Instruments，按设备支持选择 |
 
-#### DrawCall如何优化：
-- 使用Draw Call Batching，也就是描绘调用批处理。Unity在运行时可以将一些物体进行合并，从而用一个描绘调用来渲染他们。
-  - 静态批处理Static Batching，只要是静态不动的物体且具有相同材质的话就可以使用静态批处理来降低描绘调用（注：shader不同则会增加纹理的拼合降低渲染效率）
-    > 要勾选StaticBatch，但是不能滥用。有color、uv3的，顶点超过4000个以上的，数量超多，但是同屏显示不多的模型。这些都不应该勾选StaticBatch。否则会导致包体积明显增大。因为StaticBatch会把模型都build到场景的ab包内。
-  - 动态批处理Dynamic Batching：动态批处理是引擎自动进行，无需设置，当物体共享相同的材质，则引擎就会自动对Drawcall进行优化，也就是动态批处理（如实例化预制件）。动态批处理存在约束，稍有不慎就会增加Drawcall
-    >动态批处理的约束：  
-    >1、批处理动态物体需要在每个顶点上进行一定的开销，所以动态批处理仅支持小于900顶点的网格物体。  
-    >2、如果你的着色器使用顶点位置，法线和UV值三种属性，那么你只能批处理300顶点以下的物体；如果你的着色器需要使用顶点位置，法线，UV0，UV1和切向量，那你只能批处理180顶点以下的物体。  
-    >3、不要使用缩放。分别拥有缩放大小(1,1,1) 和(2,2,2)的两个物体将不会进行批处理。  
-    >4、统一缩放的物体不会与非统一缩放的物体进行批处理。  
-    >5、使用缩放尺度(1,1,1) 和 (1,2,1)的两个物体将不会进行批处理，但是使用缩放尺度(1,2,1) 和(1,3,1)的两个物体将可以进行批处理。  
-    >6、使用不同材质的实例化物体（instance）将会导致批处理失败。  
-    >7、拥有lightmap的物体含有额外（隐藏）的材质属性，比如：lightmap的偏移和缩放系数等。所以，拥有lightmap的物体将不会进行批处理（除非他们指向lightmap的同一部分）。  
-    >8、多通道的shader会妨碍批处理操作。比如，几乎unity中所有的着色器在前向渲染中都支持多个光源，并为它们有效地开辟多个通道。  
-    >9、预设体的实例会自动地使用相同的网格模型和材质。  
-    >所以尽量使用静态批处理。
+每次确认一个瓶颈后只改一项，记录修改前后的样本和画面。Draw Call、顶点数、`GC.Alloc` 有助于追踪原因，按帧时间、卡顿和内存峰值验收结果。
 
+<a id="cpu-hotspots"></a>
+<a id="cpu"></a>
+<a id="二cpu的方面的优化"></a>
 
-- 打包图集
-- 使用共享材质
-- 保持材质的数目尽可能少，更大程度的批处理
-- 使用光照贴图(lightmap)而非实时灯光
-- 使用LOD，好处就是对那些离得远，看不清的物体的细节可以忽略。
-- 遮挡剔除（Occlusion culling）
-- 利用网格的顶点数据（两个模型用了同一个材质为了不同但是之前用的两个材质多少有点不同，例如两棵树的颜色不同）
-- 尽量少的使用反光啦，阴影啦之类的，因为那会使物体多次渲染
-- 脚本动态合并mesh
-- 尽量使用GPU Instanc
-- URP使用SRPBatcher
-#### 物理组件：
-- 1）设置较大的Fixed timestep，减少物理计算次数，提高游戏性能。
-- 2）设置fps在60帧左右（Application.targetFrameRate = 60;），关闭垂直同步 ，设置帧率及使用相关帧率优化方案，在玩家不操作时降低帧率，操作时恢复帧率
-- 优点：1.省电，减少手机发热的情况；2.能都稳定游戏FPS，减少出现卡顿的情况。
-- 3）尽量不用MeshCollider
-- 4）粒子组件，屏幕上最大粒子数量建议小于200个，粒子应尽可能的小，关闭粒子的碰撞功能。
-- 5）真实物理（刚体）很消耗，不要轻易使用，尽量使用自己的代码模拟
-- 6）对于投射物不要使用真实物理碰撞和刚体，自己模拟
+## 贰、 CPU 热点与 Update 调度
 
-### 三、GPU的优化
-#### 顶点优化（减少顶点数量）
-1. 优化几何体
-2. 使用模型lod（Level of Detail）技术（unity中使用LOD Group组件）
-3. 使用遮挡剔除（Occlusion Culling）技术
-4. 使用mesh压缩
+<a id="_11"></a>
+<a id="程序代码优化"></a>
 
-#### 片元优化（减少片元数量）（减少overdraw，overdraw指的就是一个像素被绘制了多次。透明物体）
-1. overdraw的视图
-2. 控制绘制顺序
-    >2.1 在Unity中，那些Shader中被设置为“Geometry” 队列的对象总是从前往后绘制的，而其他固定队列（如“Transparent”“Overla”等）的物体，则都是从后往前绘制的。这意味这，我们可以尽量把物体的队列设置为“Geometry” 。而且，我们还可以充分利用Unity的队列来控制绘制顺序。例如，对于天空盒子来说，它几乎覆盖了所有的像素，而且我们知道它永远会在所有物体的后面，因此它的队列可以设置为“Geometry+1”。这样，就可以保证不会因为它而造成overdraws。
-3. 时刻警惕透明物体
-    >3.1 因此，如果场景中大面积的透明对象，或者有很多层覆盖的多层透明对象（即便它们每个的面积可以都不大），或者是透明的粒子效果，在移动设备上也会造成大量的overdraws。这是应该尽量避免的
-4. 减少实时光照和阴影
-    > 4.1 实时光照对于移动平台是个非常昂贵的操作。如果只有一个平行光还好，但如果场景中包含了太多光源并且使用了很多多Passes的shader，那么很有可能会造成性能下降。而且在有些机器上，还要面临shader失效的风险。例如，一个场景里如果包含了三个逐像素的点光源，而且使用了逐像素的shader，那么很有可能将Draw Calls提高了三倍，同时也会增加overdraws。这是因为，对于逐像素的光源来说，被这些光源照亮的物体要被再渲染一次。更糟糕的是，无论是动态批处理还是动态批处理（其实文档中只提到了对动态批处理的影响，但不知道为什么实验结果对静态批处理也没有用），对于这种逐像素的pass都无法进行批处理，也就是说，它们会中断批处理。
-    > 4.2 使用Lightmaps和light probe（光照探针）
-5. 减少使用法线贴图（或者在角色身上使用），静态物体尽量不要用，而是将法线渲染到贴图上
-6. 尽量不使用fog雾效，或者使用简单的后处理雾效或者渐变的面片（参考shadow gun）    
-7. 尽量减少alpha test的使用
-#### 减少计算复杂度
-1. 使用Shader的LOD技术
-   1. 设置Shader.maximumLDO或者Shader.globalMaximumLOD来允许最大的LOD
-2. Shader代码优化
-   1. 把高斯模糊和边缘计算计算放到顶点shader中
-   2. float存储顶点坐标等变量，half存储一些标量和纹理坐标等信息，fixed适用于大多数颜色变量和归一化的方向矢量
-   3. 减少pow，sin，cos等函数使用
-   4. 后处理时，降低分辨率采样
-#### 其他优化
+### 1. 减少无效更新
 
-- 使用Mobile版本的shader。比如Particle/Additive中有ColorMask，这个在移动平台比较耗。
-- 避免使用昂贵的数学函数。比如 pow exp log cos sin tan 等
-- 尽可能减少纹理采样数目。 比如roughness和metal贴图合并成一张贴图
-- 如果有一些计算比较复杂，可以使用查找纹理（lut）
-- 优先使用低精度的数字格式。优先使用half。在现代gpu上fixed等同于half。 部分对精度有特殊需求的情况下才使用float。个别情况下，尤其是与法线相关的时候，使用half容易因为精度不足导致渲染结果错误，这个时候还是应该使用float。
+优先处理 Timeline 中反复出现的脚本样本。大量单位可以按距离、可见性和战斗相关性分级更新，将低优先级任务错开到不同帧，停用空的 `Update`。旧项目在 Lua 与 C# 之间批量同步数据，适合用来检查跨层高频小调用。对象池适用于频繁创建和销毁的对象，归还时重置状态，并控制峰值容量和池中对象持有的资源。[xLua 性能测试](xlua性能测试.md)
 
+缓存反复访问且生命周期稳定的组件，以及 Animator、Shader 的属性 ID。Unity 6 的 `Camera.main` 在带标签的对象缓存中取结果，频繁访问仍有少量开销。多相机或场景切换时，缓存需要随主相机更新。数组、列表和字典按访问模式选型。优先改善全量扫描、重复查询和临时分配，再考虑循环形式和三角函数等热点细节。[Camera.main](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Camera-main.html)
 
+### 2. 大批量计算与线程调度
 
+先缩小工作量，例如用空间划分减少范围查询的候选对象。对于输入输出清晰、能并行处理的大批同类计算，再比较 Job System、Burst 和连续存储的数据布局。把任务调度、数据准备和 `JobHandle.Complete` 的等待也算进耗时。管理好 `NativeArray` 等容器的所有权，在依赖任务完成后释放。[Job System](https://docs.unity3d.com/2022.3/Documentation/Manual/JobSystem.html) · [Burst](https://docs.unity3d.com/Packages/com.unity.burst@1.8/manual/index.html)
 
-### 优化内存带宽：
-- 1	减少纹理大小（压缩纹理，使用mipmap，mipmap图片渲染的质量比压缩要好））
-- 2	使用mipmap。
-    >Mipmap中每一个层级的小图都是主图的一个特定比例的缩小细节的复制品。因为存了主图和它的那些缩小的复制品，所以内存占用会比之前大。但是为何又优化了显存带宽呢？因为可以根据实际情况，选择适合的小图来渲染。所以，虽然会消耗一些内存，但是为了图片渲染的质量（比压缩要好），这种方式也是推荐的。
-- 3 纹理压缩（ETC2 8bit，ASTC 4x4 block，PVRTC）
-- 4 降低分辨率尤其是在android平台上，有效缓解GPU压力（实际分辨率*0.85左右）,`Screen.SetResolution`
-- 5 关闭图片ReadWrite
-- 6 尽量提高GPU缓存命中率
+<a id="_6"></a>
+<a id="物理组件"></a>
+<a id="_14"></a>
+<a id="模型方面"></a>
 
-### UI优化
-> 主要思想：**动静分离；降低drawcall**
+### 3. 物理和动画
 
-- fillcenter
-- 动静网格分离（通过增加canvas）
-- 修改image的color会造成canvas.rebuildbatch  如果是颜色动画可以但是单独创建一个material 直接修改color，不会rebuild（动静网格分离）
-- EventSystem.Update（）消耗大  ，raycasttarget 关掉，分离canvas，需要的挂上GraphicRaycaster
-- 图片如果是左右对称和上下对称可以使用mirrorImage类似的自定义Image组件，使用原始Sprite图片的四分之或者二分之一即可
-- 图集尽量根据业务去划分
-- 玩家头顶血条的HUD要使用3D的，而不是UGUI。否则同屏玩家数量很多的时候Mesh合并开销很大（大概率没帧刷新）。
+- 调整 Fixed Timestep 前先看物理耗时和每个渲染帧内的模拟次数。增大步长会降低模拟频率，也会改变碰撞精度、控制手感和插值效果。先简化碰撞体、收紧 Layer Collision Matrix 和查询的 LayerMask，再评估模拟频率。
+- 旧项目用射线或几何计算处理部分投射物和点地面逻辑。只需要最近命中时用单命中查询。使用 `RaycastNonAlloc` 时复用缓冲区，并处理缓冲区填满的情况。需要大量独立射线时，可评估 `RaycastCommand`。切换实现后复测高速移动、漏判和碰撞反馈。
+- 同一角色的多段动画可复用骨骼与 Avatar，导入后检查绑定和压缩误差。大量同屏角色优先检查 Animator 更新、蒙皮、阴影 Pass，以及离屏更新。远处角色可降更新频率、网格细节或骨骼影响数。GPU 蒙皮的收益取决于实例规模、额外纹理和 Shader 成本。[骨骼动画纹理与 GPU 蒙皮](Unity-GPUSkin-bone-animation-texture.md)
 
-- UI上使用TextMeshPro。可以很大程度上缓解UI打开卡顿的问题。描边、阴影开销很低（如果是多语言支持的话可能比较麻烦，需要提前将字体库制作成TextMeshPro内置的库，不便通用）。
-- 使用TextMeshPro。减少GC，减少字体生成的开销。字体放大缩小依然保持锐利清晰。
-- 写一个UICollider而不是透明的Image，可以减少overdraw
-- 小地图用shader实现指定位置的图片渲染，而不是RectMask2D，可以减少overdraw。因为RectMask2D是使用alpha=0来实现裁剪的。
-- 血条的减少动画之前是Image和DOTween来实现的。后面修改为shader实现。(坐标计算)
-- 战斗飘字，原先是DOTween来实现的，后面修改为直接在Update里面计算坐标。目的是减少DOTween动画初始化的GC开销。自己实现简化版的动画，性能也更好一些；终极优化是在shader中实现且飘字使用GPU Instance（自动计算mesh且调用`DrawMesh`接口绘制）。
-- 使用SimpleAnimationComponent 来做UI动画，而不直接使用Animator。因为Animator在动画播放完毕之后，依然会Update。这会导致两个问题，一个是性能隐患，另外一个是被动画控制的控件无法再通过代码设置位置。在动画播放完毕之后再禁用动画组件，实现起来比较复杂。相比而言，直接使用SimpleAnimationComponent就要简单干净很多，也更加高效。
-- 禁用不必要的raycastTarget。
-- 实现一个UICircleImage来替代用Mask实现的圆形遮罩裁剪。一般64个点就可以形成圆形。外部再罩一个边框图，就可以消除边缘锯齿。
+<a id="rendering"></a>
+<a id="gpu"></a>
+<a id="三gpu的优化"></a>
+
+## 叁、 Draw Call 与 GPU 渲染
+
+<a id="drawcall"></a>
+<a id="drawcall如何优化"></a>
+
+### 1. 先确定项目正在使用的绘制路径
+
+Draw Calls 是绘制提交数。Batches 和 SetPass Calls 提供批次与渲染状态切换的线索。SRP Batcher 可以减少 CPU 准备渲染状态的工作，Draw Calls 可能保持原样。抓帧时看具体 Pass 和断批原因，同时记录渲染线程和 GPU 时间。[Draw Call 与合批优化原理](Unity-draw-call-batching.md)
+
+| 方法 | 适合验证的场景 | 需要检查的代价 |
+| --- | --- | --- |
+| Static Batching | 静止网格，使用兼容材质 | 合批网格数据的内存和构建体积 |
+| Dynamic Batching | 低端设备上可合批的小网格 | CPU 变换顶点的成本，以及最多 300 个顶点和 900 个顶点属性的限制 |
+| GPU Instancing | 同网格、同材质的重复对象 | Shader 的实例属性、剔除和绘制路径 |
+| SRP Batcher | URP 中使用兼容 Shader 变体的 Renderer | Shader 变体切换，使用 `MaterialPropertyBlock` 后会失去 SRP Batcher 兼容性 |
+
+动态合批需要管线支持并启用相应设置。现代图形 API 上，CPU 处理顶点可能比提交 Draw Call 更贵。为同一材质的对象设置个体参数时，可验证实例化属性、顶点数据或多个材质的实际表现，避免无意中通过 `Renderer.material` 为每个 Renderer 克隆材质。[动态合批限制](https://docs.unity3d.com/6000.0/Documentation/Manual/dynamic-batching.html) · [MaterialPropertyBlock](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/MaterialPropertyBlock.html) · [世界地图合批实战](世界地图合批优化实战分享.md#hundred-vehicles)
+
+Unity 6 的 URP 可以另外评估 GPU Resident Drawer 和 GPU 遮挡剔除。启用前按具体版本核对渲染路径、图形 API、设备和对象兼容性，启用后确认哪些对象实际走了这条路径。[GPU Resident Drawer](https://docs.unity3d.com/6000.0/Documentation/Manual/urp/gpu-resident-drawer.html)
+
+<a id="_7"></a>
+<a id="顶点优化减少顶点数量"></a>
+<a id="overdrawoverdraw"></a>
+<a id="片元优化减少片元数量减少overdrawoverdraw指的就是一个像素被绘制了多次透明物体"></a>
+
+### 2. 减少实际提交的网格和像素
+
+使用 LOD 降低远处网格和动画的成本。遮挡剔除适用于有遮挡关系的场景。手动合并网格会改变剔除粒度，广场上分散的小物件合成一个大网格后，可能在只露出一角时仍整批提交。按空间区域合并后用同一段镜头复测。
+
+透明物体先看屏幕覆盖面积和重叠层数。全屏边框、烟雾和 UI 背景即使可见部分很小，仍可能覆盖大量像素。Alpha Blend 和 Alpha Clip 的取舍要同时看排序、阴影、深度写入和目标 GPU。Built-in 的默认不透明排序与透明排序不同，天空盒有专门的绘制顺序。URP 项目以实际抓帧的设置和结果为准。[Built-in 渲染顺序](https://docs.unity3d.com/6000.0/Documentation/Manual/built-in-rendering-order.html) · [全屏边框对照](#ui-overdraw)
+
+<a id="_8"></a>
+<a id="减少计算复杂度"></a>
+<a id="_9"></a>
+<a id="其他优化"></a>
+<a id="_10"></a>
+<a id="优化内存带宽"></a>
+
+### 3. 控制光照、Pass 和带宽
+
+- 从实时阴影距离、阴影灯数量和投射物体数开始检查。按场景试用 Lightmap、Light Probe、较简单的反射和更低成本的阴影。Built-in Forward 的附加逐像素光源可能产生额外 Pass。URP Forward、Forward+ 和 Deferred 的路径不同，按实际管线验证。
+- 当 GPU 时间偏高时，先逐项关闭后处理、额外相机和 Renderer Feature，再检查 Render Scale、深度纹理、不透明纹理、HDR、MSAA 和临时 RenderTexture。反射相机可降低分辨率和更新频率，限制参与绘制的层。旧项目也用雾衔接较短的可见距离和阴影距离。
+- 后处理模糊优先试降采样或分离卷积。只有可以插值且效果不变的计算才适合前移到顶点阶段。合并能共享 UV 和采样设置的纹理通道可减少取样。`half` 是否节省成本取决于目标 GPU，同时检查 UV、坐标和光照计算的精度。
+- 管理 Shader 关键字和变体。裁剪后覆盖动态加载的材质和质量档位。若首次显示才发生长帧，复查 Shader 或图形管线首次使用、资源加载和实例化，按目标图形 API 对照预热前后。
+
+<a id="ugui-optimization"></a>
+<a id="ui"></a>
+<a id="ui优化"></a>
+
+## 肆、 UGUI 的重建、输入与绘制
+
+### 1. 先查重建范围
+
+拖动列表、颜色动画和频繁变化的文本都可能引起布局或图形更新。看 `Canvas.BuildBatch` 和布局相关样本，按共同更新的频率划分 Canvas。高频刷新区可以拆出，过多 Canvas 也会隔开可合批的元素。地图实战中，把 23 支部队各自的 HUD Canvas 改成按名称层和图标层组织，截图记录的批次从 **46 降到 13**。这个对照测的是 Batches。[地图 HUD 案例](世界地图合批优化实战分享.md#map-hud)
+
+检查 LayoutGroup、ContentSizeFitter 和 ScrollRect 内的重建范围。长列表可回收屏外条目。仅需要视觉显示的 Graphic 关闭 Raycast Target，只给有交互的 Canvas 保留 GraphicRaycaster。TMP 要实测动态字体图集增长、Fallback 和首次生成成本，提前验证多语言字符覆盖。
+
+### 2. 遮罩、血条和飘字
+
+- 圆形头像可以用贴合形状的网格和装饰边框对照 Mask 方案。RectMask2D 使用矩形裁剪，也能剔除完全在裁剪区外的子元素。小地图改用 Shader 时，同时比较裁剪结果、批次、像素覆盖和 GPU 时间。[RectMask2D](https://docs.unity3d.com/Packages/com.unity.ugui@1.0/api/UnityEngine.UI.RectMask2D.html)
+- 旧项目把部分血条动画交给 Shader。战斗飘字从逐条创建 Tween 改为集中更新坐标，减少动画初始化的分配。大量 HUD 可比较共享 Canvas、集中投影和世界空间绘制，记录文字清晰度、遮挡、CPU 更新与 GPU 成本。
+- 原项目对部分短 UI 动画用脚本播放。选择 Animator、Tween 或脚本时，确认播完后是否还有更新，以及动画是否持续驱动属性。颜色动画若改为修改材质参数，要同时检查重建情况、材质实例和合批。
+- UI 图集按共同显示与共同加载的界面组织。对称装饰可以用镜像网格复用一半或四分之一的图。[UGUI 镜像图片](UGUI优化-使用镜像图片.md)
 
 <a id="ui-overdraw"></a>
+<a id="overdraw"></a>
+<a id="全屏透明边框的-overdraw-对照"></a>
 
-#### 全屏透明边框的 Overdraw 对照
+### 3. 全屏透明边框的 Overdraw 对照
 
-全屏边框虽然只在四周有可见颜色，网格仍可能覆盖整个屏幕。在一组 Unity 场景的 Overdraw 视图里，优化前染色覆盖了边框和中央区域，优化后只在四周有染色。
+全屏边框只有四周可见，原网格却覆盖了屏幕中央。历史截图中，改用只覆盖四边的网格后，Overdraw 视图中的中央染色消失。
 
 ![优化前的 Overdraw 视图，矩形中央和边框区域都被标出](image/unity性能优化总结/edge-overdraw-before.png)
 
 ![优化后的 Overdraw 视图，只有边框四周被标出](image/unity性能优化总结/edge-overdraw-after.png)
 
-遇到类似全屏贴图时，先在 Overdraw 视图确认透明中心是否仍被绘制。若中心确实不需要内容，可以用只覆盖四边的网格，再比较画面、边框动画和目标设备上的 GPU 时间。这组历史截图记录了覆盖区域的变化。
+这组图记录了覆盖区域的变化。遇到同类界面，可以固定分辨率和动画时点，对照边缘效果、透明覆盖面积和真机 GPU 时间。
 
-### 程序代码优化
-- 删除空的脚本和不需要的默认方法（例如Update，Start）
-- 避免使用OnGUI
-- 同一脚本中频繁使用的变量建议声明全局变量
-- 数组，集合类元素优先使用Array，其次是Queue/Stack,再次是List
-- 合理的设置容器的初始化Capacity
-- 应尽量为类或函数声明为sealed，变虚函数为直接函数调用
-- 尽量减少闭包的使用
-- 减少装箱和拆箱操作
-- 减少Dictionary冗余操作
-- 脚本在不使用时禁用，使用时启用
-- 应减少不必要的Transform.position/rotation等访问
-- 减少除法运算，例如a/5f,可以写成a*0.2f；
-- 尽量直接声明脚本变量，而不是用Getcomponent来获取脚本组件
-- 使用各种类的对象池和物体实例化池
-- 减少使用sin，cos，pow等三角函数，如果使用量大则建议使用查表法来优化三角函数的计算量
-- 尽量不要在Update中做复杂的计算，如果有需要在隔几帧计算一次
-- 不要动态的生产字符串，例如使用Debug.Log（“a”+“b”），尽量预先创建好字符串资源，还有一个打印变量时不要用+号去链接也不要用$符去格式化，而是用Debug.logFormat去输出，这样关闭Debug时就能关闭和Debug输出相关的动态字符串
-- 应使用支持[Conditional("DEBUG")]的日志输出机制，支持log关闭
-- 不要直接访问gameobject的tag属性(可以用if (go.CompareTag (“human”))， 因为访问物体的tag属性会在堆上额外的分配空间)
-- String拼接时尽量使用System.Text.StringBuilder代替
-- 避免频繁调用GameObject.SetActive
-- 减少material频繁的set参数，如果量大，则使用字符串key获取唯一id
-- 使用同一的CoroutineManager而不是直接用MonoBehaviour的StartCoroutine，可以提高性能。
-- 在每帧执行的代码中，尽可能避免闭包。减少匿名方法。这些可能会产生GCAlloc
-- 避免使用枚举作为字典的key。会有装箱操作。原因是enum为值类型，Dictionary实现会调用Object.getHashCode获取key的哈希代码，这里期望的是引用类型。（可以考虑强制转换为int即可。或者实现一个 IEqualityComparer。）
-- 慎用 mesh.vertices 等接口。它每次调用都会生成一个新的内存副本。同理 Input.touches类似。
-- foreach与for相比还是有性能差距。所以在调用不频繁的地方，可以使用foreach以提高可读性。频繁调用的地方还是推荐直接用for进行遍历。
-- C#的string是不可变的，任何SubSting等操作都会产生新的副本。
-- 按ID寻址属性。比如 Animator、Shader都有对应的接口。Animator.StringToHash。Shader.PropertyToID。
-- 使用非分配物理API。替换Physics.RaycastAll为Physics.RaycastNonAlloc等,当然能不用Raycast最好（例如地面时平的想知道点击屏幕位置对应的地面位置，则可以通过线与面相交计算出位置）。
-- 尽可能减少 Camera.,main 的调用。它内部会调用 Object.FindObjectWithTag。在Start中进行缓存。
-- 不要用 type[x, y] 这样的多维数组。性能很低。
-- 合理使用C#的委托。每次添加或者删除回调的时候，C#的委托都会执行回调列表的完整拷贝。所以不要在Update中进行委托的添加或者删除回调的操作。如果有频繁添加的需求，可以考虑使用List维护回调数组而不是委托。
-- 手工编码的 String.StartsWithFast 会比内置方法快 10~100倍。
-- Vector3.zero 会返回一个新的Vector3对象。虽然因为其是值类型，远比引用类型性能要高。但是频繁调用的地方还是应该维护一个const的对象用来进行比对或者赋值。
-- 更新材质属性的时候，使用MaterialPropertyBlock。性能更好。且可以避免实例化一份新的材质对象。而且GPU Instance支持使用MaterialPropertyBlock
-- AlphaBlend会比AlphaTest性能要好一些。因为移动平台的GPU会有EarlyZ的优化，而AlphaTest会使EarlyZ无效。
-- 使用SimpleAnimationComponent来替代Unity的Animator来做UI动画。主要是Animator会一直更新，即便动画已经播放完毕了。这个一方面会有性能问题，另外一方面被动画驱动的控件无法再通过脚本移动。
+<a id="memory"></a>
+<a id="_2"></a>
+<a id="一内存的优化"></a>
 
-### 资源规范：
+## 伍、 内存峰值与 GC
 
-- 建筑升级的资源是拼接的（节省内存）
-- 模型角色高模 6000+面，低模 3000面。顶点数不定，因为顶点存在共用的情况，所以顶点数量可能是面数的两倍，也可能比面数低。纹理使用1024大小的贴图。低模纹理大小减半。主角因为有高低模，所以不开mipmap。个别精度比较高的npc（有UI显示需求）需要开mipmap，否则场景中会有明显的闪烁。
-- 不使用大的prefab 增加io的负担（多棵草做一个prefab）
-- 每个模型只使用一个skinned mesh renderer
-- 每个mesh不要超过2个material
-- 骨骼数量不要超过30
-- 场景的面数在100k~300k之间都是合理的数值（手游一般是100k同屏）。
-### 打包和资源加载
+<a id="_4"></a>
+<a id="托管堆优化"></a>
 
+### 1. 先找到增长的内存
 
-```
-    BuildPipeline.BuildPlayer(BuildConfig.scenes, outputPath, target, buildOptions);
-    BuildPipeline.BuildAssetBundles(rABPath, rOptions, (BuildTarget)CurBuildPlatform);  (BuildAssetBundleOptions.DeterministicAssetBundle | BuildAssetBundleOptions. ChunkBasedCompression)
-    UnityEditor.U2D.SpriteAtlasUtility.PackAllAtlases(EditorUserBuildSettings.  activeBuildTarget); 
-```
-- 打包使用LZ4格式压缩，压缩比1:3;LZMA 压缩比1:4。
+区分托管堆、引擎和插件的原生内存、图形资源，以及系统报告的进程内存。快照中已使用的内存、Unity 保留的内存和系统指标的统计口径不同。排查反复打开界面后内存上涨，可以对比进入前、关闭后以及多轮循环后的快照，追踪纹理和网格的持有者。切场景卡顿或被系统杀掉时还要抓加载过程中旧资源与新资源共存的峰值。
 
-### 模型方面
-01. 合并使用同贴图的材质球，合并使用相同材质球的Mesh； 　　
-02. 角色的贴图和材质球只要一个，若必须多个则将模型离分离为多个部分； 　　
-02. 骨骼系统不要使用太多，骨骼数量不要超过30； 　　
-03. 当使用多角色时，将动画单独分离出来；如果角色有多个动画，则将骨骼分离出来，导出动画不要带骨骼； 　　
-04. 使用层距离来控制模型的显示距离； 　　
-05. 阴影其实包含两方面阴暗和影子，建议使用实时影子时把阴暗效果烘焙出来，不要使用灯光来调节光线阴暗。 　　
-06. 少用像素灯和使用像素灯的Shader； 　　
-08. 如果硬阴影可以解决问题就不要用软阴影，并且使用不影响效果的低分辨率阴影； 　　
-08. 实时阴影很耗性能，尽量减小产生阴影的距离； 　　
-09. 允许的话在大场景中使用线性雾，这样可以使远距离对象或阴影不易察觉，因此可以通过减小相机和阴影距离来提高性能； 　　
-10. 使用圆滑组来尽量减少模型的面数； 　　
-11. 项目中如果没有灯光或对象在移动那么就不要使用实时灯光； 　　
-12. 水面、镜子等实时反射/折射的效果单独放在Water图层中，并且根据其实时反射/折射的范围来调整； 　　
-13. 碰撞对效率的影响很小，但碰撞还是建议使用Box、Sphere碰撞体； 　　
-14. 建材质球时尽量考虑使用Substance； 　　
-15. 尽量将所有的实时反射/折射（如水面、镜子、地板等等）都集合成一个面； 　　
-16. 假反射/折射没有必要使用过大分辨率，一般64*64就可以，不建议超过256*256； 　　
-17. 需要更改的材质球，建议实例化一个，而不是使用公共的材质球； 　　
-18. 将不须射线或碰撞事件的对象置于IgnoreRaycast图层； 　　
-19. 将水面或类似效果置于Water图层 　　
-20. 将透明通道的对象置于TransparentFX图层； 　　
-21. 养成良好的标签（Tags）、层次（Hieratchy）和图层（Layer）的条理化习惯，将不同的对象置于不同的标签或图层，三者有效的结合将很方便的按名称、类别和属性来查找； 　　
-22. 通过Stats和Profile查看对效率影响最大的方面或对象，或者使用禁用部分模型的方式查看问题到底在哪儿； 　　
-23. 使用遮挡剔除（Occlusion Culling）处理大场景，一种较原生的类LOD技术，并且能够“分割”作为整体的一个模型。
+在稳定游戏循环中，优先减少高频、可避免的临时分配。增量 GC 可把部分回收工作摊到多帧，持续分配和长期持有的引用仍需处理。复用 List 或数组要关注容量，`List.Clear()` 保留容量，适合重复处理规模相近的数据。静态引用、事件订阅和池中的对象也会延长资源的存活时间。[托管内存优化](https://docs.unity3d.com/6000.0/Documentation/Manual/performance-garbage-collection-best-practices.html)
 
-### Unity优化工具
-- MAT（Memory Analyzer Tool） 需要导入HPROF文件再分析 只能查看java层的内存情况，看不到native堆的详情
-- Xcode Instrument工具 只能用于Mac,iOS 只能查看C++ 或 object C 的情况，看不到mono堆的详情
-- Unity自带Profiler 需要单独编译develop版本 在PC上执行，没法捕获真机数据 内存数据跟实际真机的数据差异很大、多的时候有几十M差距 只能看到最近一段时间的数据，看不到总体的详情（Unity的Profiler不会跟踪主线程之外的GCAlloc分配。如果在子线程需要进行分析，可以考虑把子线程切换的主线程进行调试，或者使用功能BeginThreadProfiling API）。
-- 官方开源Memory Profiler （使用IL2CPP，构建时开启Development Build）
-- UWA
-- WeTest PerfDog 性能狗
-- RenderDoc
-- Snapdragon Profiler  骁龙分析工具
-> [Snapdragon Profiler工具简介](https://blog.csdn.net/weixin_38498942/article/details/89333185)  
-> [Download Snapdragon Profiler](https://developer.qualcomm.com/software/snapdragon-profiler)  
-> [snapdragon和renderdoc](https://zhuanlan.zhihu.com/p/452220699)
-- Intel GPA
-> [Download Intel GPA](https://www.intel.cn/content/www/cn/zh/developer/tools/graphics-performance-analyzers/overview.html)  
-> [使用Intel GPA在PC上分析Android游戏的渲染流程](https://zhuanlan.zhihu.com/p/68741433)
-- Miku-LuaProfiler
+<a id="_5"></a>
+<a id="本机堆的优化"></a>
 
-> 端游游戏，考虑使用的工具有NSight，Intel GPA，RenderDoc
->
->手机真机分析可以根据不同厂商的GPU SDK选择对应的软件。比如高通骁龙手机可以选用SnapDragon Debugger，Mali手机可以选用Mali.Graphic Debugger，NVIDA Tegra的手机可以选用Tegra Debugger等等。如果都没有，那么RenderDoc.
+### 2. 纹理的磁盘大小与运行时占用
 
+PNG、TGA 等是源文件格式。运行时占用主要由平台导入设置、实际纹理格式、分辨率、Mipmap，以及是否保留 CPU 可读副本决定。Android 和 iOS 的格式选择要覆盖目标 GPU，特别是 ASTC 不支持时的回退。压缩格式各有尺寸约束，PVRTC 的尺寸限制不能推广到所有块压缩格式。法线、阴影遮罩和 UI 边缘需要按用途看压缩瑕疵。[各平台纹理格式](https://docs.unity3d.com/2022.3/Documentation/Manual/texture-compression-formats.html)
 
+以 2048 × 2048 单张纹理为例，下表只算基础层的像素或压缩块数据。
 
+| 格式 | 理论大小 |
+| --- | ---: |
+| RGBA32 | 16 MiB |
+| ETC2 RGBA8 | 4 MiB |
+| ASTC 4×4 | 4 MiB |
+| ASTC 6×6 | 约 1.78 MiB |
+| ASTC 8×8 | 1 MiB |
 
-> - 加载类型(Load Type)： 运行时Unity加载音频的方法。
->    - 加载时解压缩(Decompress on load): 加载后解压缩声音。使用于较小的压缩声音，以避免运行时解压缩的性能开销。(将使用比在它们在内存中压缩的多10倍或更多内存，因此大文件不要使用这个。)
->    - 在内存中压缩(Compressed in memory): 保持声音在内存中（压缩的）在播放时解压缩。这有轻微的性能开销（尤其是OGG / Vorbis格式的压缩文件），因此大文件使用这个。
->    - 从磁盘流(Stream from disc): 直接从磁盘流读取音频数据。这只使用了原始声音占内存大小的很小一部分。使用这个用于很长的音乐。取决于硬件，一般建议1-2线程同时流。
-> - Audio Source 优化
->   - Short Clips – Native
->   - Longer (or looping) clips – compressed in memory
->   - Music – Stream from disc
->   - Files which consistently cause CPU spikes – Decompress on load
-> - Ui动画：帧动画、Animation、脚本动画
+完整的二维 Mipmap 链通常多占约三分之一空间，远处物体可因此减少闪烁和取样带宽。稳定在接近原尺寸显示的屏幕 UI 可验证关闭 Mipmap 的效果。需要缩小显示的 UI、世界空间 UI 与场景纹理按实际用途检查。大型场景可评估纹理流送。有运行时读写需求的纹理或网格保留相应访问能力，其余资源检查是否可以关闭 Read/Write。
 
+### 3. 网格、动画与音频
 
-> 参考：  
-> <https://zhuanlan.zhihu.com/p/157877557>  
-> <https://docs.unity3d.com/Manual/OptimizingGraphicsPerformance.html>   
-> <https://docs.unity3d.com/353/Documentation/Manual/iphone-Optimizing-Scripts.html>  
+Mesh Compression 主要压缩磁盘中的网格数据，加载时有解压和精度成本。Vertex Compression 可减少适用顶点属性的内存和带宽。减少顶点处理量仍要看 LOD、剔除和网格本身。动画压缩和网格压缩都需要检查变形、轮廓和抖动。[Mesh Compression 与 Vertex Compression](https://docs.unity3d.com/2022.3/Documentation/Manual/mesh-compression.html)
 
+长背景音乐可以先比较 Streaming，关注读取、解码和每路流的缓冲。高频短音效可比较 Decompress On Load，换取播放时较低的解码成本。Compressed In Memory 适合需要压缩常驻、又不宜为每段建立流的音频，具体要看同时播放数。用 Audio Profiler 对照音频内存、DSP CPU 和 Streaming CPU。原始 WAV 或 Ogg 的选择与导入后的运行时加载方式需要分别核对。[Audio Clip 导入设置](https://docs.unity3d.com/2022.3/Documentation/Manual/class-AudioClip.html)
 
+<a id="asset-loading"></a>
+<a id="_13"></a>
+<a id="打包和资源加载"></a>
 
+## 陆、 AssetBundle、加载与释放
 
-## 具体性能优化
-<https://docs.unity3d.com/cn/2021.1/Manual/BestPracticeUnderstandingPerformanceInUnity.html>
+### 1. 资源从什么时候加载，何时释放
 
-*Unity版本：Unity2021.2.16f1c1*
-### 默认新建对象操作的`Unity API`
-![](image/unity性能优化总结/2022-04-20-15-30-59.png)
-使用`public static Touch GetTouch(int index)`
+Addressables 的加载和实例化句柄由调用方负责，按对应 API 配对释放。引用计数归零后，资源实际释放还受 Bundle 依赖和其他引用影响。切换场景或关闭界面时，先检查是否有对象池、静态缓存、订阅或其他活对象还在持有资源。用快照确认内存是否回落。`Resources.UnloadUnusedAssets` 可能产生长帧，有明确回收需求时安排在加载界面，再检查耗时和回落幅度。[Addressables 内存管理](https://docs.unity3d.com/Packages/com.unity.addressables@1.21/manual/MemoryManagement.html)
 
-![](image/unity性能优化总结/2022-04-20-15-53-22.png)
+按共同加载和释放的生命周期划分 Bundle 与图集，检查共享依赖、重复资源和反复卸载再加载的情况。旧项目把升级建筑拆成可复用部件，也把数量多的同类配置按列或数组组织，在 Lua 中通过 metatable 保留按字段访问的方式。配置用二进制、文本还是 Unity 资产，分别比较包体、解析时间、临时内存和常驻内存。
 
-**这些属性在get的时候 Unity API会返回一个新的对象，每次调用都会返回新的对象，造成GC** 
+### 2. 把加载过程拆开测量
 
-### enum枚举作为Dictionary的键时，产生装箱
-<https://docs.unity3d.com/cn/2021.1/Manual/BestPracticeUnderstandingPerformanceInUnity4-1.html>
+LZ4 支持按块解压，适合需要快速读取局部内容的 Bundle。LZMA 通常能得到更小的下载体积，从 LZMA 压缩的 Bundle 读取资产前需要整包解压或转入缓存。用实际资源对照下载大小、缓存后的加载时间和解压峰值。原笔记里的压缩比例随资源而变。[AssetBundle 压缩格式](https://docs.unity3d.com/6000.0/Documentation/Manual/AssetBundles-Cache.html)
 
-### 闭包和匿名方法
+对首次开界面、释放技能、进入地图分别记录读取、资源反序列化、实例化、激活和首次渲染时点。异步加载后仍要检查主线程上的实例化、激活和图形资源上传。分帧实例化或少量预热可以缓解峰值，预热规模按启动时间和内存预算决定。
 
+<a id="_3"></a>
+<a id="优化程序代码的内存占用"></a>
 
-### 集合和数组重用
-使用 C# 的集合类或数组时，尽可能考虑重用或汇集已分配的集合或数组。集合类开放了一个 Clear 方法，该方法会消除集合内的值，但不会释放分配给集合的内存。
+### 3. 代码兼容性和裁剪
 
-### 方便可变参数（params）
-**可变参数的数组会有GC开销**
-测试代码 
-`GCTest.cs`
+现代 Unity 的 API 兼容性级别选择 .NET Standard 2.1 或 .NET Framework，按依赖的 API 和插件兼容性决定。Managed Stripping Level 单独控制代码裁剪。提高裁剪级别后，在目标 Player 验证反射、序列化、热更新桥接和动态调用，必要时用 `[Preserve]` 或 `link.xml` 保留入口。[.NET API 兼容性](https://docs.unity3d.com/6000.0/Documentation/Manual/dotnet-profile-support.html) · [托管代码裁剪](https://docs.unity3d.com/6000.0/Documentation/Manual/managed-code-stripping.html)
+
+<a id="mobile"></a>
+
+## 柒、 移动端 FPS、画质和发热
+
+### 1. 按刷新率设置帧率
+
+Android 和 iOS 用 `Application.targetFrameRate` 选择目标帧率，`QualitySettings.vSyncCount` 在这些平台被忽略。目标值与设备当前刷新率的关系会影响实际帧率，例如 60 Hz 屏幕上指定 45 FPS 可能落到 30 FPS。桌面平台的同步设置不同，启用 VSync 时，优先按 `vSyncCount` 控制同步。低交互界面可用较低帧率，进入战斗或恢复操作后检查切换的稳定性和输入延迟。[targetFrameRate](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Application-targetFrameRate.html)
+
+### 2. 测持续性能与资源预算
+
+GPU 受像素处理限制时，先对照 URP Render Scale、阴影与后处理档位，再决定是否动态调节。原项目曾试过把渲染分辨率降到约 85%。复测要观察细线、UI 文字和画面稳定性。固定场景跑到足以看到长期温控影响，比较刚进入与温度趋稳后的帧时间，观察频率和功耗变化。条件允许时在不同刷新率和不同 GPU 的目标机型上复验。
+
+<a id="_12"></a>
+<a id="资源规范"></a>
+
+旧项目的资源预算可以作为首次排查的参考。最终档位应由目标机型的压力场景确定。
+
+| 原项目记录 | 调整预算时量什么 |
+| --- | --- |
+| 角色高模约 6000 面、低模约 3000 面，主贴图 1024，低模贴图减半 | 屏幕尺寸、同屏角色数、LOD 切换和纹理清晰度 |
+| 常用角色一个 SkinnedMeshRenderer，骨骼目标不超过 30 根，单网格材质预算为两个 | Animator、蒙皮、子网格 Pass 和剔除成本 |
+| 同屏面数约 10 万至 30 万，粒子数目标少于 200 个 | GPU 顶点时间、粒子模拟、透明层和覆盖面积 |
+| UI 背景曾使用 1024 规格，近距离反射贴图按较低分辨率配置 | 屏幕覆盖、动态缩放、反射更新频率和显存 |
+
+<a id="gc-experiments"></a>
+<a id="_15"></a>
+<a id="具体性能优化"></a>
+
+## 捌、 Unity API 与 C# 的 GC 实测
+
+以下三张截图来自原文的 **Unity 2021.2.16f1c1** 测试。图中的字节数对应当时的调用与样本。复测请在目标 Player、实际脚本后端和编译设置下观察分配。
+
+<a id="unity-api"></a>
+<a id="默认新建对象操作的unity-api"></a>
+
+### 1. 每帧读取数组的代价
+
+![原版 Input.touches getter 为当前触点创建 Touch 数组](image/unity性能优化总结/2022-04-20-15-30-59.png)
+
+![原版 Profiler 显示 Mesh 数组属性和 Input.touches 的 GC Alloc](image/unity性能优化总结/2022-04-20-15-53-22.png)
+
+原截图中，`Mesh.get_vertices` 和 `Mesh.get_normals` 的采样行各显示 **320 B**，`Input.get_touches` 显示 **32 B**。这些数组属性在读取时会创建数组。旧输入系统可按 `Input.touchCount` 遍历并调用 `Input.GetTouch(i)`。需要多次读取网格数据时，可以用 `Mesh.GetVertices(List<Vector3>)`、`GetNormals(List<Vector3>)` 等重载，把数据写到复用的列表。若网格不变，也可在初始化时读取一次。
+
+截图中的 `MeshFilter.get_mesh` 显示 **0 B GC Alloc**，读取 `mesh` 仍可能实例化原生网格。只读共享资源时先确认是否应访问 `sharedMesh`。同样，`Vector3.zero` 返回值类型，普通读取不会导致托管分配。把值传到 `object` 等边界时再检查装箱。[MeshFilter.mesh](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/MeshFilter-mesh.html)
+
+<a id="params"></a>
+<a id="方便可变参数params"></a>
+
+### 2. 三种 params 调用的对照
+
+原实验在同一帧用 Profiler 样本包住以下三种调用。把脚本挂到场景中的对象，再在 CPU Usage 模块查看这三个样本的 `GC.Alloc`。
 
 ```csharp
-    const string str1 = "anyvalue=1";
-    const string str2 = "anyvalue=2";
-    const string str3 = "anyvalue=3";
-    // Update is called once per frame
+using UnityEngine;
+using UnityEngine.Profiling;
+
+public class GCTest : MonoBehaviour
+{
     void Update()
     {
-        UnityEngine.Profiling.Profiler.BeginSample(str1);
+        Profiler.BeginSample("anyvalue=1");
         anyValue();
-        UnityEngine.Profiling.Profiler.EndSample();
-        UnityEngine.Profiling.Profiler.BeginSample(str2);
-        anyValue(1,1,2,3,4,5);
-        UnityEngine.Profiling.Profiler.EndSample();
+        Profiler.EndSample();
 
-        UnityEngine.Profiling.Profiler.BeginSample(str3);
+        Profiler.BeginSample("anyvalue=2");
+        anyValue(1, 1, 2, 3, 4, 5);
+        Profiler.EndSample();
+
+        Profiler.BeginSample("anyvalue=3");
         anyValue1(1, 1, 2, 3, 4, 5);
-        UnityEngine.Profiling.Profiler.EndSample();
+        Profiler.EndSample();
     }
-    void anyValue(params int[] arr){}
-    void anyValue1(int a,int b,int c,int d,int e,int f){}    
+
+    void anyValue(params int[] arr) { }
+    void anyValue1(int a, int b, int c, int d, int e, int f) { }
+}
 ```
 
-![](image/unity性能优化总结/2022-04-26-16-58-28.png)
+![原版 Profiler 中，传入六个可变参数的样本显示 56 B，空参数和固定参数样本没有分配](image/unity性能优化总结/2022-04-26-16-58-28.png)
 
+| 调用 | 原截图 GC Alloc | 此次结果对应的机制 |
+| --- | ---: | --- |
+| `anyValue()` | 0 B | 截图显示调用了 `Array.Empty` |
+| `anyValue(1, 1, 2, 3, 4, 5)` | 56 B | 调用点创建了非空 `int[]` |
+| `anyValue1(1, 1, 2, 3, 4, 5)` | 0 B | 固定参数直接传入 |
 
+对接受 `params int[]` 的方法传入已有数组，可以避免调用点再构造一个数组。日志接口若使用 `params object[]`，还要留意值类型参数的装箱。关闭输出时，可在调用前做日志级别判断，或用符合构建配置的 `[Conditional]` 包装方法，让关闭的调用省去参数求值。[Debug.LogFormat](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Debug.LogFormat.html)
 
+<a id="enumdictionary"></a>
+<a id="enum枚举作为dictionary的键时产生装箱"></a>
+<a id="_16"></a>
+<a id="闭包和匿名方法"></a>
+<a id="_17"></a>
+<a id="集合和数组重用"></a>
+
+### 3. 怎样复测装箱、闭包与集合
+
+| 要验证的问题 | 对照方式 |
+| --- | --- |
+| struct 经接口调用是否装箱 | 对照把结构体赋给接口变量后调用，以及带 `where T : struct, IFoo` 约束的泛型调用，将转换放进采样范围 |
+| enum 用作字典键是否装箱 | 预先填好字典，比较默认比较器与专用比较器的热查找，记录 Unity 版本和脚本后端 |
+| foreach 是否产生分配 | 对照数组、具体 List、通过 `IEnumerable<T>` 访问同一 List 的路径，检查接口枚举是否装箱 |
+| 匿名函数何时产生分配 | 对照每次创建捕获局部变量的委托、无捕获委托和复用已创建的委托，把创建和调用分别采样 |
+| 集合复用能节省什么 | 对照每帧新建列表、预留容量后 Clear 再填充，并观察容量增长时的分配 |
+
+测试前初始化容器、样本和必要的数据。给每组操作单独打标记，先预热，再重复采样。让结果被实际读取，避免空操作被优化掉。记录每组的 `GC.Alloc` 和 CPU 耗时。把这个方法用于原来准备验证的接口、枚举和闭包问题，可以分清首次初始化与每帧分配。
+
+## 玖、 真机验收与 Profiler 检查清单
+
+1. 用目标设备复现最卡的玩法、界面或加载操作，记录目标帧时间与画质设置。
+2. 先在 Timeline 确认耗时归属。需要时再抓 Frame Debugger、GPU 帧或内存快照。
+3. 固定回放，单项修改。保存帧时间、长帧、内存峰值和画面对照。
+4. 在最低目标机型上跑一段持续场景，并复查输入、遮挡、文字清晰度和资源释放。
+
+合批与 HUD 可以沿用世界地图实战的固定镜头和对照思路。GC 可以从原来的数组属性和 `params` 实验开始，把同一套采样方法移到项目的热点代码里。[世界地图实战复测](世界地图合批优化实战分享.md#batching-summary) · [原始 GC 实验](#gc-experiments)
