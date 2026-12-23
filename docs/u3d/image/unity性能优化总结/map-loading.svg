@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="533" viewBox="0 0 640 533" role="img" aria-labelledby="title desc">
+<title id="title">进地图，从点击计时到能操作</title>
+<desc id="desc">依赖加载后，实例初始化与图形数据上传可能重叠。首帧显示与首次可操作之间也可能有等待。</desc>
+<defs><marker id="arr" markerWidth="8" markerHeight="8" orient="auto" refX="6" refY="4"><path d="M0 1L6 4L0 7Z" fill="#647f96"/></marker></defs>
+<rect width="640" height="533" fill="#f7fafd" rx="15"/>
+<g font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<text x="26" y="43" text-anchor="start" fill="#122f4c" font-size="28" font-weight="700">进地图，从点击计时到能操作</text>
+<path d="M26 65H614" fill="none" stroke="#dce6ef" stroke-width="2.5"/>
+<rect x="134" y="85" width="372" height="53" rx="10" fill="#e6effd"/>
+<text x="320.0" y="119.9" text-anchor="middle" fill="#1556a7" font-size="24" font-weight="630">点击进地图，查依赖和缓存</text>
+<path d="M320 138V164" fill="none" stroke="#647f96" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="134" y="167" width="372" height="53" rx="10" fill="#e6effd"/>
+<text x="320.0" y="201.9" text-anchor="middle" fill="#1556a7" font-size="24" font-weight="630">读取、解压、反序列化</text>
+<path d="M320 220V238H166V261" fill="none" stroke="#647f96" stroke-width="2.5" marker-end="url(#arr)"/>
+<path d="M320 238H474V261" fill="none" stroke="#647f96" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="25" y="264" width="282" height="61" rx="10" fill="#e6effd"/>
+<text x="166.0" y="302.55" text-anchor="middle" fill="#1556a7" font-size="23" font-weight="630">实例化、激活、初始化</text>
+<rect x="333" y="264" width="282" height="61" rx="10" fill="#d9f3e9"/>
+<text x="474.0" y="302.9" text-anchor="middle" fill="#006b5a" font-size="24" font-weight="630">上传纹理和网格</text>
+<path d="M166 325V348H320V374" fill="none" stroke="#647f96" stroke-width="2.5" marker-end="url(#arr)"/>
+<path d="M474 325V348H320" fill="none" stroke="#647f96" stroke-width="2.5"/>
+<rect x="134" y="377" width="372" height="53" rx="10" fill="#e6effd"/>
+<text x="320.0" y="411.9" text-anchor="middle" fill="#1556a7" font-size="24" font-weight="630">首帧显示</text>
+<path d="M320 430V452" fill="none" stroke="#647f96" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="134" y="455" width="372" height="53" rx="10" fill="#feebd2"/>
+<text x="320.0" y="489.9" text-anchor="middle" fill="#934708" font-size="24" font-weight="630">解除输入限制，角色能响应</text>
+</g></svg>

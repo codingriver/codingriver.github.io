@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="502" viewBox="0 0 640 502" role="img" aria-labelledby="title desc">
+<title id="title">背包关掉了，谁还在用这页图集？</title>
+<desc id="desc">对象池和另一个界面的资源依赖，都可能让同一张图集继续驻留。</desc>
+<defs><marker id="arr" markerWidth="8" markerHeight="8" orient="auto" refX="6" refY="4"><path d="M0 1L6 4L0 7Z" fill="#647f96"/></marker></defs>
+<rect width="640" height="502" fill="#f7fafd" rx="15"/>
+<g font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<text x="26" y="43" text-anchor="start" fill="#122f4c" font-size="28" font-weight="700">背包关掉了，谁还在用这页图集？</text>
+<path d="M26 65H614" fill="none" stroke="#dce6ef" stroke-width="2.5"/>
+<rect x="25" y="90" width="282" height="56" rx="10" fill="#e6effd"/>
+<text x="166.0" y="126.4" text-anchor="middle" fill="#1556a7" font-size="24" font-weight="630">格子池仍保留实例</text>
+<rect x="333" y="90" width="282" height="56" rx="10" fill="#d9f3e9"/>
+<text x="474.0" y="126.4" text-anchor="middle" fill="#006b5a" font-size="24" font-weight="630">另一个界面仍在用</text>
+<path d="M166 146V177" fill="none" stroke="#647f96" stroke-width="2.5" marker-end="url(#arr)"/>
+<path d="M474 146V177" fill="none" stroke="#647f96" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="25" y="180" width="282" height="56" rx="10" fill="#e6effd"/>
+<text x="166.0" y="216.4" text-anchor="middle" fill="#1556a7" font-size="24" font-weight="630">格子上的 Image</text>
+<rect x="333" y="180" width="282" height="56" rx="10" fill="#d9f3e9"/>
+<text x="474.0" y="216.4" text-anchor="middle" fill="#006b5a" font-size="24" font-weight="630">预制体及资源依赖</text>
+<path d="M166 236V268" fill="none" stroke="#647f96" stroke-width="2.5" marker-end="url(#arr)"/>
+<path d="M474 236V268" fill="none" stroke="#647f96" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="25" y="271" width="282" height="56" rx="10" fill="#e6effd"/>
+<text x="166.0" y="307.4" text-anchor="middle" fill="#1556a7" font-size="24" font-weight="630">道具图标 Sprite</text>
+<rect x="333" y="271" width="282" height="56" rx="10" fill="#d9f3e9"/>
+<text x="474.0" y="307.4" text-anchor="middle" fill="#006b5a" font-size="24" font-weight="630">快捷栏图标 Sprite</text>
+<path d="M166 327V353H320V380" fill="none" stroke="#647f96" stroke-width="2.5" marker-end="url(#arr)"/>
+<path d="M474 327V353H320" fill="none" stroke="#647f96" stroke-width="2.5"/>
+<rect x="95" y="383" width="450" height="56" rx="10" fill="#feebd2"/>
+<text x="320.0" y="419.4" text-anchor="middle" fill="#934708" font-size="24" font-weight="630">同一页 Sprite Atlas 纹理</text>
+<text x="320" y="478" text-anchor="middle" fill="#344f68" font-size="22" font-weight="550">释放一处引用，另一处仍可能需要它。</text>
+</g></svg>

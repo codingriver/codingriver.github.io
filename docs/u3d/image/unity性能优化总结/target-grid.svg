@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="622" viewBox="0 0 640 622" role="img" aria-labelledby="title desc">
+<title id="title">查找半径 6 米，格子边长也设为 6 米</title>
+<desc id="desc">蓝色九格共包含 36 个站位。排除自身后检查 35 个候选，圆内及圆上的 12 个命中。</desc>
+<defs><marker id="arr" markerWidth="8" markerHeight="8" orient="auto" refX="6" refY="4"><path d="M0 1L6 4L0 7Z" fill="#647f96"/></marker></defs>
+<rect width="640" height="622" fill="#f7fafd" rx="15"/>
+<g font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<text x="26" y="43" text-anchor="start" fill="#122f4c" font-size="28" font-weight="700">查找半径 6 米，格子边长也设为 6 米</text>
+<path d="M26 65H614" fill="none" stroke="#dce6ef" stroke-width="2.5"/>
+<rect x="92" y="154" width="312" height="312" fill="#dbeafe"/><rect x="196" y="258" width="104" height="104" fill="#bbd8fc"/>
+<path d="M92 100V539 M38 154H476" fill="none" stroke="#bfcede" stroke-width="2.5"/>
+<path d="M196 100V539 M38 258H476" fill="none" stroke="#bfcede" stroke-width="2.5"/>
+<path d="M300 100V539 M38 362H476" fill="none" stroke="#bfcede" stroke-width="2.5"/>
+<path d="M404 100V539 M38 466H476" fill="none" stroke="#bfcede" stroke-width="2.5"/>
+<circle cx="258" cy="320" r="104" fill="#cbefe4" fill-opacity=".75" stroke="#007967" stroke-width="3"/>
+<circle cx="50" cy="112" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="50" cy="164" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="50" cy="216" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="50" cy="268" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="50" cy="320" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="50" cy="372" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="50" cy="424" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="50" cy="476" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="50" cy="528" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="102" cy="112" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="102" cy="164" r="6" fill="#1556a7" stroke="#fff" stroke-width="1.5"/>
+<circle cx="102" cy="216" r="6" fill="#1556a7" stroke="#fff" stroke-width="1.5"/>
+<circle cx="102" cy="268" r="6" fill="#1556a7" stroke="#fff" stroke-width="1.5"/>
+<circle cx="102" cy="320" r="6" fill="#1556a7" stroke="#fff" stroke-width="1.5"/>
+<circle cx="102" cy="372" r="6" fill="#1556a7" stroke="#fff" stroke-width="1.5"/>
+<circle cx="102" cy="424" r="6" fill="#1556a7" stroke="#fff" stroke-width="1.5"/>
+<circle cx="102" cy="476" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="102" cy="528" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="154" cy="112" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="154" cy="164" r="6" fill="#1556a7" stroke="#fff" stroke-width="1.5"/>
+<circle cx="154" cy="216" r="6" fill="#1556a7" stroke="#fff" stroke-width="1.5"/>
+<circle cx="154" cy="268" r="6" fill="#1556a7" stroke="#fff" stroke-width="1.5"/>
+<circle cx="154" cy="320" r="9" fill="#006b5a" stroke="#fff" stroke-width="1.5"/>
+<circle cx="154" cy="372" r="6" fill="#1556a7" stroke="#fff" stroke-width="1.5"/>
+<circle cx="154" cy="424" r="6" fill="#1556a7" stroke="#fff" stroke-width="1.5"/>
+<circle cx="154" cy="476" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="154" cy="528" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="206" cy="112" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="206" cy="164" r="6" fill="#1556a7" stroke="#fff" stroke-width="1.5"/>
+<circle cx="206" cy="216" r="6" fill="#1556a7" stroke="#fff" stroke-width="1.5"/>
+<circle cx="206" cy="268" r="9" fill="#006b5a" stroke="#fff" stroke-width="1.5"/>
+<circle cx="206" cy="320" r="9" fill="#006b5a" stroke="#fff" stroke-width="1.5"/>
+<circle cx="206" cy="372" r="9" fill="#006b5a" stroke="#fff" stroke-width="1.5"/>
+<circle cx="206" cy="424" r="6" fill="#1556a7" stroke="#fff" stroke-width="1.5"/>
+<circle cx="206" cy="476" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="206" cy="528" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="258" cy="112" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="258" cy="164" r="6" fill="#1556a7" stroke="#fff" stroke-width="1.5"/>
+<circle cx="258" cy="216" r="9" fill="#006b5a" stroke="#fff" stroke-width="1.5"/>
+<circle cx="258" cy="268" r="9" fill="#006b5a" stroke="#fff" stroke-width="1.5"/>
+<circle cx="258" cy="320" r="11" fill="#934708" stroke="#fff" stroke-width="1.5"/>
+<circle cx="258" cy="372" r="9" fill="#006b5a" stroke="#fff" stroke-width="1.5"/>
+<circle cx="258" cy="424" r="9" fill="#006b5a" stroke="#fff" stroke-width="1.5"/>
+<circle cx="258" cy="476" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="258" cy="528" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="310" cy="112" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="310" cy="164" r="6" fill="#1556a7" stroke="#fff" stroke-width="1.5"/>
+<circle cx="310" cy="216" r="6" fill="#1556a7" stroke="#fff" stroke-width="1.5"/>
+<circle cx="310" cy="268" r="9" fill="#006b5a" stroke="#fff" stroke-width="1.5"/>
+<circle cx="310" cy="320" r="9" fill="#006b5a" stroke="#fff" stroke-width="1.5"/>
+<circle cx="310" cy="372" r="9" fill="#006b5a" stroke="#fff" stroke-width="1.5"/>
+<circle cx="310" cy="424" r="6" fill="#1556a7" stroke="#fff" stroke-width="1.5"/>
+<circle cx="310" cy="476" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="310" cy="528" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="362" cy="112" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="362" cy="164" r="6" fill="#1556a7" stroke="#fff" stroke-width="1.5"/>
+<circle cx="362" cy="216" r="6" fill="#1556a7" stroke="#fff" stroke-width="1.5"/>
+<circle cx="362" cy="268" r="6" fill="#1556a7" stroke="#fff" stroke-width="1.5"/>
+<circle cx="362" cy="320" r="9" fill="#006b5a" stroke="#fff" stroke-width="1.5"/>
+<circle cx="362" cy="372" r="6" fill="#1556a7" stroke="#fff" stroke-width="1.5"/>
+<circle cx="362" cy="424" r="6" fill="#1556a7" stroke="#fff" stroke-width="1.5"/>
+<circle cx="362" cy="476" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="362" cy="528" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="414" cy="112" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="414" cy="164" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="414" cy="216" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="414" cy="268" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="414" cy="320" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="414" cy="372" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="414" cy="424" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="414" cy="476" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="414" cy="528" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="466" cy="112" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="466" cy="164" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="466" cy="216" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="466" cy="268" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="466" cy="320" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="466" cy="372" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="466" cy="424" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="466" cy="476" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="466" cy="528" r="5" fill="#a5b8c9" stroke="#fff" stroke-width="1.5"/>
+<circle cx="513" cy="216" r="8" fill="#934708"/>
+<text x="539" y="224" text-anchor="start" fill="#344f68" font-size="24" font-weight="550">自己</text>
+<circle cx="513" cy="281" r="8" fill="#006b5a"/>
+<text x="539" y="289" text-anchor="start" fill="#344f68" font-size="24" font-weight="550">命中</text>
+<circle cx="513" cy="346" r="8" fill="#1556a7"/>
+<text x="539" y="354" text-anchor="start" fill="#344f68" font-size="24" font-weight="550">候选</text>
+<circle cx="513" cy="411" r="8" fill="#a5b8c9"/>
+<text x="539" y="419" text-anchor="start" fill="#344f68" font-size="24" font-weight="550">略过</text>
+<text x="320" y="589" text-anchor="middle" fill="#122f4c" font-size="23" font-weight="550">这个位置排除自身后，检查 35 个，命中 12 个。</text>
+</g></svg>

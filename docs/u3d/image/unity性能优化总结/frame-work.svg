@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480" role="img" aria-labelledby="title desc">
+<title id="title">一次施法，哪些工作能同时做？</title>
+<desc id="desc">主线程发起计算，与工作线程并行。主线程取得结果，再准备绘制。</desc>
+<defs><marker id="arr" markerWidth="8" markerHeight="8" orient="auto" refX="6" refY="4"><path d="M0 1L6 4L0 7Z" fill="#647f96"/></marker></defs>
+<rect width="640" height="480" fill="#f7fafd" rx="15"/>
+<g font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<text x="26" y="43" text-anchor="start" fill="#122f4c" font-size="28" font-weight="700">一次施法，哪些工作能同时做？</text>
+<path d="M26 65H614" fill="none" stroke="#dce6ef" stroke-width="2.5"/>
+<rect x="162" y="88" width="316" height="53" rx="10" fill="#e6effd"/>
+<text x="320.0" y="122.9" text-anchor="middle" fill="#1556a7" font-size="24" font-weight="630">主线程处理输入和技能</text>
+<path d="M320 141V164H165V188" fill="none" stroke="#647f96" stroke-width="2.5" marker-end="url(#arr)"/>
+<path d="M320 164H475V188" fill="none" stroke="#647f96" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="24" y="190" width="282" height="65" rx="10" fill="#e6effd"/>
+<text x="165.0" y="230.9" text-anchor="middle" fill="#1556a7" font-size="24" font-weight="630">主线程更新独立逻辑</text>
+<rect x="334" y="190" width="282" height="65" rx="10" fill="#d9f3e9"/>
+<text x="475.0" y="230.9" text-anchor="middle" fill="#006b5a" font-size="24" font-weight="630">工作线程查找目标</text>
+<path d="M165 255V278H320V299" fill="none" stroke="#647f96" stroke-width="2.5" marker-end="url(#arr)"/>
+<path d="M475 255V278H320" fill="none" stroke="#647f96" stroke-width="2.5"/>
+<rect x="121" y="302" width="398" height="53" rx="10" fill="#e6effd"/>
+<text x="320.0" y="336.9" text-anchor="middle" fill="#1556a7" font-size="24" font-weight="630">拿到结果，准备场景和绘制数据</text>
+<path d="M320 355V367H152V378" fill="none" stroke="#647f96" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="24" y="381" width="256" height="56" rx="10" fill="#e6effd"/>
+<text x="152.0" y="417.4" text-anchor="middle" fill="#1556a7" font-size="24" font-weight="630">渲染线程处理命令</text>
+<rect x="359" y="381" width="257" height="56" rx="10" fill="#d9f3e9"/>
+<text x="487.5" y="417.4" text-anchor="middle" fill="#006b5a" font-size="24" font-weight="630">GPU 绘制、呈现</text>
+<path d="M280 409H356" fill="none" stroke="#647f96" stroke-width="2.5" marker-end="url(#arr)"/>
+</g></svg>
