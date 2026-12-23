@@ -31,6 +31,15 @@ tableOfContents:
 
 ## 壹、 Unity 2022.3 移动端性能优化速查
 
+**程序优化我一般先问这几个问题。**
+
+- 这件事一定要做吗？背包有一万条数据，眼前能看到的只有十来条，格子可以滚动复用。
+- 一定要每帧做吗？数据变了再更新，远处单位降低检查频率，定时任务错开执行。
+- 一定要在这一帧做完吗？第一次使用会卡的资源提前预热，剩下能等的工作[分帧处理](#frame-slicing)。大量独立计算再试 [Job 和 Burst](#job-system)。
+- 哪些工作做过一遍就能复用？反复生成的物体用[对象池](#object-pool)，临时集合用[集合池](#collection-pool)，反复加载的资源按需[缓存](#resource-cache)。聊天列表里已经算过的行高，内容和排版没变时可以直接用。
+
+改完回到同一台手机上，看最慢一帧缩短了多少，操作有没有变迟，内存多留了多少。
+
 [按现象查找](#problem-index) · [帧时间预算](#profiling-workflow) · [CPU](#cpu-settings) · [GPU](#gpu-settings) · [Draw Call 清单](#drawcall) · [内存和 GC](#memory-settings) · [资源导入](#resource-settings) · [打包与裁剪](#build-settings) · [UI 和功耗](#mobile-settings)
 
 <a id="problem-index"></a>
@@ -40,7 +49,11 @@ tableOfContents:
 | 遇到的问题 | 先从这里查 |
 | --- | --- |
 | 战斗掉帧，分不清谁在等谁 | [Profiler 时间线](#profiler-tools) · [绘制提交](#drawcall) · [像素覆盖](#gpu-pixels) |
+| 刷怪、进地图或清场时突然卡一帧 | [长帧排查](#frame-spikes) · [分帧创建和回收](#frame-slicing) · [异步实例化](#async-instantiate) |
+| 子弹、特效已经放进池里，齐射时还卡 | [对象池预热和激活](#object-pool) · [特效开销](#effect-assets) |
 | 滑列表卡，关界面后内存不降 | [Canvas 重建](#ugui-optimization) · [内存快照](#memory) · [句柄释放](#handle-release) |
+| 头像重复下载，缓存越用越大 | [请求合并和缓存淘汰](#resource-cache) · [列表复用](#scroll-reuse) |
+| 截图或存档时卡一下 | [GPU 回读](#gpu-readback) · [存档写盘](#save-game) |
 | 同屏单位多，隔一会儿卡一下 | [索敌分格](#target-grid) · [Job 等待](#job-system) · [寻路](#navigation) · [网络派发](#network-cost) |
 | Draw 很多，或合批后帧率没变 | [Draw Call 清单](#drawcall) · [GPU 六组对照](#gpu-diagnosis) · [URP 设置](#urp-cost) |
 | GC.Alloc 很多，换写法有没有用 | [原项目的 GC 实验](#gc-experiments) · [C# 旧经验对照](#csharp-tips) |
@@ -58,6 +71,7 @@ tableOfContents:
 ### 1. CPU，先看哪条线程忙
 
 - [**脚本**](#cpu-hotspots)　降低远处单位的查询频率，把同一帧的工作错开。筛选后仍有大量独立计算，再测 [Job System 和 Burst](#job-system)。
+- [**批量创建**](#frame-slicing)　优先创建当前要用的对象，其他按数量或时间分帧。把创建、激活和回收的开销分开看。
 - [**物理模拟**](#physics)　用 Layer Collision Matrix 排除无关碰撞，射线指定 LayerMask。先数一帧补做了几次物理模拟，再决定要不要改 Fixed Timestep。
 - [**渲染线程**](#drawcall)　按清单检查材质、绘制顺序和额外 Pass。用 Frame Debugger 确认合批结果，再看渲染线程省了多少毫秒。
 - [**动画**](#animation-runtime)　先分开测 Animator 求值、骨骼写入和蒙皮。近处保留必要的 IK，远处先简化表现，离屏后检查根运动和事件。
@@ -203,6 +217,8 @@ CPU 和 GPU 通常流水并行。主线程 10 ms、渲染线程 6 ms、GPU 12 ms
 
 [真机采样](https://docs.unity3d.com/2022.3/Documentation/Manual/profiler-profiling-applications.html) · [CPU Profiler](https://docs.unity3d.com/2022.3/Documentation/Manual/ProfilerCPU.html) · [早期项目的 Android USB 连接记录](UnityProfiler使用Android真机连接测试.md)
 
+<a id="frame-spikes"></a>
+
 ### 2. 看 Timeline 时，先找到第一帧异常
 
 假设每隔一会儿部队都会停顿一下。打开 CPU Usage，框出放技能前后几帧。在 Timeline 里对齐 Main Thread、Render Thread 和 Job Worker，找**哪一行先比正常帧多做了工作**。如果上一帧一次创建了 200 个对象，下一帧多跑了几次物理模拟，两帧都要看。
@@ -215,7 +231,18 @@ CPU 和 GPU 通常流水并行。主线程 10 ms、渲染线程 6 ms、GPU 12 ms
 - `GC.Alloc`　打开分配调用栈，定位申请内存的代码。回收的时点另查。
 - `Canvas.BuildBatch`　对照刚才改了哪些文字、图片和布局，检查重建波及的 Canvas。
 
-换到 Hierarchy，选对线程和帧范围。**Total** 包含子调用，**Self** 扣掉子调用，**Calls** 是调用次数。比如索敌总计 8 ms，自身只占 0.3 ms，先展开子项。若一次距离检查很快，却被调用了几十万次，就要回头看候选集合怎么来的。父项的 Total 已经包含子项，别再加一次。
+换到 Hierarchy，选中异常帧和对应的线程。**Total** 包含子调用，**Self** 扣掉子调用，**Calls** 是调用次数。比如索敌总计 8 ms，自身只占 0.3 ms，先展开子项。若一次距离检查很快，却被调用了几十万次，就要回头看候选集合怎么来的。父项的 Total 已经包含子项，别再加一次。比较一段时间内的多帧数据，可以用下一节的 Profile Analyzer。
+
+**平时很流畅，突然冒出一帧 100 ms 的巨型帧，先查什么？** 拿相邻正常帧作对照，看看异常帧多做了哪一步。
+
+| 卡顿时机 | 先做一次对照 |
+| --- | --- |
+| 刷出一波怪 | 看是一次 Instantiate 很慢，还是调用次数突然增加。前者拆初始化，后者试[分批创建](#frame-slicing) |
+| 每隔一秒卡一次 | 看定时器、自动保存和网络派发有没有挤在一起。把能延后的任务错开再录一次 |
+| 第一次放技能 | 先载入预制体，再分别测激活和首次绘制，检查[特效和 Shader 预热](#effect-assets) |
+| 退出战斗 | 分开查 OnDisable、销毁和资源卸载。保留空闲对象池做一次对照，同时记录常驻内存 |
+
+如果多出来的是等待时间，先沿 Timeline 找出在等谁。主线程等 GPU 的时候，拆开一段无关的脚本通常帮不上忙。
 
 ### 3. 用 ProfilerMarker 把自己的代码分开看
 
@@ -369,7 +396,7 @@ public static class GridTest
 
 **实际用到地图里，还得处理三个问题。**
 
-- **负坐标和边界。** 上面的坐标都是非负整数。地图坐标可能小于零，格子编号用 `Mathf.FloorToInt(x / cellSize)`。比如 −0.1 米在原点左边，直接转 int 会被截断到 0。半径改成 10 米、格子仍是 6 米时，每个方向要向外查 2 格，即 `Mathf.CeilToInt(10f / 6f)`。按模型边缘判定时还要计入目标半径。
+- **负坐标和边界。** 上面的坐标都是非负整数。地图坐标可能小于零，格子编号用 `Mathf.FloorToInt(x / (float)cellSize)`。比如 −1 米在原点左边，应该落在第 −1 格。若两个数都是整数，先算 `-1 / 6` 就已经截断成 0 了。半径改成 10 米、格子仍是 6 米时，每个方向要向外查 2 格，即 `Mathf.CeilToInt(10f / 6f)`。按模型边缘判定时还要计入目标半径。
 - **移动和移除。** 单位跨格时更新索引，死亡、回池时移除。先更新位置再做本轮查询，避免有的角色用上一帧的位置。如果只找最近的敌人，记录最小距离平方和 ID 就够了。等距离时按固定规则选，避免遍历顺序改变战斗结果。
 - **人群聚集。** 平原和城门口各测一遍。格子太大，格内候选多。太小，要访问的格子多。分布很不均匀时可对照四叉树，同时测移动时的维护成本。若筛选的结果本身就有几十万对，先确认玩法是否真的需要返回每一对。
 
@@ -380,7 +407,9 @@ public static class GridTest
 - **不需要每帧做的事。** 角色血量变化时才刷新数字。只有正在掉血的角色需要播血条缓动。播完就从更新列表移除，回池时取消事件订阅。
 - **大量空转的脚本。** 删掉空回调。几千个脚本每帧进来第一行就 return，可以只登记当前活跃的对象。遍历中要添加、移除对象，先收集变化再统一处理，别跳过下一个对象。
 - **必须持续更新的事。** 输入、跟随和战斗结算各自有时序要求。集中管理时保留原来 Update、FixedUpdate、LateUpdate 的先后关系，别把相机跟随挪到角色移动之前。
-- **事件也会集中。** 一条地图消息让几百个格子同时刷新，先合并同一格在本帧的多次修改。结算、伤害和获得道具等独立事件不能只留最后一条。
+- **定时器也会集中。** 进地图时同时启动几百个每秒执行一次的计时器，每隔一秒就可能卡一下。允许相差几十毫秒的巡逻检查，可以把首次执行的时间错开。
+
+**同一帧掉了三次血，血条要刷三次吗？** 三次伤害照常结算。如果血条只显示最终数值，第一次变化时把这个角色记到待刷新列表里，打个脏标记。后两次只改数据。等本帧结算完，统一刷新标记过的血条，再清掉标记。三条伤害飘字如果都要显示，就得分别保留。
 
 ### 4. CPU Cache、AoS 和 SoA，查距离要读哪些数据
 
@@ -390,22 +419,64 @@ public static class GridTest
 
 角色是 class 时，`List<Unit>` 连续存的是引用，目标对象可能分散在堆上。可以把本轮要查的位置集中写入一段连续内存，查完用 ID 回写。注意把收集位置和回写也放进采样范围。只查三五个目标时，拷贝一次的代价可能更大。
 
-### 5. Transform 层级和对象池
+<a id="5-transform-层级和对象池"></a>
+
+### 5. Transform 层级和组件缓存
 
 一个单位下面挂着模型、武器、头顶 UI 和特效。移动父节点会影响子节点的世界变换。脚本又逐个读取子节点的世界坐标，接着调整父节点，就可能重复计算。先在逻辑层算好这一帧的结果，集中更新确实变化的节点。世界坐标和旋转都变了，可以用 `SetPositionAndRotation`。
 
-- 缓存生命周期明确的组件和 Shader 属性 ID。多相机或切场景时要更新缓存。Unity 2022.3 的 `Camera.main` 已使用带标签对象的缓存，不必按每次都遍历整个场景来估算。[Camera.main](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Camera-main.html)
-- 对象池适合频繁创建和销毁的同类对象。归还时重置状态、停止动画和回调，按正常峰值确定容量，离开玩法时释放多余实例。
+血条每帧跟随角色时，可以在绑定角色时就记下头顶挂点和相机。换模型、切相机或血条改绑另一个角色时，记得更新引用。Unity 2022.3 的 [Camera.main](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Camera-main.html) 已使用带标签对象的缓存，不必按每次都遍历整个场景来估算。
 
-比如一波同时发射 100 支箭，第一次卡在 Instantiate，第二次虽然都从池里取，还是卡。把采样分成三段。
+<a id="object-pool"></a>
 
-| 对象池 | 单独看什么 |
+### 6. 用了对象池，为什么齐射 100 支箭还会卡
+
+项目里常给子弹、技能特效和伤害飘字做缓存池，用完放回去，下次取出来再用。这种复用实例的做法叫**对象池**。比如一波同时发射 100 支箭，第一次卡在 Instantiate，第二次虽然都从池里取，还是卡。把采样分成三段。
+
+| 阶段 | 单独看什么 |
 | --- | --- |
-| 创建并预热 | 依赖加载、实例化、Awake 和第一次激活。只创建未激活的对象，部分初始化还没执行 |
-| OnEnable | 借出前，先设好位置、阵营、目标，再激活。看 OnEnable、首次 Start、粒子和碰撞体注册 |
-| 归还 | 取消延时回调、事件和未完成请求，清掉拖尾、命中记录及旧目标，避免上一次的回调改到下一支箭 |
+| 开战前的预热 | 分开测加载、实例化和首次激活。未激活的箭可能还没执行 Awake |
+| 齐射时的激活 | 设好位置、阵营和目标再激活。查 OnEnable、粒子播放和碰撞体注册 |
+| 命中后的回收 | 取消延时回调和事件订阅，清掉拖尾、命中记录及旧目标 |
 
-池的容量看**同一时刻还在使用的数量**。一分钟发了 6,000 支箭，平均每秒 100 支，每支存在 0.5 秒，均匀发射时平均约 50 支同时在场。若每秒齐射 100 支，峰值就不一样。按实际峰值预热，超过保留上限的实例用完销毁，离开战斗时检查依赖能否释放。
+脚本首次 Update 前还可能执行一次 Start。若第二波也慢，先看每次激活都要执行的 OnEnable。还有一种容易漏掉的情况，上一支箭的异步请求回来时，同一个对象已经第二次借出。可以给每次借出编个号，回调里发现编号变了就丢弃过期结果。
+
+**要提前准备多少支？** 一分钟发了 6,000 支箭，平均每秒 100 支，每支存在 0.5 秒，均匀发射时平均约 50 支同时在场。若每秒齐射 100 支，就至少要应付 100 支同时在场。按**常见的并发峰值**留一点余量，开战前分批预热。偶尔一次需要更多，可以临时补，归还时只保留常用的数量。
+
+用 Unity 自带的 `UnityEngine.Pool.ObjectPool<T>`，有两个参数容易弄混。
+
+- `defaultCapacity` 只给内部集合预留位置。填 100，第一波齐射前仍可能一支箭都没创建。预热时如果每取一支就马上归还，循环 100 次也可能一直拿到同一支。可以先留住借出的实例，取够后再分批归还。
+- `maxSize` 限制池里保留的**空闲对象数**。设为 100，借出 200 支时，池空了还会继续创建。全部归还后只留 100 支，多出的会调用配置的 `actionOnDestroy`。普通 Instantiate 创建的 GameObject 要在这里安排销毁。要限制同时在场的箭数，还得在发射时控制。
+
+飘字回池时重置颜色、缩放和动画，怪物回池时清除旧目标和寻路状态。离开战斗再检查[池中实例和加载句柄](#handle-release)能否一起释放。
+
+[Unity 2022.3 对象池示例](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Pool.ObjectPool_1.html) · [ObjectPool 源码](https://github.com/Unity-Technologies/UnityCsReference/blob/2022.3/Runtime/Export/ObjectPool/ObjectPools.cs)
+
+<a id="frame-slicing"></a>
+
+### 7. 同一帧要创建 300 个物体，怎样分帧处理
+
+假设主线程平时一帧用 8 ms。进地图时还要创建 300 个装饰物，每个用 0.1 ms，就额外多出 30 ms。目标是 60 FPS，一帧总共才约 16.67 ms。能不能先让玩家动起来？
+
+先准备出生点、地面和必要的碰撞体。剩下允许晚一点出现的装饰物排个队，镜头内的先做，远处的后做。假设这 300 个物体最终都要创建，比较下面三种做法。
+
+| 创建方式 | 每个 0.1 ms | 每个 0.5 ms |
+| --- | ---: | ---: |
+| 一帧建完 | 30 ms | 150 ms |
+| 每帧 30 个 | 每帧 3 ms | 每帧 15 ms |
+| 每帧约 2 ms | 约 20 个 | 约 4 个 |
+
+上表只算创建耗时，数字是假设值。**同样是每帧 30 个，换一批复杂的预制体，照样可能掉帧。** 物体开销差不多时按个数分就很简单。开销相差大时，可以按耗时来分。2 ms 只是举例，能留多少时间要看目标手机上这一帧的其他工作。
+
+1. 每帧开始处理这批任务时，用 `Stopwatch` 或 [Time.realtimeSinceStartupAsDouble](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Time-realtimeSinceStartupAsDouble.html) 记下时间。每做完一个就检查本轮耗时，达到预算就停，下一帧接着做。`Time.deltaTime` 量不出这段循环在当前帧跑了多久。
+2. 角色、装饰和 UI 都要分帧时，把它们占用的主线程时间合起来看。三个队列各用 2 ms，加起来就是 6 ms。玩家已经离开地图，没必要再建的对象就从队列中移除。
+3. 实例化、绑定数据和激活也要错开。分了 10 帧创建，最后一帧统一 `SetActive(true)`，几百个 OnEnable 又挤到了一起。还要看后续的 Start、布局和首次绘制。
+
+**一个物体就要 20 ms 怎么办？** 预算只能在两次同步调用之间检查。先看这个预制体能否把装饰、武器特效等拆出来延后初始化，再对照[异步实例化](#async-instantiate)。涉及命中和移动的逻辑、碰撞体按玩法要求及时就绪。
+
+**清场也一样。** 战斗结束先停止伤害判定、取消订阅，让退场对象不再参与更新。若卡在大批特效的清理和销毁，把允许延后的部分分批回收。若卡在关闭整个父节点触发的 OnDisable，单独延后 Destroy 帮不上忙。切场景还要检查旧对象多留几帧会不会抬高[内存峰值](#memory-peak)。
+
+分帧主要是把最长的那一帧缩短。总工作量可能没变，还多了排队的开销。我会一起记下最慢一帧、首次能操作的时间和全部创建完成的时间。
 
 <a id="job-system"></a>
 <a id="2_1"></a>
@@ -415,7 +486,7 @@ public static class GridTest
 
 ### 1. 协程、Task 和 Job 各自解决什么问题
 
-背包一次创建 300 个格子，改成协程每帧创建 30 个，最慢一帧可能短了。再把每个格子创建完需要的时间加起来看，主线程还是得创建 300 个。若首屏只显示 12 个，先做 12 个加少量缓冲往往更合适。
+上面的地图装饰物最终都要创建。换成背包里的 300 个格子，用协程每帧创建 30 个，主线程还是得建完 300 个。若首屏只显示 12 个，做 12 个加少量缓冲，滚动时[循环复用](#scroll-reuse)就够了。
 
 | 场景 | 可以先试什么 |
 | --- | --- |
@@ -425,6 +496,8 @@ public static class GridTest
 | 大量单位执行相同的计算 | 对照 Job System 和 Burst，测调度、等待、执行和回写的总成本 |
 
 普通后台线程不要直接去改 GameObject、Transform 或 UI。先在主线程取好数据，在后台处理纯数据，回到主线程确认对象和场景仍然有效后再应用。切场景时取消不再需要的任务，已经开始的计算要主动检查取消信号。Unity 专门提供的并行接口按各自的访问规则使用。
+
+比如后台同时算完了 30 块地形的数据，主线程在同一帧生成 30 份网格，仍然可能卡。把结果排队，优先应用玩家附近的地块，其余按[每帧预算](#frame-slicing)处理。
 
 [Job System](https://docs.unity3d.com/2022.3/Documentation/Manual/JobSystem.html) · [Burst](https://docs.unity3d.com/Packages/com.unity.burst@1.8/manual/index.html)
 
@@ -496,6 +569,8 @@ public struct DistanceJob : IJobParallelFor
 只取最近命中可以用单命中射线。需要多结果时复用 `RaycastNonAlloc` 缓冲区，返回数量等于容量时有可能没装下全部命中，结果也不保证按距离排序。需要大量独立射线再评估 RaycastCommand。[固定步长](https://docs.unity3d.com/2022.3/Documentation/Manual/TimeFrameManagement.html) · [RaycastNonAlloc](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Physics.RaycastNonAlloc.html)
 
 **为什么移动了墙，紧接着发射线还打到旧位置？** 3D 物理关闭自动同步时，Transform 刚改完，物理世界可能还没同步。必须在下一次模拟前查到新位置，就先改完这一批，再调用一次 `Physics.SyncTransforms()` 后统一查询。把修改、同步、查询穿插在每个对象的循环里，反而会放大同步开销。
+
+**进地图时启用一大片碰撞体也会卡。** 出生点附近的地面和墙先准备好，远处尚不可达的区域可以分批启用。用最快的移动速度和传送点复测，确保玩家到达前碰撞已经生效。
 
 [3D 物理设置](https://docs.unity3d.com/2022.3/Documentation/Manual/class-PhysicsManager.html) · [连续碰撞检测](https://docs.unity3d.com/2022.3/Documentation/Manual/ContinuousCollisionDetection.html) · [Transform 同步](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Physics-autoSyncTransforms.html) · [最大时间步长](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Time-maximumDeltaTime.html)
 
@@ -632,6 +707,12 @@ public struct DistanceJob : IJobParallelFor
 **为什么 GPU 工具测出来的外部带宽和这个数字对不上？** 很多手机的 CPU 和 GPU 共用物理内存。采用分块渲染（Tile-Based Rendering）的 GPU 可以把屏幕分成小块，在片上处理颜色和深度。需要原有内容时可能要从外部读入（Load），后面还要用结果时可能要写回（Store）。开启 MSAA 后，把多样本颜色合成单采样结果叫 Resolve。缓存、压缩、片上复用和额外的目标切换都会影响最终流量。
 
 拿半透明水面举例。为了看到水下的地面，水面 Shader 要读场景颜色。先检查 URP 有没有做 Copy Color。若只有远处一小片水用它，却要复制整屏，就可以拿去掉折射、同时取消这次复制的版本做对照。别忘了检查依赖同一份场景颜色的热浪和玻璃。
+
+<a id="gpu-readback"></a>
+
+**点分享截一张图，为什么整帧停了一下？** [ReadPixels](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Texture2D.ReadPixels.html) 把像素从 GPU 读回 CPU，通常要等 GPU 做完前面的工作。只在界面上预览时，可以直接显示 RenderTexture。确实要把图片存下来，先检查 `SystemInfo.supportsAsyncGPUReadback`，允许晚几帧拿到结果时试 [AsyncGPUReadback](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Rendering.AsyncGPUReadback.html)。
+
+连续截图要限制未完成的请求数，读完再归还对应的临时 RT。把回读、编码 PNG 和写文件分开计时，避免把后两步的卡顿也算到 GPU 上。
 
 <a id="gpu-diagnosis"></a>
 
@@ -804,13 +885,27 @@ CPU 蒙皮要在 CPU 上计算变形后的顶点，GPU 蒙皮则把相应计算�
 - `Resources.UnloadUnusedAssets`　扫描并卸载未使用的资源，开销可能很大。不要只靠方法栈上的局部变量保活资源，扫描不会遍历脚本执行栈。
 - `Dispose` 或插件释放接口　按所有权释放 NativeArray 等原生分配或插件资源，确认异步任务已经结束。
 
-**Used 降了，Reserved 为什么没降？** 例如相同的分配器已向系统申请一片空间，归还池中对象后，部分空间可供下次复用。再申请大块连续内存时，零散的空闲块未必满足要求，仍可能继续扩容。要查碎片，先按分配器和申请大小找重复扩容的时间点。仅凭 Used 和 Reserved 差得多还不能下结论。
+**归还对象以后，内存会降吗？** 箭放回对象池，实例还在，引用的材质和纹理也可能继续驻留。清掉池里多余的箭、销毁实例并释放对应的加载句柄后，再查还有谁在用这些资源。
+
+**Used 降了，Reserved 为什么没降？** 一块内存用完交还给分配器，分配器可能先保留给下次使用。再申请大块连续内存时，零散的空闲块未必满足要求，仍可能继续扩容。要查碎片，先按分配器和申请大小找重复扩容的时间点。仅凭 Used 和 Reserved 差得多还不能下结论。
 
 系统报告的 iOS 内存占用、Android PSS、Unity 追踪到的托管堆、原生内存和图形内存，统计口径有重叠，也有遗漏。进程持续涨，Unity 内部对象数却稳定，可以继续查视频解码器、原生插件和驱动分配。别把几个面板的总数直接相加。
 
 收到 `Application.lowMemory` 时，优先清理可重建的头像缓存、退场特效池和闲置预览纹理。提前定好容量上限并测试清理后的再次打开。系统不保证会在终止进程前留够时间做一次全量清理。
 
 [Memory Profiler](https://docs.unity3d.com/Packages/com.unity.memoryprofiler@1.1/manual/index.html) · [Destroy](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Object.Destroy.html) · [卸载未使用资源](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Resources.UnloadUnusedAssets.html) · [低内存通知](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Application-lowMemory.html)
+
+<a id="resource-cache"></a>
+
+### 5. 排行榜滑了几页，怎样用 LRU 清理头像缓存
+
+排行榜里只复用了 14 个格子，来回滚了几百行，为什么头像纹理有几百张？[对象池](#object-pool)复用的是格子。给格子换一张图，上一个玩家的头像可能还留在资源缓存里。
+
+1. **同一张图只请求一次。** 排行榜和聊天框同时要同一个头像，用资源地址和版本查缓存。已经在下载就共用这次请求，完成后分别检查两个界面是否还需要它。
+2. **暂时不用的先留一会儿。** 格子滚出视口就交还它占用的那份引用，聊天框还在显示的头像继续保留。刚滚过去又滚回来，可以直接命中缓存。
+3. **超过预算再淘汰。** 给头像缓存定一个内存上限，优先释放无人使用且最久没访问的条目，这就是 LRU 的一种用法。不同头像尺寸差别大时，按字节数比按张数更合适。若活跃头像就已超预算，先考虑请求缩略图。
+
+从字典移除记录后，还要由缓存管理者释放自己持有的[加载句柄](#handle-release)，或销毁自己创建且无人使用的纹理。复测时来回滚同一段列表，再滚到新的一页，看重复请求次数和驻留内存是否符合预期。
 
 <a id="gc-experiments"></a>
 <a id="_15"></a>
@@ -957,6 +1052,22 @@ static int GetCount(Dictionary<int, int> counts, int itemId)
 
 对照 CPU 时间时让结果参与校验，例如累计命中数量和 ID。旧实验里的空方法用于观察调用点如何传参，直接拿它比较 IL2CPP 优化后的执行时间，编译器可能已经省掉了没被使用的计算。
 
+<a id="collection-pool"></a>
+
+### 6. 临时列表和数组什么时候用 ListPool 和 ArrayPool
+
+每帧索敌都往同一个结果列表里写，保留一个 List，下次用之前清空就够了。多个技能临时收集目标，可以从 [ListPool](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Pool.ListPool_1.html) 借出 `List<int>`，结算用完再归还。下帧还要用的目标列表，别在本帧结束前就还掉。Unity 的对象池和集合池不保证线程安全。
+
+收包时可以用 `System.Buffers` 里的数组池。调用 `ArrayPool<byte>.Shared.Rent(1024)` 拿到的数组可能大于 1,024 字节，还可能留着上次的内容。收到 600 字节就只解析这 600 字节。若数据交给后台解码，等最后一个使用者读完，再归还给原来的池。
+
+<a id="save-game"></a>
+
+### 7. 调音量或存档时卡一下，怎样减少磁盘 I/O
+
+音量滑杆拖动时实时调整音量，松手或确认设置时再保存一次。每次值变化都调用 [PlayerPrefs.Save](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/PlayerPrefs.Save.html)，可能在拖动期间反复写盘。
+
+大存档把收集数据、序列化和写文件分开测。先在主线程复制一份一致的存档数据，再把支持后台执行的序列化和写盘交给后台。连续触发两次保存时，按顺序写入，避免旧数据最后写完覆盖新进度。
+
 <a id="ugui-optimization"></a>
 <a id="ui"></a>
 <a id="ui优化"></a>
@@ -973,6 +1084,8 @@ static int GetCount(Dictionary<int, int> counts, int itemId)
 ### 1. 先查 Canvas 重建范围
 
 一个倒计时每秒才变一次，先检查是不是每帧都在拼接和设置文本。缓存上次显示的秒数，相同时直接返回。再看它变化时，同一个 Canvas 中有多少内容跟着重建。
+
+比如一键领取十件道具，十次入账都要处理。可以把变化的格子标脏，等这一批处理完再统一刷新数量和红点。若排序发生变化，重新计算一次当前可见的条目。
 
 观察 `Canvas.BuildBatch` 和布局相关样本，按共同更新的频率划分 Canvas。高频刷新区可以拆出，过多 Canvas 也会隔开可合批的元素。地图实战中，把 23 支部队各自的 HUD Canvas 改成按名称层和图标层组织，截图记录的批次从 **46 降到 13**。这个对照测的是 Batches。[地图 HUD 案例](世界地图合批优化实战分享.md#map-hud)
 
@@ -1014,13 +1127,15 @@ static int GetCount(Dictionary<int, int> counts, int itemId)
 
 用九宫格的 Image 时，可以先试关闭 Fill Center，前提是中间确实不用画。上面两张图只记录覆盖区域的变化。遇到同类界面，可以固定分辨率和动画时点，对照边缘效果、透明覆盖面积和真机 GPU 时间。
 
+<a id="scroll-reuse"></a>
+
 ### 4. ScrollRect 里的一万条数据，要建一万个格子吗
 
 假设视口高度 720，固定行高 80，行间距已经算进去了。整行能显示 9 条，滚到两行中间时会露出第 10 条。上下各留 2 条缓冲，先用 14 个格子测试就够了。
 
 1. Content 高度按 10,000 × 80 设置。以顶部为原点，把滚动距离除以行高向下取整，再限制到有效范围。首行索引没变，通常不用重新绑定数据。
 2. 只滚过一行，就把离开缓冲区的格子移到另一头。按固定行高直接算位置，避免每帧重排所有子节点。快速拖到另一页时直接重绑可见范围。
-3. 头像异步返回时核对格子的绑定版本和玩家 ID。若原来的玩家已经滚出视口，归还这次请求持有的资源，别覆盖新头像。
+3. 头像先加载可见行，再加载缓冲行。限制同时下载的数量，快速滑动时移除已过期的排队请求。异步返回时核对格子的绑定版本和玩家 ID，过期就交还这次占用的[头像引用](#resource-cache)，别覆盖新头像。
 4. 聊天内容高度不同，可以缓存行高和累计高度，用二分查找定位首行。补字或图片加载改变高度后，更新受影响的范围，保持用户正在看的消息位置。
 
 **隐藏界面也要看剩下什么。** 只调 CanvasGroup.alpha 不会停掉脚本，交互和射线拦截要单独处理。临时隐藏可对照禁用 Canvas 组件，检查子 Canvas 和输入。长时间不用的界面再考虑停用根节点或销毁并释放资源，复测下次打开时的激活和布局成本。
@@ -1302,7 +1417,7 @@ High 档确实少下载了一百多 KiB。把物体拉远以后，GPU 仍然要�
 如果有 100 个短音效，别因为 Streaming 看起来省内存就全部改成流式。Unity 2022.3 手册给出的参考值是每个 Streaming Clip 即使没加载音频数据，也有约 200 KB 的开销。
 
 - **第一次点按钮声音慢半拍。** 检查 Preload Audio Data。关闭预载时可提前调用 `LoadAudioData()`，等 `loadState` 变为 Loaded。Load In Background 控制加载是否放到后台，不能保证按下按钮的瞬间已经准备好。
-- **几十个角色同时跑动。** 脚步和撞击声可以试听 ADPCM，控制同类音效的并发数和优先级。单点空间音效可试单声道，左右声道承担方向或音乐声场时保留立体声。
+- **几十个角色同时跑动。** 脚步和撞击声可以试听 ADPCM。复用 AudioSource 时重设位置、音量和音调。给同类音效设并发上限，优先播放玩家附近的几路脚步声。单点空间音效可试单声道，左右声道承担方向或音乐声场时保留立体声。
 - **切场景两首 BGM 交叉淡入淡出。** 用两路同时播放的时段测。Audio Profiler 看 Audio Voices、DSP CPU、Streaming CPU、Sample Sound Memory 和 Streaming Decode Memory。音频系统会复用已分配的池，停止播放后进程占用未必立即下降。
 
 [AudioClip 导入设置](https://docs.unity3d.com/2022.3/Documentation/Manual/class-AudioClip.html) · [Audio Profiler](https://docs.unity3d.com/2022.3/Documentation/Manual/ProfilerAudio.html)
@@ -1466,8 +1581,10 @@ Shader 变体也属于包体。假设某个 Pass 有 4 组互相独立的二选�
 | --- | --- |
 | 清缓存后慢，再进很快 | 分开测网络、校验、解压、缓存写入。LZMA 读取前要整包解压，LZ4 可按块读取 |
 | 文件早就在本地，加载回调仍然很晚 | 看依赖数量、读盘、反序列化和主线程处理，检查是否反复卸了又加载 |
-| 回调很快，显示那一帧卡住 | 分开测 Instantiate、OnEnable、布局、首次渲染。先只创建首屏条目，再分帧补齐 |
+| 回调很快，显示那一帧卡住 | 分开测 Instantiate、OnEnable、布局和首次渲染。背包只建可见项和缓冲，滚动时[复用格子](#scroll-reuse)。最终都要显示的场景物体再[分帧创建](#frame-slicing) |
 | 退出后立即再进又要加载 | 看引用计数是否刚好归零，检查过渡期间能否短暂复用共享资源 |
+
+边跑地图边加载下一片区域时，在真机 Profiler 里看 `Application.Integrate Assets in Background`。如果资源在主线程整合时造成长帧，可以对照调低 [Application.backgroundLoadingPriority](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Application-backgroundLoadingPriority.html)，同时记录下一片区域晚了多久才就绪。这项设置只在构建后的 Player 生效，自己写的同步创建循环仍要单独安排。
 
 <a id="handle-release"></a>
 
@@ -1511,6 +1628,21 @@ Shader 变体也属于包体。假设某个 Pass 有 4 组互相独立的二选�
 
 [异步句柄的生命周期](https://docs.unity3d.com/Packages/com.unity.addressables@1.21/manual/AddressableAssetsAsyncOperationHandle.html) · [AssetBundle.Unload](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/AssetBundle.Unload.html)
 
+<a id="async-instantiate"></a>
+
+### 7. 用了 InstantiateAsync，为什么还会卡在创建那一帧
+
+假设地图上要摆 300 棵相同的树，树的预制体已经加载好了。下面两个接口名字很像，实际做的事情有区别。
+
+- [Addressables.InstantiateAsync](https://docs.unity3d.com/Packages/com.unity.addressables@1.21/api/UnityEngine.AddressableAssets.Addressables.InstantiateAsync.html) 在 Addressables 1.21 中异步加载预制体和依赖，实例化这一步同步执行。资源已就绪时，循环调用 300 次，创建工作就可能集中在这一帧。
+- [Object.InstantiateAsync](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Object.InstantiateAsync.html) 从 Unity 2022.3.20f1 开始提供。拿到预制体后，可以用 `Object.InstantiateAsync(prefab, 300)` 批量创建。大部分工作可以异步执行，最后的整合和需要执行的 Awake 仍在主线程。
+
+测第二种做法时，可以用 [AsyncInstantiateOperation.SetIntegrationTimeMS](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/AsyncInstantiateOperation.SetIntegrationTimeMS.html) 调整每帧用于异步实例化整合的目标时间。这个静态设置只管整合阶段。若完成回调里又给 300 棵树一次性挂上脚本、初始化特效，这部分还得自己[分帧](#frame-slicing)。
+
+若预制体来自 `Addressables.LoadAssetAsync`，自己用 Object 接口创建的克隆不会分别增加 Addressables 的引用计数。等创建操作结束、这些树和池里的备用实例都不再使用，再释放[原来的加载句柄](#handle-release)。
+
+[Unity 2022.3.20f1 版本说明（Markdown 下载）](https://storage.googleapis.com/live-platform-resources-prd/templates/assets/2022_3_20f1_c77b98f121/2022_3_20f1_c77b98f121.md)
+
 <a id="network-cost"></a>
 
 ## 拾陆、 网络消息、配置表与 GC Alloc
@@ -1535,6 +1667,8 @@ Shader 变体也属于包体。假设某个 Pass 有 4 组互相独立的二选�
 - **派发。** 同一个单位在同一帧收到了几条绝对坐标，若只显示最终位置，可以在表现层合并刷新。增量位移、伤害、创建和销毁要按协议顺序处理，不能随意丢弃中间值。
 - **显示。** 逻辑层及时更新，先创建视口内需要的模型，装饰和远景分帧补。同步记录队列长度和最早一条消息已等待多久，避免帧时间好看了，画面却越落越后。
 - **跨语言。** Lua 和 C# 之间传一批位置或 ID，减少逐对象调用。还要测打包数组、字符串转换和回写的开销。[xLua 性能测试](xlua性能测试.md)
+
+比如断线重连后，先按协议恢复战斗状态。远处部队的模型还在排队创建，下一条消息已经通知这支部队撤走，就把它从待创建列表里移除。这样既少建了一个模型，也避免玩家看到已经撤走的部队又闪现一下。
 
 ### 3. 配置表从 JSON 换成二进制，一定更省吗
 
@@ -1822,11 +1956,15 @@ GPU 受像素处理限制时，先对照 URP Render Scale、阴影与后处理�
 | --- | --- | --- |
 | 主线程、渲染线程工作时间与等待时间（ms） | — | — |
 | GPU 帧时间和最慢的 Pass（ms） | — | — |
-| 呈现间隔 P50 / P95 / P99、超预算次数与总帧数 | — | — |
+| 呈现间隔 P50 / P95 / P99、最长一帧（ms） | — | — |
+| 超预算帧数、最长连续超预算帧数与总帧数 | — | — |
+| 分帧任务最多积压多少项、最久等了多少 ms | — | — |
+| 对象池同时借出峰值、临时新建数、退场后保留数 | — | — |
 | Draw Calls、Batches、SetPass Calls、三角形数 | — | — |
 | 每帧 GC Alloc、最长回收停顿（ms） | — | — |
 | 进程内存峰值、返回大厅稳定值（MiB） | — | — |
-| 冷启动到可交互、首进和重进地图（秒） | — | — |
+| 冷启动、首进和重进地图到可操作的时间（秒） | — | — |
+| 进地图到全部装饰物就绪的时间（秒） | — | — |
 | 持续战斗后的 FPS、温控状态、相同时长耗电量 | — | — |
 | 商店下载、安装、首进追加资源、老包更新（MiB） | — | — |
 | 命中结果、输入延迟、遮挡、画质与音画同步 | — | — |
@@ -1842,6 +1980,8 @@ GPU 受像素处理限制时，先对照 URP Render Scale、阴影与后处理�
 | 进入同一张地图 | 首次和再次加载时间、内存峰值、同一张纹理的尺寸和格式、画面对照 |
 | 开关界面、反复切场景 | 回到相同状态后的对象数、常驻内存和未释放的依赖 |
 | 固定战斗回放 | 帧时间中位数、P95、超预算次数、最慢帧原因、持续运行后的表现 |
+| 连续刷怪和清场 | 第一波和第二波分别测创建、激活和回收。中途退出再进入，检查延迟回调、池中数量和资源释放 |
+| 传送与断线重连 | 验证碰撞和战斗状态及时恢复，过期的表现任务已移除，队列能消化完 |
 | 进后台再恢复 | 音视频、相机、网络重连、第一次交互延迟，检查低内存清理后能否重新加载 |
 | 角色与动画 | LOD 切换前后、足底打滑、武器挂点、离屏逻辑、蒙皮耗时 |
 | 音频与视频 | 首次发声延迟、并发数、转场双路播放、视频首帧、切后台恢复和退出后的缓冲 |
