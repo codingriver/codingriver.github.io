@@ -120,7 +120,7 @@ next: false
 - [俩问号和值类型加问号分别是什么意思](csharp/俩问号和值类型加问号分别是什么意思.md)
 - [Shader案例](ANote/Shader案例.md)
 - [SRP Batcher 和 GPU Instancing](shader/SRP-Batcher-and-GPU-Instancing.md)
-- [Shader笔记](ANote/Shader笔记.md)
+- [Unity Shader 基础详解——从顶点数据到屏幕像素](shader/Unity-Shader-Basics.md)
 - [Unity 渲染顺序详解——从 Render Queue 到 Sorting Group](shader/Unity渲染顺序.md)
 - [Unity AssetBundle 包体优化实践](u3d/Unity-AssetBundle-size-optimization.md)
 - [MeshRenderer在Inspector设置SorttingLayerName和SorttingOrder](unity-editor/MeshRenderer在Inspector设置SorttingLayerName和SorttingOrder.md)

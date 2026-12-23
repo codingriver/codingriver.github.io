@@ -11,16 +11,16 @@ next: false
 
 [按栏目](all-articles.md) · [按年份](archive-by-year.md) · **按标签**
 
-共 65 个标签。
+共 67 个标签。
 
-- [Unity（109 篇）](#tag-Unity)
+- [Unity（110 篇）](#tag-Unity)
 - [网络（106 篇）](#tag-_e7_bd_91_e7_bb_9c)
 - [CSharp（95 篇）](#tag-CSharp)
 - [UI（46 篇）](#tag-UI)
 - [工具链（42 篇）](#tag-_e5_b7_a5_e5_85_b7_e9_93_be)
-- [图形学（35 篇）](#tag-_e5_9b_be_e5_bd_a2_e5_ad_a6)
+- [图形学（36 篇）](#tag-_e5_9b_be_e5_bd_a2_e5_ad_a6)
 - [UPilot（31 篇）](#tag-UPilot)
-- [Shader（29 篇）](#tag-Shader)
+- [Shader（30 篇）](#tag-Shader)
 - [AI（23 篇）](#tag-AI)
 - [Agent（21 篇）](#tag-Agent)
 - [iOS（21 篇）](#tag-iOS)
@@ -62,6 +62,7 @@ next: false
 - [Profiler（1 篇）](#tag-Profiler)
 - [SubAgent（1 篇）](#tag-SubAgent)
 - [Texture2D（1 篇）](#tag-Texture2D)
+- [URP（1 篇）](#tag-URP)
 - [关卡编辑器（1 篇）](#tag-_e5_85_b3_e5_8d_a1_e7_bc_96_e8_be_91_e5_99_a8)
 - [内存优化（1 篇）](#tag-_e5_86_85_e5_ad_98_e4_bc_98_e5_8c_96)
 - [可靠性（1 篇）](#tag-_e5_8f_af_e9_9d_a0_e6_80_a7)
@@ -69,6 +70,7 @@ next: false
 - [多智能体（1 篇）](#tag-_e5_a4_9a_e6_99_ba_e8_83_bd_e4_bd_93)
 - [工作空间（1 篇）](#tag-_e5_b7_a5_e4_bd_9c_e7_a9_ba_e9_97_b4)
 - [战争迷雾（1 篇）](#tag-_e6_88_98_e4_ba_89_e8_bf_b7_e9_9b_be)
+- [渲染管线（1 篇）](#tag-_e6_b8_b2_e6_9f_93_e7_ae_a1_e7_ba_bf)
 - [知识管理（1 篇）](#tag-_e7_9f_a5_e8_af_86_e7_ae_a1_e7_90_86)
 - [笔记（1 篇）](#tag-_e7_ac_94_e8_ae_b0)
 - [粒子特效（1 篇）](#tag-_e7_b2_92_e5_ad_90_e7_89_b9_e6_95_88)
@@ -81,7 +83,7 @@ next: false
 
 <a id="tag-Unity"></a>
 
-## Unity（109 篇）
+## Unity（110 篇）
 
 - [Unity 战争迷雾的实现原理](u3d/Unity-FogOfWar-rendering.md)
 - [Unity 地图区域渲染的实现原理](u3d/Unity-MapRegions-rendering.md)
@@ -131,6 +133,7 @@ next: false
 - [Unity脚本执行顺序](u3d/Unity脚本执行顺序.md)
 - [unity脚本MonoBehaviour默认方法执行顺序测试](u3d/unity脚本MonoBehaviour默认方法执行顺序测试.md)
 - [SRP Batcher 和 GPU Instancing](shader/SRP-Batcher-and-GPU-Instancing.md)
+- [Unity Shader 基础详解——从顶点数据到屏幕像素](shader/Unity-Shader-Basics.md)
 - [Unity 渲染顺序详解——从 Render Queue 到 Sorting Group](shader/Unity渲染顺序.md)
 - [Unity AssetBundle 包体优化实践](u3d/Unity-AssetBundle-size-optimization.md)
 - [MeshRenderer在Inspector设置SorttingLayerName和SorttingOrder](unity-editor/MeshRenderer在Inspector设置SorttingLayerName和SorttingOrder.md)
@@ -504,10 +507,11 @@ next: false
 
 <a id="tag-_e5_9b_be_e5_bd_a2_e5_ad_a6"></a>
 
-## 图形学（35 篇）
+## 图形学（36 篇）
 
 - [透视校正差值](math/透视校正差值.md)
 - [Gamma和Linear及sRGB说明](shader/Gamma和Linear及sRGB说明.md)
+- [Unity Shader 基础详解——从顶点数据到屏幕像素](shader/Unity-Shader-Basics.md)
 - [Unity 渲染顺序详解——从 Render Queue 到 Sorting Group](shader/Unity渲染顺序.md)
 - [泛光（Bloom）实现](shader/Bloom实现.md)
 - [Unity-性能优化相关知识(转)](u3d/Unity-性能优化相关知识(转).md)
@@ -580,13 +584,14 @@ next: false
 
 <a id="tag-Shader"></a>
 
-## Shader（29 篇）
+## Shader（30 篇）
 
 - [Unity 战争迷雾的实现原理](u3d/Unity-FogOfWar-rendering.md)
 - [Unity 地图区域渲染的实现原理](u3d/Unity-MapRegions-rendering.md)
 - [Unity GPUSkin 的骨骼动画烘焙与播放原理](u3d/Unity-GPUSkin-bone-animation-texture.md)
 - [Gamma和Linear及sRGB说明](shader/Gamma和Linear及sRGB说明.md)
 - [SRP Batcher 和 GPU Instancing](shader/SRP-Batcher-and-GPU-Instancing.md)
+- [Unity Shader 基础详解——从顶点数据到屏幕像素](shader/Unity-Shader-Basics.md)
 - [Unity 渲染顺序详解——从 Render Queue 到 Sorting Group](shader/Unity渲染顺序.md)
 - [Unity AssetBundle 包体优化实践](u3d/Unity-AssetBundle-size-optimization.md)
 - [泛光（Bloom）实现](shader/Bloom实现.md)
@@ -1081,6 +1086,12 @@ next: false
 
 - [Unity 战争迷雾的实现原理](u3d/Unity-FogOfWar-rendering.md)
 
+<a id="tag-URP"></a>
+
+## URP（1 篇）
+
+- [Unity Shader 基础详解——从顶点数据到屏幕像素](shader/Unity-Shader-Basics.md)
+
 <a id="tag-_e5_85_b3_e5_8d_a1_e7_bc_96_e8_be_91_e5_99_a8"></a>
 
 ## 关卡编辑器（1 篇）
@@ -1122,6 +1133,12 @@ next: false
 ## 战争迷雾（1 篇）
 
 - [Unity 战争迷雾的实现原理](u3d/Unity-FogOfWar-rendering.md)
+
+<a id="tag-_e6_b8_b2_e6_9f_93_e7_ae_a1_e7_ba_bf"></a>
+
+## 渲染管线（1 篇）
+
+- [Unity Shader 基础详解——从顶点数据到屏幕像素](shader/Unity-Shader-Basics.md)
 
 <a id="tag-_e7_9f_a5_e8_af_86_e7_ae_a1_e7_90_86"></a>
 

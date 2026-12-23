@@ -75,6 +75,7 @@ comments: false
 
 - **2024-03-01** - [Gamma和Linear及sRGB说明](shader/Gamma和Linear及sRGB说明.md)
 - **2022-03-10** - [SRP Batcher 和 GPU Instancing](shader/SRP-Batcher-and-GPU-Instancing.md)
+- **2022-03-09** - [Unity Shader 基础详解——从顶点数据到屏幕像素](shader/Unity-Shader-Basics.md)
 - **2022-03-09** - [Unity 渲染顺序详解——从 Render Queue 到 Sorting Group](shader/Unity渲染顺序.md)
 - **2022-03-06** - [泛光（Bloom）实现](shader/Bloom实现.md)
 - **2021-12-22** - [ShaderLearn-(一)漫反射](shader/ShaderLearn-(一)漫反射.md)
@@ -319,7 +320,6 @@ comments: false
 - **2022-07-05** - [CSharp笔记](ANote/CSharp笔记.md)
 - **2022-03-30** - [Git笔记](ANote/Git笔记.md)
 - **2022-03-24** - [Shader案例](ANote/Shader案例.md)
-- **2022-03-09** - [Shader笔记](ANote/Shader笔记.md)
 - **2022-03-06** - [PBR笔记](ANote/PBR笔记.md)
 - **2022-03-06** - [ParticleEffectForUGUI使用教程](ANote/ParticleEffectForUGUI使用教程.md)
 - **2022-03-06** - [golang笔记](ANote/golang笔记.md)
