@@ -24,13 +24,25 @@ comments: true
 
 下面以 Unity 2022.3 为例，主要看 URP 14 的 Universal Renderer（Forward）里一台相机的常规颜色绘制。涉及 Built-in 和 UI 的地方单独说明。
 
-> **先分阶段，再排先后。后画的不一定盖住先画的。**
+> **先分阶段，再排先后，最后看遮挡。**
 >
-> - **分阶段**，同一台相机通常先画不透明物体，再画天空盒，最后画透明物体。
-> - **排先后**，同一 Pass 内依次看 Sorting Layer → Order in Layer → RenderQueue → 距离。前三项相同时，不透明物体通常近的先画，透明物体通常远的先画。
-> - **看结果**，谁能挡住谁看深度测试和深度写入，颜色怎么叠加看混合方式。
+> **1. 分阶段**　不透明物体（0～2500）→ 天空盒（如果有）→ 透明物体（2501～5000）。
 >
-> **备注**　同一绘制 Pass 内，Sorting Group 对外按组排序，组内再排各个部件。**即使排序参数完全相同，两个组也不会合并。**
+> **2. 排先后**　同一 Pass 内，前一项相同才比较下一项。
+>
+> Sorting Layer（列表由上到下）→ Order in Layer（由小到大）→ RenderQueue（由小到大）→ 距离。
+>
+> - 不透明物体通常按距离分档，大致由近到远绘制。
+> - 透明物体通常由远到近绘制。
+>
+> **3. 看结果**　ZTest 控制深度测试，ZWrite 控制深度写入，Blend 控制颜色混合。后画的不一定盖住先画的。
+>
+> **备注　存在 Sorting Group 时，仍然先分渲染阶段。**
+>
+> - **透明阶段**，组间依次比较组的 Sorting Layer → 组的 Order → 材质的 RenderQueue → 组根节点的排序距离。组内看各 Renderer 的 Sorting Layer 和 Order，忽略各自的距离。
+> - **不透明阶段**，沿用不透明物体的排序规则，同一组的部件不一定连续绘制。
+>
+> **即使排序参数完全相同，两个 Sorting Group 也不会合并成一组。**
 
 ## 壹、 先看相机和 Canvas<a id="_1"></a>
 
@@ -94,8 +106,8 @@ URP 的 Universal Renderer 在创建绘制 Pass 时，分别传入了 `RenderQue
 | Sorting Layer | 列表中靠上的先画 | 列表中靠上的先画 |
 | Order in Layer | 数值小的先画 | 数值小的先画 |
 | RenderQueue | 队列值小的先画 | 队列值小的先画 |
-| 距离 | 通常按距离分组，近的组先画 | 通常从远到近画 |
-| 渲染状态 | 同一距离组内尽量少切换状态 | 前面各项相同时尽量少切换状态 |
+| 距离 | 通常按距离分档，近的档位先画 | 通常从远到近画 |
+| 渲染状态 | 同一距离档内尽量少切换状态 | 前面各项相同时尽量少切换状态 |
 
 在 Project Settings 的 Tags and Layers 里可以看到 Sorting Layers 列表。看的是列表顺序，不能直接拿 `sortingLayerID` 比大小。GameObject 顶部的 Layer 用于相机剔除等用途，和这里的排序层是两项设置。`Order in Layer` 对应脚本里的 `Renderer.sortingOrder`。
 
@@ -122,7 +134,7 @@ URP 的 Universal Renderer 在创建绘制 Pass 时，分别传入了 `RenderQue
 
 把两个方块换成普通不透明材质，排序层和 Order 相同。A 近，队列为 2010。B 远，队列为 2000。**先画的仍然是远处的 B**，因为先比队列，再比距离。
 
-把 A 的队列也改成 2000，才轮到比较距离。`CommonOpaque` 使用 `QuantizedFrontToBack`，把距离相近的物体分到一组。近的组先画，尽早写入深度，后面被挡住的片元就有机会提前被剔除。A 和 B 如果落在同一组，Unity 还会考虑减少材质等状态的切换，不能保证 A 一定先画。
+把 A 的队列也改成 2000，才轮到比较距离。`CommonOpaque` 使用 `QuantizedFrontToBack`，把距离相近的物体分到同一档。近的档位先画，尽早写入深度，后面被挡住的片元就有机会提前被剔除。A 和 B 如果落在同一档，Unity 还会考虑减少材质等状态的切换，不能保证 A 一定先画。
 
 某些平台上，URP 会省掉不透明物体的距离排序。相机设为 `OpaqueSortMode.NoDistanceSort`，或启用深度预填充（Depth Priming）并复用预先写好的深度时，也可能在颜色绘制中跳过这一步。自定义 Pass 还可以另选排序规则。
 
@@ -148,7 +160,7 @@ URP 的 Universal Renderer 在创建绘制 Pass 时，分别传入了 `RenderQue
 
 现在给 A、B 的根节点**各加一个** `Sorting Group`，两个组的 Sorting Layer 都选 Default，Order 都填 0。组的设置完全一样，还能把两个角色分开吗？
 
-**能。部件挂在哪个 Sorting Group 下面，就跟着哪个组排序。** 两个组的 Sorting Layer 和 Order 相同，接下来就比较两个组的排序距离。
+**能。两个组的参数相同，部件仍然各归各组。** 在这个透明 Pass 里，两组的 Sorting Layer、Order 相同，四个部件的材质队列也相同，这才轮到比较两个根节点的排序距离。
 
 | 比较项 | 两个角色之间怎么排 | 同一个角色的部件怎么排 |
 | --- | --- | --- |
@@ -156,15 +168,26 @@ URP 的 Universal Renderer 在创建绘制 Pass 时，分别传入了 `RenderQue
 | Order in Layer | 看组的 Order | 看部件的 Order |
 | 排序距离 | 用挂着 Sorting Group 的根节点位置计算 | 不再单独比较各部件到相机的距离 |
 
-只移动两个角色的根节点，看看绘制顺序怎么变。
+让 B 站在远处，透明阶段的绘制顺序就变成了 **B1 → B2 → A1 → A2**。B2 的 Order 虽然是 10，却比 Order 为 0 的 A1 先画。因为 B2 的 10 只需要和 B1 的 0 比，轮不到它和 A1 比。
 
-| 根节点的远近 | 绘制顺序 |
-| --- | --- |
-| B 远，A 近 | B1 → B2 → A1 → A2 |
-| A 远，B 近 | A1 → A2 → B1 → B2 |
-| A、B 排序距离相同 | 两个角色仍各自成组，哪一组先画没有保证 |
+如果两个根节点的排序距离也相同，两个角色仍各自成组，别依赖哪一组先画。想让 A 后画，就把 A 根节点上 Sorting Group 的 Order 调大。
 
-第一行里，B2 的 Order 虽然是 10，却比 Order 为 0 的 A1 先画。原因很简单，**B2 的 10 只需要和 B1 的 0 比，轮不到它和 A1 比。** 如果两个角色距离相同时也要让 A 后画，就把 A 根节点上 Sorting Group 的 Order 调大。
+**换成不透明材质，近处的角色就会整组先画吗？**
+
+用 Unity 2022.3.62f1 的自定义 SRP 做了一次对照。四个 Sprite 共用一份材质，两个组的 Order 都是 0，身体和武器的 Order 仍然是 0 和 10。分别用 `CommonTransparent` 和 `CommonOpaque` 排序，再交换两个角色的远近。
+
+为了看清谁先画，实验给四个部件分别上色，先根据重叠处的混合颜色推算顺序，再关闭混合，让测试 Shader 把片元深度设成相同的值，用 `ZTest LEqual` 让后画的颜色覆盖先画的颜色，两两核对。两种方法得到的顺序一致。
+
+| 根节点的远近 | 透明队列 3000 | 不透明队列 2000 |
+| --- | --- | --- |
+| A 近，B 远 | B1 → B2 → A1 → A2 | A1 → B1 → A2 → B2 |
+| B 近，A 远 | A1 → A2 → B1 → B2 | B1 → A1 → B2 → A2 |
+
+看第一行，不透明阶段确实先画了近处的 A1，接下来却画了远处的 B1。**两个 Sorting Group 仍然各自独立，两组的部件却可以交叉绘制。** 表里记录的是这次实验的结果，不能据此推断不透明阶段总会先画身体、再画武器。
+
+为什么会有这个差别？半透明武器叠在身体上，交换绘制顺序就可能改变颜色。普通不透明物体开启深度测试和深度写入后，只要重叠处深度不同，先画谁通常都能得到相同的遮挡结果，Unity 就有更多余地减少重复绘制和状态切换。
+
+在 [SortingCriteria 源码](https://github.com/Unity-Technologies/UnityCsReference/blob/2022.3/Runtime/Export/RenderPipeline/SortingCriteria.cs) 里，`CommonTransparent` 使用 `BackToFront`，注释中提到了 `sorting group order`。`CommonOpaque` 用的是按距离分档的 `QuantizedFrontToBack`。**近的档位先画，不保证近处的角色整组先画。**
 
 **哪些组件能跟着组一起排？**
 
@@ -259,6 +282,8 @@ Blend SrcAlpha OneMinusSrcAlpha
 2. **开启两个 Sorting Group**。两个组都用 Default，Order 都是 0。其他设置不动，这次应该先画 B2，再画 A1。
 3. **交换两个根节点的远近**。看顺序是否变成 A1 → A2 → B1 → B2，两个角色整组交换了位置。
 4. **把两个根节点移到同一深度**。这次只看 A1、A2 是否相邻，B1、B2 是否相邻。要指定 A 后画，再单独把 A 组的 Order 改成 1。
+
+最后再做一次不透明对照。两个组的 Order 都恢复为 0，A 放在 5 米处，B 放在 10 米处。给四个部件换上队列为 2000、`ZWrite On`、`ZTest LEqual`、`Blend Off` 的不透明材质。在 Frame Debugger 里找到不透明颜色绘制事件，看看 A1 后面紧跟着 A2 还是 B1。交换远近再抓一次，记录两次顺序。URP 的相机设置、平台和深度预填充都可能影响排序，实际结果可能和第三章的自定义 SRP 实验不同。
 
 排查时先看两个物体有没有进入同一台相机的同一个绘制阶段。**事件顺序和预期不同，先看有没有分组，再查排序层、Order、队列和距离。事件顺序符合预期，画面却不对，就查深度测试、深度写入和混合。**
 
