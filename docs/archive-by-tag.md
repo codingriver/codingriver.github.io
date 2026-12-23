@@ -14,7 +14,7 @@ next: false
 共 64 个标签。
 
 - [Unity（108 篇）](#tag-Unity)
-- [网络（107 篇）](#tag-_e7_bd_91_e7_bb_9c)
+- [网络（106 篇）](#tag-_e7_bd_91_e7_bb_9c)
 - [CSharp（95 篇）](#tag-CSharp)
 - [UI（46 篇）](#tag-UI)
 - [工具链（42 篇）](#tag-_e5_b7_a5_e5_85_b7_e9_93_be)
@@ -49,6 +49,7 @@ next: false
 - [地图渲染（2 篇）](#tag-_e5_9c_b0_e5_9b_be_e6_b8_b2_e6_9f_93)
 - [弹道系统（2 篇）](#tag-_e5_bc_b9_e9_81_93_e7_b3_bb_e7_bb_9f)
 - [测试（2 篇）](#tag-_e6_b5_8b_e8_af_95)
+- [渲染（2 篇）](#tag-_e6_b8_b2_e6_9f_93)
 - [自动化测试（2 篇）](#tag-_e8_87_aa_e5_8a_a8_e5_8c_96_e6_b5_8b_e8_af_95)
 - [评估（2 篇）](#tag-_e8_af_84_e4_bc_b0)
 - [AssetBundle（1 篇）](#tag-AssetBundle)
@@ -68,7 +69,6 @@ next: false
 - [多智能体（1 篇）](#tag-_e5_a4_9a_e6_99_ba_e8_83_bd_e4_bd_93)
 - [工作空间（1 篇）](#tag-_e5_b7_a5_e4_bd_9c_e7_a9_ba_e9_97_b4)
 - [战争迷雾（1 篇）](#tag-_e6_88_98_e4_ba_89_e8_bf_b7_e9_9b_be)
-- [渲染（1 篇）](#tag-_e6_b8_b2_e6_9f_93)
 - [知识管理（1 篇）](#tag-_e7_9f_a5_e8_af_86_e7_ae_a1_e7_90_86)
 - [笔记（1 篇）](#tag-_e7_ac_94_e8_ae_b0)
 - [粒子特效（1 篇）](#tag-_e7_b2_92_e5_ad_90_e7_89_b9_e6_95_88)
@@ -129,8 +129,8 @@ next: false
 - [unity性能优化总结](u3d/unity性能优化总结.md)
 - [Unity脚本执行顺序](u3d/Unity脚本执行顺序.md)
 - [unity脚本MonoBehaviour默认方法执行顺序测试](u3d/unity脚本MonoBehaviour默认方法执行顺序测试.md)
+- [Unity渲染顺序](shader/Unity渲染顺序.md)
 - [Unity AssetBundle 包体优化实践](u3d/Unity-AssetBundle-size-optimization.md)
-- [Unity渲染顺序](u3d/Unity渲染顺序.md)
 - [MeshRenderer在Inspector设置SorttingLayerName和SorttingOrder](unity-editor/MeshRenderer在Inspector设置SorttingLayerName和SorttingOrder.md)
 - [xlua性能测试](u3d/xlua性能测试.md)
 - [Unity-性能优化相关知识(转)](u3d/Unity-性能优化相关知识(转).md)
@@ -193,7 +193,7 @@ next: false
 
 <a id="tag-_e7_bd_91_e7_bb_9c"></a>
 
-## 网络（107 篇）
+## 网络（106 篇）
 
 - [Nodejs初始化配置](other/nodejs初始化配置.md)
 - [透视校正差值](math/透视校正差值.md)
@@ -203,7 +203,6 @@ next: false
 - [Unity脚本执行顺序](u3d/Unity脚本执行顺序.md)
 - [unity脚本MonoBehaviour默认方法执行顺序测试](u3d/unity脚本MonoBehaviour默认方法执行顺序测试.md)
 - [俩问号和值类型加问号分别是什么意思](csharp/俩问号和值类型加问号分别是什么意思.md)
-- [Unity渲染顺序](u3d/Unity渲染顺序.md)
 - [MeshRenderer在Inspector设置SorttingLayerName和SorttingOrder](unity-editor/MeshRenderer在Inspector设置SorttingLayerName和SorttingOrder.md)
 - [xlua性能测试](u3d/xlua性能测试.md)
 - [三次握手和四次挥手](other/三次握手和四次挥手.md)
@@ -409,7 +408,7 @@ next: false
 
 - [Nodejs初始化配置](other/nodejs初始化配置.md)
 - [Unity脚本执行顺序](u3d/Unity脚本执行顺序.md)
-- [Unity渲染顺序](u3d/Unity渲染顺序.md)
+- [Unity渲染顺序](shader/Unity渲染顺序.md)
 - [MeshRenderer在Inspector设置SorttingLayerName和SorttingOrder](unity-editor/MeshRenderer在Inspector设置SorttingLayerName和SorttingOrder.md)
 - [xlua性能测试](u3d/xlua性能测试.md)
 - [Unity-性能优化相关知识(转)](u3d/Unity-性能优化相关知识(转).md)
@@ -507,7 +506,7 @@ next: false
 
 - [透视校正差值](math/透视校正差值.md)
 - [Gamma和Linear及sRGB说明](shader/Gamma和Linear及sRGB说明.md)
-- [Unity渲染顺序](u3d/Unity渲染顺序.md)
+- [Unity渲染顺序](shader/Unity渲染顺序.md)
 - [泛光（Bloom）实现](shader/Bloom实现.md)
 - [Unity-性能优化相关知识(转)](u3d/Unity-性能优化相关知识(转).md)
 - [ShaderLearn-(一)漫反射](shader/ShaderLearn-(一)漫反射.md)
@@ -585,8 +584,8 @@ next: false
 - [Unity 地图区域渲染的实现原理](u3d/Unity-MapRegions-rendering.md)
 - [Unity GPUSkin 的骨骼动画烘焙与播放原理](u3d/Unity-GPUSkin-bone-animation-texture.md)
 - [Gamma和Linear及sRGB说明](shader/Gamma和Linear及sRGB说明.md)
+- [Unity渲染顺序](shader/Unity渲染顺序.md)
 - [Unity AssetBundle 包体优化实践](u3d/Unity-AssetBundle-size-optimization.md)
-- [Unity渲染顺序](u3d/Unity渲染顺序.md)
 - [泛光（Bloom）实现](shader/Bloom实现.md)
 - [Unity-性能优化相关知识(转)](u3d/Unity-性能优化相关知识(转).md)
 - [ShaderLearn-(一)漫反射](shader/ShaderLearn-(一)漫反射.md)
@@ -993,6 +992,13 @@ next: false
 - [AI 辅助开发的质量工程：验证策略、独立审查与交付证据](ai-programming/15-verification.md)
 - [Agent 能力路由：意图识别、Skill 选择与组合执行](ai-programming/05-skill-routing.md)
 
+<a id="tag-_e6_b8_b2_e6_9f_93"></a>
+
+## 渲染（2 篇）
+
+- [Unity Draw Call 与合批优化原理](u3d/Unity-draw-call-batching.md)
+- [Unity渲染顺序](shader/Unity渲染顺序.md)
+
 <a id="tag-_e8_87_aa_e5_8a_a8_e5_8c_96_e6_b5_8b_e8_af_95"></a>
 
 ## 自动化测试（2 篇）
@@ -1108,12 +1114,6 @@ next: false
 ## 战争迷雾（1 篇）
 
 - [Unity 战争迷雾的实现原理](u3d/Unity-FogOfWar-rendering.md)
-
-<a id="tag-_e6_b8_b2_e6_9f_93"></a>
-
-## 渲染（1 篇）
-
-- [Unity Draw Call 与合批优化原理](u3d/Unity-draw-call-batching.md)
 
 <a id="tag-_e7_9f_a5_e8_af_86_e7_ae_a1_e7_90_86"></a>
 

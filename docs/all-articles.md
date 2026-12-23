@@ -74,6 +74,7 @@ comments: false
 ## Shader 与图形学
 
 - **2024-03-01** - [Gamma和Linear及sRGB说明](shader/Gamma和Linear及sRGB说明.md)
+- **2022-03-09** - [Unity渲染顺序](shader/Unity渲染顺序.md)
 - **2022-03-06** - [泛光（Bloom）实现](shader/Bloom实现.md)
 - **2021-12-22** - [ShaderLearn-(一)漫反射](shader/ShaderLearn-(一)漫反射.md)
 - **2021-12-22** - [ShaderLearn-(三)RampTex](shader/ShaderLearn-(三)RampTex.md)
@@ -160,7 +161,6 @@ comments: false
 - **2022-04-24** - [Unity脚本执行顺序](u3d/Unity脚本执行顺序.md)
 - **2022-04-24** - [unity脚本MonoBehaviour默认方法执行顺序测试](u3d/unity脚本MonoBehaviour默认方法执行顺序测试.md)
 - **2022-03-09** - [Unity AssetBundle 包体优化实践](u3d/Unity-AssetBundle-size-optimization.md)
-- **2022-03-09** - [Unity渲染顺序](u3d/Unity渲染顺序.md)
 - **2022-03-06** - [xlua性能测试](u3d/xlua性能测试.md)
 - **2021-12-24** - [Unity-性能优化相关知识(转)](u3d/Unity-性能优化相关知识(转).md)
 - **2021-12-20** - [UGUI-Text换行问题](u3d/UGUI-Text换行问题.md)
