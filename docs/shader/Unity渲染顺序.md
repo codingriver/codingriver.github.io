@@ -29,6 +29,8 @@ comments: true
 > - **分阶段**，同一台相机通常先画不透明物体，再画天空盒，最后画透明物体。
 > - **排先后**，同一 Pass 内依次看 Sorting Layer → Order in Layer → RenderQueue → 距离。前三项相同时，不透明物体通常近的先画，透明物体通常远的先画。
 > - **看结果**，谁能挡住谁看深度测试和深度写入，颜色怎么叠加看混合方式。
+>
+> **备注**　同一绘制 Pass 内，Sorting Group 对外按组排序，组内再排各个部件。**即使排序参数完全相同，两个组也不会合并。**
 
 ## 壹、 先看相机和 Canvas<a id="_1"></a>
 
@@ -116,8 +118,6 @@ URP 的 Universal Renderer 在创建绘制 Pass 时，分别传入了 `RenderQue
 
 这里排的是整个 Renderer。两块玻璃相交时，左边可能是 A 在前，右边却是 B 在前。无论先画哪一块，都有一边的混合顺序不对。
 
-角色由身体、衣服、武器等多个 Sprite 拼成时，可以给角色根节点加 `Sorting Group`。两个角色之间先按组排序，组内再排各个部件。这样两个角色交错走动时，武器和身体就能作为一组参与外部排序。
-
 ### 3. 不透明物体为什么只是大致从近到远
 
 把两个方块换成普通不透明材质，排序层和 Order 相同。A 近，队列为 2010。B 远，队列为 2000。**先画的仍然是远处的 B**，因为先比队列，再比距离。
@@ -127,6 +127,63 @@ URP 的 Universal Renderer 在创建绘制 Pass 时，分别传入了 `RenderQue
 某些平台上，URP 会省掉不透明物体的距离排序。相机设为 `OpaqueSortMode.NoDistanceSort`，或启用深度预填充（Depth Priming）并复用预先写好的深度时，也可能在颜色绘制中跳过这一步。自定义 Pass 还可以另选排序规则。
 
 [Unity 2D 排序规则](https://docs.unity3d.com/2022.3/Documentation/Manual/2DSorting.html) · [相机透明排序方式](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Camera-transparencySortMode.html) · [SortingCriteria 的比较顺序](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Rendering.SortingCriteria.html) · [两套排序规则的定义](https://github.com/Unity-Technologies/UnityCsReference/blob/2022.3/Runtime/Export/RenderPipeline/SortingCriteria.cs) · [URP 的 DrawObjectsPass](https://github.com/Unity-Technologies/Graphics/blob/2022.3/staging/Packages/com.unity.render-pipelines.universal/Runtime/Passes/DrawObjectsPass.cs) · [不透明排序设置](https://github.com/Unity-Technologies/Graphics/blob/2022.3/staging/Packages/com.unity.render-pipelines.universal/Runtime/UniversalRenderPipeline.cs)
+
+### 4. Sorting Group 如何影响渲染顺序
+
+一个角色由身体和武器两个 Sprite 拼成。为了让武器画在身体前面，身体的 Order 设为 0，武器设为 10。复制一个角色放到远处，两个角色一重叠，远处角色的武器怎么跑到近处角色的身体前面了？
+
+假设用一台正交相机，四个 Sprite 都在 Default 排序层，队列都是 3000，由同一个透明 Pass 绘制。它们都用普通 Alpha 混合，关闭深度写入，也没有其他物体遮挡。A 近，B 远，同一角色的两个部件深度相同。
+
+```text
+角色 A（距相机 5 米）
+├── A1 身体（Order = 0）
+└── A2 武器（Order = 10）
+
+角色 B（距相机 10 米）
+├── B1 身体（Order = 0）
+└── B2 武器（Order = 10）
+```
+
+没有分组时，四个 Sprite 一起排。先比 Order，再比距离，顺序是 **B1 → A1 → B2 → A2**。两个身体都画完了才轮到武器，所以 B2 会叠在 A1 上面。
+
+现在给 A、B 的根节点**各加一个** `Sorting Group`，两个组的 Sorting Layer 都选 Default，Order 都填 0。组的设置完全一样，还能把两个角色分开吗？
+
+**能。部件挂在哪个 Sorting Group 下面，就跟着哪个组排序。** 两个组的 Sorting Layer 和 Order 相同，接下来就比较两个组的排序距离。
+
+| 比较项 | 两个角色之间怎么排 | 同一个角色的部件怎么排 |
+| --- | --- | --- |
+| Sorting Layer | 看各自的 Sorting Group | 看各自的 Renderer |
+| Order in Layer | 看组的 Order | 看部件的 Order |
+| 排序距离 | 用挂着 Sorting Group 的根节点位置计算 | 不再单独比较各部件到相机的距离 |
+
+只移动两个角色的根节点，看看绘制顺序怎么变。
+
+| 根节点的远近 | 绘制顺序 |
+| --- | --- |
+| B 远，A 近 | B1 → B2 → A1 → A2 |
+| A 远，B 近 | A1 → A2 → B1 → B2 |
+| A、B 排序距离相同 | 两个角色仍各自成组，哪一组先画没有保证 |
+
+第一行里，B2 的 Order 虽然是 10，却比 Order 为 0 的 A1 先画。原因很简单，**B2 的 10 只需要和 B1 的 0 比，轮不到它和 A1 比。** 如果两个角色距离相同时也要让 A 后画，就把 A 根节点上 Sorting Group 的 Order 调大。
+
+**哪些组件能跟着组一起排？**
+
+| 组件 | 是否参与 Sorting Group 排序 |
+| --- | --- |
+| `SpriteRenderer` | 是 |
+| `MeshRenderer`、`SkinnedMeshRenderer` | 是 |
+| `ParticleSystemRenderer` | 是 |
+| UGUI 的 `CanvasRenderer` | 否 |
+
+比如同一张图，用 `SpriteRenderer` 显示，可以跟着角色一起排。换成 UGUI 的 `Image`，即使挂在同一个角色下面，也要看 Canvas 的绘制顺序。要让一组 UI 单独排序，可以用嵌套 Canvas 并开启 `Override Sorting`。`Canvas Group` 管的是透明度、交互和射线检测。
+
+还有几个容易混淆的地方。
+
+- **嵌套分组**。武器由多个部件拼成时，可以再给武器加一个 Sorting Group。默认整把武器在角色组内参与排序。勾选 `Sort At Root` 后，武器会忽略父级排序组，直接参与最外层排序。
+- **渲染阶段和深度**。蒙皮角色的身体用不透明材质、头发用透明材质，放进同一个组也仍然分两个阶段画。把组的 Order 调大，也不能让墙后的角色绕过深度测试。
+- **Draw Call**。同一组的部件可以分多次绘制。Sorting Group 控制排序，能否合批还要看材质等条件。
+
+[Unity Sorting Group 手册](https://docs.unity3d.com/2022.3/Documentation/Manual/class-SortingGroup.html) · [SortingGroup API](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Rendering.SortingGroup.html) · [Canvas Group](https://docs.unity3d.com/Packages/com.unity.ugui@1.0/manual/class-CanvasGroup.html)
 
 ## 肆、 为什么调了 Order，后面的物体还是被挡住<a id="opaquesortinglayersortingorder"></a>
 
@@ -182,6 +239,8 @@ Blend SrcAlpha OneMinusSrcAlpha
 
 ## 伍、 用 Frame Debugger 验证绘制顺序<a id="_2"></a>
 
+### 1. 改变队列和 Order
+
 想验证开头的问题，可以在空场景里做一次对照。
 
 1. 用一台正交相机，背景设为黑色。创建两个白色方形 Sprite，分别染成红色和蓝色，Alpha 都设为 0.5。让 A 离相机近、B 离相机远，画面中左右各露出一部分，中间重叠。
@@ -190,6 +249,17 @@ Blend SrcAlpha OneMinusSrcAlpha
 4. 退出抓帧，只把 B 的队列改成 3010，再抓一帧。此时应该先画 A，再画 B，重叠处偏蓝。接着把 B 的队列改成 2990，Order 改成 100，看看 B 是否仍然后画。
 5. 再在两者中间放一块写入深度的不透明墙，挡住部分重叠区域。确认 Sprite 材质使用 `ZTest LEqual`。即使 B 的 Order 更大，墙挡住的那部分蓝色仍然画不出来。
 
-排查时先看两个物体有没有进入同一台相机的同一个绘制阶段。**事件顺序和预期不同，就查排序层、Order、队列和距离。事件顺序符合预期，画面却不对，就查深度测试、深度写入和混合。**
+### 2. 两个 Sorting Group 设置相同，会混在一起画吗
+
+先隐藏墙，按第三章的例子搭两个角色，各在根节点上添加一个 Sorting Group。用四个不同颜色的半透明方块代替身体和武器，分别命名为 A1、A2、B1、B2。让它们部分重叠，子节点的本地 Z 都设为 0。四个方块的队列都设回 3000，两个身体的 Order 都是 0，两把武器都是 10。
+
+每次改设置前先退出抓帧，改完再抓一帧。如果多个 Sprite 合成了一条绘制事件，可以给四个方块分别使用不同的纹理，方便逐个查看。
+
+1. **关闭两个 Sorting Group**。A 近 B 远，观察 A1 和 B2，应该先看到 A 的身体，再看到 B 的武器。
+2. **开启两个 Sorting Group**。两个组都用 Default，Order 都是 0。其他设置不动，这次应该先画 B2，再画 A1。
+3. **交换两个根节点的远近**。看顺序是否变成 A1 → A2 → B1 → B2，两个角色整组交换了位置。
+4. **把两个根节点移到同一深度**。这次只看 A1、A2 是否相邻，B1、B2 是否相邻。要指定 A 后画，再单独把 A 组的 Order 改成 1。
+
+排查时先看两个物体有没有进入同一台相机的同一个绘制阶段。**事件顺序和预期不同，先看有没有分组，再查排序层、Order、队列和距离。事件顺序符合预期，画面却不对，就查深度测试、深度写入和混合。**
 
 [Unity Frame Debugger](https://docs.unity3d.com/2022.3/Documentation/Manual/FrameDebugger.html) · [原笔记参考《Unity 渲染层级 RenderQueue SortingLayer SortingOrder》](https://www.cnblogs.com/hiker-online/p/12489252.html)
